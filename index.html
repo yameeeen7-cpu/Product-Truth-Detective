@@ -80,8 +80,12 @@ function validateProduct(p){
     warnings.push("وصف المنتج قصير جداً؛ يُفضّل إضافة تفاصيل أكثر.");
   }
 
-  if(!p.availability || !p.availability.trim())
+  const availabilityText=String(p.availability ?? "").trim();
+  if(!availabilityText){
     errors.push("حالة التوفر غير محددة.");
+  }else if(!["متوفر","غير متوفر"].includes(availabilityText)){
+    errors.push("حالة التوفر غير معروفة؛ اختر متوفر أو غير متوفر.");
+  }
 
   const imageText=String(p.image ?? "").trim();
   if(!imageText){
