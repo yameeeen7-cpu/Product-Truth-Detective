@@ -197,12 +197,12 @@ function parseCSV(text){
     if(afterQuote){
       if(c===","){
         row.push(field);field="";afterQuote=false;
-      }else if(c==="\\n" || c==="\\r"){
-        if(c==="\\r" && next==="\\n")i++;
+      }else if(c==="\n" || c==="\r"){
+        if(c==="\r" && next==="\n")i++;
         row.push(field);field="";afterQuote=false;
         if(row.some(v=>v.trim()!==""))rows.push(row);
         row=[];
-      }else if(c===" " || c==="\\t"){
+      }else if(c===" " || c==="\t"){
         // Allow whitespace between a closing quote and the next delimiter.
       }else{
         throw new Error("يوجد حرف غير متوقع بعد إغلاق حقل محاط بعلامتي اقتباس.");
@@ -214,8 +214,8 @@ function parseCSV(text){
       quoted=true;
     }else if(c===","){
       row.push(field);field="";
-    }else if(c==="\\n" || c==="\\r"){
-      if(c==="\\r" && next==="\\n")i++;
+    }else if(c==="\n" || c==="\r"){
+      if(c==="\r" && next==="\n")i++;
       row.push(field);field="";
       if(row.some(v=>v.trim()!==""))rows.push(row);
       row=[];
