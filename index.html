@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Truth Detective</title>
+<style>
+body{font-family:Arial,sans-serif;background:#101827;color:#fff;margin:0;padding:20px}
+.container{max-width:650px;margin:30px auto;background:#1e293b;padding:25px;border-radius:16px}
+h1{color:#60a5fa;text-align:center}
+p{color:#cbd5e1;line-height:1.8}
+label{display:block;margin-top:16px;margin-bottom:7px}
+input,textarea,select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #475569;border-radius:8px;background:#0f172a;color:white;font-size:16px}
+button{width:100%;margin-top:22px;padding:14px;background:#2563eb;color:white;border:0;border-radius:8px;font-size:17px;cursor:pointer}
+#result{margin-top:22px;line-height:1.9}
+.problem{background:#7f1d1d;padding:10px;border-radius:8px;margin:8px 0}
+.success{background:#166534;padding:12px;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🔎 Product Truth Detective</h1>
+<p>أداة أولية لفحص اتساق بيانات المنتجات واكتشاف المعلومات الناقصة.</p>
+
+<label>اسم المنتج</label>
+<input id="name" placeholder="أدخل اسم المنتج">
+
+<label>السعر</label>
+<input id="price" type="number" min="0" placeholder="أدخل السعر">
+
+<label>وصف المنتج</label>
+<textarea id="description" rows="4" placeholder="أدخل وصف المنتج"></textarea>
+
+<label>حالة التوفر</label>
+<select id="availability">
+<option value="">اختر الحالة</option>
+<option>متوفر</option>
+<option>غير متوفر</option>
+</select>
+
+<label>رابط صورة المنتج</label>
+<input id="image" type="url" placeholder="https://example.com/image.jpg">
+
+<button onclick="inspectProduct()">افحص المنتج</button>
+<div id="result"></div>
+</div>
+
+<script>
+function inspectProduct(){
+const name=document.getElementById("name").value.trim();
+const price=document.getElementById("price").value.trim();
+const description=document.getElementById("description").value.trim();
+const availability=document.getElementById("availability").value;
+const image=document.getElementById("image").value.trim();
+const problems=[];
+
+if(!name) problems.push("اسم المنتج غير موجود.");
+if(!price) problems.push("السعر غير موجود.");
+else if(Number(price)<0) problems.push("السعر لا يمكن أن يكون سالباً.");
+if(!description) problems.push("وصف المنتج غير موجود.");
+if(!availability) problems.push("حالة التوفر غير محددة.");
+if(!image) problems.push("رابط صورة المنتج غير موجود.");
+else if(!/^https?:\/\//i.test(image)) problems.push("رابط الصورة غير صالح.");
+
+const result=document.getElementById("result");
+if(problems.length){
+result.innerHTML="<h3>نتيجة الفحص</h3>"+problems.map(p=>'<div class="problem">⚠️ '+p+'</div>').join("");
+}else{
+result.innerHTML='<div class="success">✅ لم يتم اكتشاف بيانات ناقصة في الحقول الأساسية.</div>';
+}
+}
+</script>
+</body>
+</html>
