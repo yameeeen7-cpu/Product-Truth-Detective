@@ -250,7 +250,7 @@ async function checkCSV(){
 
 function csvEscape(value){
   let text=String(value ?? "");
-  if(/^[\\s]*[=+@\\-\\t\\r]/.test(text)) text="'"+text;
+  if(/^[\s]*[=+@\-\t\r]/.test(text)) text="'"+text;
   return '"' + text.replace(/"/g,'""') + '"';
 }
 
@@ -260,7 +260,7 @@ function downloadCSVReport(){
   const rows=csvReportRows.map(item=>[
     item.row,item.name,item.price,item.status,item.errors,item.warnings
   ]);
-  const csv="\\uFEFF"+[headers,...rows].map(row=>row.map(csvEscape).join(",")).join("\\r\\n");
+  const csv="\uFEFF"+[headers,...rows].map(row=>row.map(csvEscape).join(",")).join("\r\n");
   const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
   const url=URL.createObjectURL(blob);
   const link=document.createElement("a");
