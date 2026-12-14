@@ -49,29 +49,29 @@ test("يصنف التناقض السياقي على أنه يحتاج إلى م�
 });
 
 test("يقرأ الفواصل داخل الحقول المحاطة بعلامات اقتباس", () => {
-  const rows = sandbox.parseCSV('name,description\\r\\n"قميص، قطني","قماش، ناعم"');
+  const rows = sandbox.parseCSV('name,description\r\n"قميص، قطني","قماش، ناعم"');
   assert.equal(rows[1][0], "قميص، قطني");
   assert.equal(rows[1][1], "قماش، ناعم");
 });
 
 test("يتعامل مع علامات الاقتباس المزدوجة المهروبة", () => {
-  const rows = sandbox.parseCSV('name,description\\n"قميص ""ممتاز""","وصف"');
+  const rows = sandbox.parseCSV('name,description\n"قميص ""ممتاز""","وصف"');
   assert.equal(rows[1][0], 'قميص "ممتاز"');
 });
 
 test("يحافظ على الأسطر الجديدة داخل الحقول المقتبسة", () => {
-  const rows = sandbox.parseCSV('name,description\\r\\n"قميص","السطر الأول\\nالسطر الثاني"');
-  assert.equal(rows[1][1], "السطر الأول\\nالسطر الثاني");
+  const rows = sandbox.parseCSV('name,description\r\n"قميص","السطر الأول\nالسطر الثاني"');
+  assert.equal(rows[1][1], "السطر الأول\nالسطر الثاني");
 });
 
 test("يرفض حقل الاقتباس غير المغلق", () => {
-  assert.throws(() => sandbox.parseCSV('name,description\\n"قميص,وصف'));
+  assert.throws(() => sandbox.parseCSV('name,description\n"قميص,وصف'));
 });
 
 test("يرفض علامات الاقتباس غير الصحيحة داخل الحقول", () => {
-  assert.throws(() => sandbox.parseCSV('name,description\\nقمي"ص,وصف'));
+  assert.throws(() => sandbox.parseCSV('name,description\nقمي"ص,وصف'));
 });
 
 test("يرفض النص غير المتوقع بعد إغلاق الحقل المقتبس", () => {
-  assert.throws(() => sandbox.parseCSV('name,description\\n"قميص"x,وصف'));
+  assert.throws(() => sandbox.parseCSV('name,description\n"قميص"x,وصف'));
 });
