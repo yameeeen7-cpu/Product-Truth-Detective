@@ -77,24 +77,24 @@ test("يرفض النص غير المتوقع بعد إغلاق الحقل ال�
 });
 
 test("يحافظ على CRLF داخل الحقول المقتبسة", () => {
-  const rows = sandbox.parseCSV('name,description\\r\\n"قميص","السطر الأول\\r\\nالسطر الثاني"');
-  assert.equal(rows[1][1], "السطر الأول\\r\\nالسطر الثاني");
+  const rows = sandbox.parseCSV('name,description\r\n"قميص","السطر الأول\r\nالسطر الثاني"');
+  assert.equal(rows[1][1], "السطر الأول\r\nالسطر الثاني");
 });
 
 test("يحافظ على الحقول الفارغة في نهاية الصف", () => {
-  const rows = sandbox.parseCSV('name,description,image\\r\\nقميص,وصف,');
+  const rows = sandbox.parseCSV('name,description,image\r\nقميص,وصف,');
   assert.equal(rows[1].length, 3);
   assert.equal(rows[1][2], "");
 });
 
 test("يتجاهل الصفوف الفارغة بين المنتجات", () => {
-  const rows = sandbox.parseCSV('name,description\\r\\nقميص,وصف\\r\\n\\r\\nحذاء,وصف');
+  const rows = sandbox.parseCSV('name,description\r\nقميص,وصف\r\n\r\nحذاء,وصف');
   assert.equal(rows.length, 3);
   assert.equal(rows[2][0], "حذاء");
 });
 
 test("يسمح بمسافات بعد إغلاق الحقل المقتبس", () => {
-  const rows = sandbox.parseCSV('name,description\\r\\n"قميص"  ,"وصف"');
+  const rows = sandbox.parseCSV('name,description\r\n"قميص"  ,"وصف"');
   assert.equal(rows[1][0], "قميص");
   assert.equal(rows[1][1], "وصف");
 });
