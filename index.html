@@ -6,28 +6,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Product Truth Detective</title>
 <style>
+*{box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:#101827;color:#fff;margin:0;padding:20px}
-.container{max-width:650px;margin:30px auto;background:#1e293b;padding:25px;border-radius:16px}
+.container{max-width:700px;margin:25px auto;background:#1e293b;padding:25px;border-radius:16px}
 h1{color:#60a5fa;text-align:center}
 p{color:#cbd5e1;line-height:1.8}
 label{display:block;margin-top:16px;margin-bottom:7px}
-input,textarea,select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #475569;border-radius:8px;background:#0f172a;color:white;font-size:16px}
+input,textarea,select{width:100%;padding:13px;border:1px solid #475569;border-radius:8px;background:#0f172a;color:white;font-size:16px}
 button{width:100%;margin-top:22px;padding:14px;background:#2563eb;color:white;border:0;border-radius:8px;font-size:17px;cursor:pointer}
-#result{margin-top:22px;line-height:1.9}
-.problem{background:#7f1d1d;padding:10px;border-radius:8px;margin:8px 0}
-.success{background:#166534;padding:12px;border-radius:8px}
+#result{margin-top:24px;line-height:1.9}
+.problem{background:#7f1d1d;padding:12px;border-radius:8px;margin:9px 0}
+.warning{background:#78350f;padding:12px;border-radius:8px;margin:9px 0}
+.success{background:#166534;padding:14px;border-radius:8px}
+.summary{color:#93c5fd;margin-bottom:12px}
 </style>
 </head>
 <body>
 <div class="container">
 <h1>🔎 Product Truth Detective</h1>
-<p>أداة أولية لفحص اتساق بيانات المنتجات واكتشاف المعلومات الناقصة.</p>
+<p>أداة أولية لفحص بيانات المنتجات واكتشاف المعلومات الناقصة والقيم غير الصالحة.</p>
 
 <label>اسم المنتج</label>
 <input id="name" placeholder="أدخل اسم المنتج">
 
 <label>السعر</label>
-<input id="price" type="number" min="0" placeholder="أدخل السعر">
+<input id="price" type="number" step="any" placeholder="أدخل السعر">
 
 <label>وصف المنتج</label>
 <textarea id="description" rows="4" placeholder="أدخل وصف المنتج"></textarea>
@@ -35,8 +38,8 @@ button{width:100%;margin-top:22px;padding:14px;background:#2563eb;color:white;bo
 <label>حالة التوفر</label>
 <select id="availability">
 <option value="">اختر الحالة</option>
-<option>متوفر</option>
-<option>غير متوفر</option>
+<option value="متوفر">متوفر</option>
+<option value="غير متوفر">غير متوفر</option>
 </select>
 
 <label>رابط صورة المنتج</label>
@@ -49,26 +52,62 @@ button{width:100%;margin-top:22px;padding:14px;background:#2563eb;color:white;bo
 <script>
 function inspectProduct(){
 const name=document.getElementById("name").value.trim();
-const price=document.getElementById("price").value.trim();
+const priceText=document.getElementById("price").value.trim();
 const description=document.getElementById("description").value.trim();
 const availability=document.getElementById("availability").value;
 const image=document.getElementById("image").value.trim();
+
 const problems=[];
+const warnings=[];
 
 if(!name) problems.push("اسم المنتج غير موجود.");
-if(!price) problems.push("السعر غير موجود.");
-else if(Number(price)<0) problems.push("السعر لا يمكن أن يكون سالباً.");
+if(!priceText){
+problems.push("السعر غير موجود.");
+}else{
+const price=Number(priceText);
+if(!Number.isFinite(price)) problems.push("السعر ليس رقماً صالحاً.");
+else if(price<0) problems.push("السعر لا يمكن أن يكون سالباً.");
+else if(price===0) warnings.push("السعر يساوي صفراً؛ تحقق من أنه مقصود.");
+}
+
 if(!description) problems.push("وصف المنتج غير موجود.");
+else if(description.length<20) warnings.push("وصف المنتج قصير جداً؛ يُفضّل إضافة تفاصيل أكثر.");
+
 if(!availability) problems.push("حالة التوفر غير محددة.");
-if(!image) problems.push("رابط صورة المنتج غير موجود.");
-else if(!/^https?:\/\//i.test(image)) problems.push("رابط الصورة غير صالح.");
+
+if(!image){
+problems.push("رابط صورة المنتج غير موجود.");
+}else{
+try{
+const url=new URL(image);
+if(!["http:","https:"].includes(url.protocol)){
+problems.push("رابط الصورة يجب أن يبدأ بـ HTTP أو HTTPS.");
+}
+}catch(e){
+problems.push("رابط الصورة غير صالح؛ تحقق من كتابته.");
+}
+}
 
 const result=document.getElementById("result");
-if(problems.length){
-result.innerHTML="<h3>نتيجة الفحص</h3>"+problems.map(p=>'<div class="problem">⚠️ '+p+'</div>').join("");
-}else{
-result.innerHTML='<div class="success">✅ لم يتم اكتشاف بيانات ناقصة في الحقول الأساسية.</div>';
+let html="<h3>نتيجة الفحص</h3>";
+
+html+='<div class="summary">عدد المشكلات: '+problems.length+' | التنبيهات: '+warnings.length+'</div>';
+
+problems.forEach(p=>{
+html+='<div class="problem">❌ '+p+'</div>';
+});
+
+warnings.forEach(w=>{
+html+='<div class="warning">⚠️ '+w+'</div>';
+});
+
+if(problems.length===0 && warnings.length===0){
+html+='<div class="success">✅ اجتازت البيانات جميع الفحوصات الأساسية.</div>';
+}else if(problems.length===0){
+html+='<div class="success">✅ لا توجد مشكلات أساسية، لكن توجد ملاحظات تستحق المراجعة.</div>';
 }
+
+result.innerHTML=html;
 }
 </script>
 </body>
