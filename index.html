@@ -73,7 +73,7 @@ function detectContradictions(p){
   const available=findMatches(availablePhrases).filter(phrase=>{
     const index=description.indexOf(phrase);
     const prefix=description.slice(Math.max(0,index-8),index);
-    return !/(غير|ليس|ليست|لا)\\s*$/.test(prefix);
+    return !/(غير|ليس|ليست|لا)\s*$/.test(prefix);
   });
   const status=String(p.availability ?? "").trim();
   const findings=[];
@@ -138,6 +138,12 @@ function validateProduct(p){
     }
   }
   return {errors,warnings};
+}
+
+function getProductReviewStatus(result,contradictions){
+  return result.errors.length===0 && result.warnings.length===0 && contradictions.length===0
+    ? "سليم"
+    : "يحتاج إلى مراجعة";
 }
 
 let csvReportRows=[];
@@ -259,7 +265,7 @@ async function checkCSV(){
         row:index+2,
         name:product.name,
         price:product.price,
-        status:result.errors.length===0 && result.warnings.length===0 ? "سليم" : "يحتاج إلى مراجعة",
+        status:getProductReviewStatus(result,contradictions),
         errors:result.errors.join(" | "),
         warnings:result.warnings.join(" | "),
         contradictions:contradictions.map(x=>x.message+" الدليل: "+x.evidence+" (الثقة: "+x.confidence+")").join(" | ")
