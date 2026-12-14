@@ -56,6 +56,44 @@ button:hover{background:#105487}
 </main>
 
 <script>
+function detectContradictions(p){
+  const description=String(p.description ?? "").toLowerCase().replace(/[ـ\u064B-\u065F]/g,"").replace(/[\u200f\u200e]/g," ");
+  const unavailablePhrases=[
+    "غير متوفر للشراء","غير متاح للشراء","غير متوفر حاليا","غير متوفر حاليًا",
+    "غير متاح حاليا","غير متاح حاليًا","نفد المخزون","نفذت الكمية",
+    "out of stock","sold out","unavailable","not available"
+  ];
+  const availablePhrases=[
+    "متوفر للشراء","متاح للشراء","متوفر الآن","متوفر حاليا","متوفر حاليًا",
+    "اطلب الآن","اطلب الان","اشتر الآن","اشتري الآن","جاهز للشحن",
+    "available now","in stock","buy now","order now","ready to ship"
+  ];
+  const findMatches=(phrases)=>phrases.filter(phrase=>description.includes(phrase));
+  const unavailable=findMatches(unavailablePhrases);
+  const available=findMatches(availablePhrases).filter(phrase=>{
+    const index=description.indexOf(phrase);
+    const prefix=description.slice(Math.max(0,index-8),index);
+    return !/(غير|ليس|ليست|لا)\\s*$/.test(prefix);
+  });
+  const status=String(p.availability ?? "").trim();
+  const findings=[];
+  if(status==="غير متوفر" && available.length){
+    findings.push({
+      message:"حالة المنتج «غير متوفر» بينما الوصف يتضمن عبارة توحي بأنه متاح للشراء.",
+      evidence:available.slice(0,3).join("، "),
+      confidence:"مرتفعة"
+    });
+  }
+  if(status==="متوفر" && unavailable.length){
+    findings.push({
+      message:"حالة المنتج «متوفر» بينما الوصف يتضمن عبارة تفيد بعدم التوفر أو نفاد المخزون.",
+      evidence:unavailable.slice(0,3).join("، "),
+      confidence:"مرتفعة"
+    });
+  }
+  return findings;
+}
+
 function validateProduct(p){
   const errors=[];
   const warnings=[];
@@ -118,12 +156,14 @@ function checkSingle(){
     image:document.getElementById("image").value
   };
   const result=validateProduct(product);
-  let html=`<b>عدد المشكلات: ${result.errors.length} | التنبيهات: ${result.warnings.length}</b>`;
-  if(result.errors.length===0 && result.warnings.length===0){
-    html+='<p class="good">✅ اجتازت البيانات جميع الفحوصات الأساسية.</p>';
+  const contradictions=detectContradictions(product);
+  let html=`<b>عدد المشكلات: ${result.errors.length} | التنبيهات: ${result.warnings.length+contradictions.length} | التناقضات السياقية: ${contradictions.length}</b>`;
+  if(result.errors.length===0 && result.warnings.length===0 && contradictions.length===0){
+    html+='<p class="good">✅ اجتازت البيانات جميع الفحوصات الأساسية ولم يُكتشف تناقض سياقي.</p>';
   }else{
     result.errors.forEach(x=>html+=`<p class="bad">❌ ${escapeHTML(x)}</p>`);
     result.warnings.forEach(x=>html+=`<p class="warn">⚠️ ${escapeHTML(x)}</p>`);
+    contradictions.forEach(x=>html+=`<div class="result"><p class="warn">⚠️ ${escapeHTML(x.message)}</p><p>الدليل من الوصف: <b>${escapeHTML(x.evidence)}</b></p><p>درجة الثقة: <b>${escapeHTML(x.confidence)}</b></p><p class="small">هذا تنبيه للمراجعة وليس حكماً نهائياً؛ لم يتم تعديل بيانات المنتج.</p></div>`);
   }
   showResult(document.getElementById("singleResult"),html);
 }
@@ -212,23 +252,26 @@ async function checkCSV(){
       });
 
       const result=validateProduct(product);
+      const contradictions=detectContradictions(product);
       totalErrors+=result.errors.length;
-      totalWarnings+=result.warnings.length;
+      totalWarnings+=result.warnings.length+contradictions.length;
       csvReportRows.push({
         row:index+2,
         name:product.name,
         price:product.price,
         status:result.errors.length===0 && result.warnings.length===0 ? "سليم" : "يحتاج إلى مراجعة",
         errors:result.errors.join(" | "),
-        warnings:result.warnings.join(" | ")
+        warnings:result.warnings.join(" | "),
+        contradictions:contradictions.map(x=>x.message+" الدليل: "+x.evidence+" (الثقة: "+x.confidence+")").join(" | ")
       });
 
-      if(result.errors.length===0 && result.warnings.length===0){
+      if(result.errors.length===0 && result.warnings.length===0 && contradictions.length===0){
         good++;
       }else{
         details+=`<div class="result"><b>المنتج في السطر ${index+2}</b>`;
         result.errors.forEach(x=>details+=`<p class="bad">❌ ${escapeHTML(x)}</p>`);
         result.warnings.forEach(x=>details+=`<p class="warn">⚠️ ${escapeHTML(x)}</p>`);
+        contradictions.forEach(x=>details+=`<div class="result"><p class="warn">⚠️ ${escapeHTML(x.message)}</p><p>الدليل: <b>${escapeHTML(x.evidence)}</b></p><p>درجة الثقة: <b>${escapeHTML(x.confidence)}</b></p><p class="small">تنبيه للمراجعة فقط؛ لا يحدث أي تعديل تلقائي.</p></div>`);
         details+="</div>";
       }
     });
@@ -260,9 +303,9 @@ function csvEscape(value){
 
 function downloadCSVReport(){
   if(!csvReportRows.length) return;
-  const headers=["رقم السطر","اسم المنتج","السعر","الحالة","المشكلات","التنبيهات"];
+  const headers=["رقم السطر","اسم المنتج","السعر","الحالة","المشكلات","التنبيهات","التناقضات السياقية والأدلة"];
   const rows=csvReportRows.map(item=>[
-    item.row,item.name,item.price,item.status,item.errors,item.warnings
+    item.row,item.name,item.price,item.status,item.errors,item.warnings,item.contradictions
   ]);
   const csv="\uFEFF"+[headers,...rows].map(row=>row.map(csvEscape).join(",")).join("\r\n");
   const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
