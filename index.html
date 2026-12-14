@@ -7,33 +7,36 @@
 <title>Product Truth Detective</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#101827;color:#fff;margin:0;padding:20px}
-.container{max-width:700px;margin:25px auto;background:#1e293b;padding:25px;border-radius:16px}
+body{font-family:Arial,sans-serif;background:#101827;color:white;margin:0;padding:15px}
+.container{max-width:750px;margin:20px auto;background:#1e293b;padding:20px;border-radius:15px}
 h1{color:#60a5fa;text-align:center}
 p{color:#cbd5e1;line-height:1.8}
-label{display:block;margin-top:16px;margin-bottom:7px}
-input,textarea,select{width:100%;padding:13px;border:1px solid #475569;border-radius:8px;background:#0f172a;color:white;font-size:16px}
-button{width:100%;margin-top:22px;padding:14px;background:#2563eb;color:white;border:0;border-radius:8px;font-size:17px;cursor:pointer}
-#result{margin-top:24px;line-height:1.9}
-.problem{background:#7f1d1d;padding:12px;border-radius:8px;margin:9px 0}
-.warning{background:#78350f;padding:12px;border-radius:8px;margin:9px 0}
-.success{background:#166534;padding:14px;border-radius:8px}
-.summary{color:#93c5fd;margin-bottom:12px}
+label{display:block;margin-top:15px;margin-bottom:7px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #475569;border-radius:8px;background:#0f172a;color:white;font-size:16px}
+button{width:100%;margin-top:18px;padding:14px;background:#2563eb;color:white;border:0;border-radius:8px;font-size:17px}
+#result,#csvResult{margin-top:20px;line-height:1.9}
+.problem{background:#7f1d1d;padding:10px;border-radius:8px;margin:8px 0}
+.warning{background:#78350f;padding:10px;border-radius:8px;margin:8px 0}
+.success{background:#166534;padding:12px;border-radius:8px}
+.summary{color:#93c5fd;margin:12px 0}
+.section{border-top:1px solid #475569;margin-top:25px;padding-top:15px}
 </style>
 </head>
 <body>
 <div class="container">
 <h1>🔎 Product Truth Detective</h1>
-<p>أداة أولية لفحص بيانات المنتجات واكتشاف المعلومات الناقصة والقيم غير الصالحة.</p>
+<p>أداة أولية لفحص بيانات المنتجات واكتشاف المعلومات الناقصة والأخطاء والتناقضات.</p>
+
+<h2>فحص منتج واحد</h2>
 
 <label>اسم المنتج</label>
-<input id="name" placeholder="أدخل اسم المنتج">
+<input id="name" placeholder="اسم المنتج">
 
 <label>السعر</label>
-<input id="price" type="number" step="any" placeholder="أدخل السعر">
+<input id="price" type="number" step="any" placeholder="السعر">
 
 <label>وصف المنتج</label>
-<textarea id="description" rows="4" placeholder="أدخل وصف المنتج"></textarea>
+<textarea id="description" rows="4" placeholder="وصف المنتج"></textarea>
 
 <label>حالة التوفر</label>
 <select id="availability">
@@ -47,39 +50,43 @@ button{width:100%;margin-top:22px;padding:14px;background:#2563eb;color:white;bo
 
 <button onclick="inspectProduct()">افحص المنتج</button>
 <div id="result"></div>
+
+<div class="section">
+<h2>📁 فحص عدة منتجات من CSV</h2>
+<p>ارفع ملف CSV يحتوي على أعمدة: name, price, description, availability, image</p>
+<label>اختر ملف المنتجات</label>
+<input type="file" id="csvFile" accept=".csv,text/csv">
+<button onclick="inspectCSV()">افحص ملف المنتجات</button>
+<div id="csvResult"></div>
+</div>
 </div>
 
 <script>
-function inspectProduct(){
-const name=document.getElementById("name").value.trim();
-const priceText=document.getElementById("price").value.trim();
-const description=document.getElementById("description").value.trim();
-const availability=document.getElementById("availability").value;
-const image=document.getElementById("image").value.trim();
-
+function checkProduct(p){
 const problems=[];
 const warnings=[];
 
-if(!name) problems.push("اسم المنتج غير موجود.");
-if(!priceText){
+if(!p.name) problems.push("اسم المنتج غير موجود.");
+
+if(!p.price){
 problems.push("السعر غير موجود.");
 }else{
-const price=Number(priceText);
+const price=Number(p.price);
 if(!Number.isFinite(price)) problems.push("السعر ليس رقماً صالحاً.");
 else if(price<0) problems.push("السعر لا يمكن أن يكون سالباً.");
 else if(price===0) warnings.push("السعر يساوي صفراً؛ تحقق من أنه مقصود.");
 }
 
-if(!description) problems.push("وصف المنتج غير موجود.");
-else if(description.length<20) warnings.push("وصف المنتج قصير جداً؛ يُفضّل إضافة تفاصيل أكثر.");
+if(!p.description) problems.push("وصف المنتج غير موجود.");
+else if(p.description.length<20) warnings.push("وصف المنتج قصير جداً؛ يُفضّل إضافة تفاصيل أكثر.");
 
-if(!availability) problems.push("حالة التوفر غير محددة.");
+if(!p.availability) problems.push("حالة التوفر غير محددة.");
 
-if(!image){
+if(!p.image){
 problems.push("رابط صورة المنتج غير موجود.");
 }else{
 try{
-const url=new URL(image);
+const url=new URL(p.image);
 if(!["http:","https:"].includes(url.protocol)){
 problems.push("رابط الصورة يجب أن يبدأ بـ HTTP أو HTTPS.");
 }
@@ -87,27 +94,113 @@ problems.push("رابط الصورة يجب أن يبدأ بـ HTTP أو HTTPS."
 problems.push("رابط الصورة غير صالح؛ تحقق من كتابته.");
 }
 }
-
-const result=document.getElementById("result");
-let html="<h3>نتيجة الفحص</h3>";
-
-html+='<div class="summary">عدد المشكلات: '+problems.length+' | التنبيهات: '+warnings.length+'</div>';
-
-problems.forEach(p=>{
-html+='<div class="problem">❌ '+p+'</div>';
-});
-
-warnings.forEach(w=>{
-html+='<div class="warning">⚠️ '+w+'</div>';
-});
-
-if(problems.length===0 && warnings.length===0){
-html+='<div class="success">✅ اجتازت البيانات جميع الفحوصات الأساسية.</div>';
-}else if(problems.length===0){
-html+='<div class="success">✅ لا توجد مشكلات أساسية، لكن توجد ملاحظات تستحق المراجعة.</div>';
+return {problems,warnings};
 }
 
-result.innerHTML=html;
+function inspectProduct(){
+const p={
+name:document.getElementById("name").value.trim(),
+price:document.getElementById("price").value.trim(),
+description:document.getElementById("description").value.trim(),
+availability:document.getElementById("availability").value,
+image:document.getElementById("image").value.trim()
+};
+const r=checkProduct(p);
+let html="<h3>نتيجة الفحص</h3>";
+html+='<div class="summary">عدد المشكلات: '+r.problems.length+' | التنبيهات: '+r.warnings.length+'</div>';
+r.problems.forEach(x=>html+='<div class="problem">❌ '+x+'</div>');
+r.warnings.forEach(x=>html+='<div class="warning">⚠️ '+x+'</div>');
+if(r.problems.length===0 && r.warnings.length===0){
+html+='<div class="success">✅ اجتازت البيانات جميع الفحوصات الأساسية.</div>';
+}else if(r.problems.length===0){
+html+='<div class="success">✅ لا توجد مشكلات أساسية، لكن توجد ملاحظات تستحق المراجعة.</div>';
+}
+document.getElementById("result").innerHTML=html;
+}
+
+function parseCSV(text){
+const firstLine=text.split(/\r?\n/)[0]||"";
+const delimiter=firstLine.includes(";")?";":",";
+const rows=[];
+let row=[],cell="",quoted=false;
+
+for(let i=0;i<text.length;i++){
+const c=text[i];
+if(c==='"'){
+if(quoted && text[i+1]==='"'){cell+='"';i++;}
+else quoted=!quoted;
+}else if(c===delimiter && !quoted){
+row.push(cell);cell="";
+}else if((c==="\n" || c==="\r") && !quoted){
+if(c==="\r" && text[i+1]==="\n") i++;
+row.push(cell);cell="";
+if(row.some(v=>v.trim()!=="")) rows.push(row);
+row=[];
+}else{cell+=c;}
+}
+row.push(cell);
+if(row.some(v=>v.trim()!=="")) rows.push(row);
+return rows;
+}
+
+function inspectCSV(){
+const file=document.getElementById("csvFile").files[0];
+const output=document.getElementById("csvResult");
+if(!file){
+output.innerHTML='<div class="problem">يرجى اختيار ملف CSV أولاً.</div>';
+return;
+}
+const reader=new FileReader();
+reader.onload=function(){
+try{
+const rows=parseCSV(String(reader.result).replace(/^\uFEFF/,""));
+if(rows.length<2) throw new Error("الملف فارغ أو لا يحتوي على منتجات.");
+
+const headers=rows[0].map(h=>h.trim().toLowerCase());
+const aliases={
+name:["name","title","product name"],
+price:["price","variant price"],
+description:["description","body","body (html)"],
+availability:["availability","status"],
+image:["image","image url","image src"]
+};
+const indexes={};
+for(const key in aliases){
+indexes[key]=headers.findIndex(h=>aliases[key].includes(h));
+}
+
+if(indexes.name<0 || indexes.price<0 || indexes.description<0 || indexes.availability<0 || indexes.image<0){
+throw new Error("تعذر العثور على جميع الأعمدة المطلوبة. تحقق من أسماء الأعمدة الخمسة.");
+}
+
+let totalProblems=0,totalWarnings=0,details="";
+for(let i=1;i<rows.length;i++){
+const cells=rows[i];
+const p={};
+for(const key in indexes){
+p[key]=(cells[indexes[key]]||"").trim();
+}
+const r=checkProduct(p);
+totalProblems+=r.problems.length;
+totalWarnings+=r.warnings.length;
+if(r.problems.length || r.warnings.length){
+details+='<div class="problem"><strong>المنتج في السطر '+(i+1)+'</strong><br>';
+r.problems.forEach(x=>details+='❌ '+x+'<br>');
+r.warnings.forEach(x=>details+='⚠️ '+x+'<br>');
+details+='</div>';
+}
+}
+const count=rows.length-1;
+output.innerHTML='<h3>نتيجة فحص الملف</h3><div class="summary">عدد المنتجات: '+count+' | المشكلات: '+totalProblems+' | التنبيهات: '+totalWarnings+'</div>'+
+(details || '<div class="success">✅ لم يتم العثور على مشكلات أو تنبيهات.</div>');
+}catch(e){
+output.innerHTML='<div class="problem">'+e.message+'</div>';
+}
+};
+reader.onerror=function(){
+output.innerHTML='<div class="problem">تعذرت قراءة الملف.</div>';
+};
+reader.readAsText(file);
 }
 </script>
 </body>
