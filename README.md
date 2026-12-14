@@ -1,27 +1,65 @@
 # Product Truth Detective
 
-A tool designed to detect product data inconsistencies in Shopify stores.
+**A product-data quality and consistency checker for e-commerce catalogs.**
 
-## Project Goal
+[Open the live application](https://yameeeen7-cpu.github.io/Product-Truth-Detective/) · [Ownership & IP notice](https://yameeeen7-cpu.github.io/Product-Truth-Detective/ownership.html)
 
-Help Shopify store owners identify inconsistencies between product information, pricing, availability, descriptions, images, and structured data.
+## Overview
 
-## Core Features
+Product Truth Detective helps store owners and e-commerce teams review product records, identify common data-quality problems, and export a structured review report. The current web version runs in the browser and does not automatically modify live store data.
 
-- Product data consistency checks.
-- Clear explanations of detected issues.
-- Evidence-based reports.
-- Suggested fixes for identified problems.
-- Human approval before any changes.
+## Current capabilities
 
-## Initial Version
+- Validate an individual product record.
+- Review CSV files containing up to 100 products.
+- Check required fields: name, price, description, availability, and image URL.
+- Detect selected availability/description contradictions in Arabic and English using explicit phrase-matching rules.
+- Parse quoted CSV fields, escaped quotes, commas inside quoted fields, and embedded newlines.
+- Reject malformed CSV structures and inconsistent column counts.
+- Export an Arabic CSV report with UTF-8 BOM and spreadsheet-formula-injection mitigation.
+- Keep the workflow review-oriented: findings are reported for human review; product data is not automatically changed.
 
-The first version will focus on detecting problems and generating reports. It will not make automatic changes to live stores.
+## Important scope and limitations
 
-## Target Users
+The contradiction detector currently uses defined phrase rules. It is not a general-purpose semantic AI system and may miss wording it does not recognize or flag context that requires human interpretation. Image URLs are validated for URL format; the application does not certify image ownership, image accuracy, or remote image availability. The current GitHub Pages build is a public client-side web application, not an authenticated paid SaaS service.
 
-Shopify store owners and e-commerce teams.
+## Product access
 
-## Status
+Live application: https://yameeeen7-cpu.github.io/Product-Truth-Detective/
 
-Project initialization.
+## Ownership
+
+Created and maintained by **Yazan Khuzam (يزن خزام)**.
+
+The ownership page is an informational notice, not a government registration certificate or a substitute for legal advice. Use, commercial licensing, and redistribution require separate written authorization from the rights holder, subject to third-party component licenses.
+
+- [Ownership and intellectual-property notice](https://yameeeen7-cpu.github.io/Product-Truth-Detective/ownership.html)
+- [GitHub repository](https://github.com/yameeeen7-cpu/Product-Truth-Detective)
+
+---
+
+## العربية
+
+### نبذة
+
+Product Truth Detective أداة لمراجعة جودة بيانات المنتجات في المتاجر الإلكترونية، واكتشاف بعض الأخطاء والتناقضات، وإعداد تقارير تساعد على اتخاذ قرار المراجعة. النسخة الحالية لا تعدّل بيانات المتجر تلقائياً.
+
+### الإمكانات الحالية
+
+- فحص بيانات منتج واحد أو ملف CSV حتى 100 منتج.
+- التحقق من الاسم والسعر والوصف وحالة التوفر ورابط الصورة.
+- كشف بعض التناقضات بين حالة التوفر وعبارات الوصف بالعربية والإنجليزية وفق قواعد وعبارات محددة.
+- قراءة حقول CSV المحاطة بعلامات اقتباس، والفواصل داخل الحقول، وعلامات الاقتباس المكررة، والأسطر الجديدة داخل الحقول.
+- اكتشاف بعض أخطاء بنية CSV وعدم تطابق عدد الأعمدة.
+- تصدير تقرير CSV عربي مع ترميز مناسب وإجراءات للحد من مخاطر حقن صيغ جداول البيانات.
+- عرض النتائج للمراجعة البشرية دون تعديل تلقائي لبيانات المنتجات.
+
+### حدود النسخة الحالية
+
+يعتمد كشف التناقضات على قواعد مطابقة عبارات محددة، وليس على فهم دلالي شامل أو ذكاء اصطناعي عام. كما أن التحقق من رابط الصورة لا يثبت ملكية الصورة أو دقتها أو إمكانية الوصول إليها. التطبيق الحالي منشور كواجهة عامة على GitHub Pages، ولا يتضمن حتى الآن نظام حسابات أو اشتراكات أو تحصيل مدفوعات.
+
+### الملكية الفكرية
+
+صاحب المنتج: **يزن خزام**. لا يمنح استخدام التطبيق أو الاشتراك فيه ملكية المنتج أو حق إعادة نشره أو بيعه أو توزيعه. أي ترخيص تجاري أو حق إعادة توزيع يتطلب موافقة كتابية منفصلة، مع مراعاة تراخيص المكونات التابعة لأطراف أخرى.
+
+© 2026 Yazan Khuzam. All rights reserved for original materials, subject to third-party licenses.
