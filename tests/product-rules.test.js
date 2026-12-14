@@ -49,9 +49,9 @@ test("يصنف التناقض السياقي على أنه يحتاج إلى م�
 });
 
 test("يقرأ الفواصل داخل الحقول المحاطة بعلامات اقتباس", () => {
-  const rows = sandbox.parseCSV('name,description\r\n"قميص، قطني","قماش، ناعم"');
-  assert.equal(rows[1][0], "قميص، قطني");
-  assert.equal(rows[1][1], "قماش، ناعم");
+  const rows = sandbox.parseCSV('name,description\r\n"قميص, قطني","قماش, ناعم"');
+  assert.equal(rows[1][0], "قميص, قطني");
+  assert.equal(rows[1][1], "قماش, ناعم");
 });
 
 test("يتعامل مع علامات الاقتباس المزدوجة المهروبة", () => {
