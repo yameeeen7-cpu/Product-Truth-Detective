@@ -5,10 +5,11 @@
 ## النسخة الحالية محل الفحص
 - المستودع: `yameeeen7-cpu/Product-Truth-Detective`
 - الفرع: `main`
-- رأس النسخة المختبرة: `b2e7566c3d0e5d4d72bfaffbd27a187ce9939a69`
+- رأس النسخة المختبرة: `0bd208a63cf8a85e920b9f612330b0c6d6780523`
 - إصدار محلل الرسائل: `2026.12.15-arabic-ordinal-template-1`
-- تشغيل اختبارات قواعد المنتج: [Run #49654370779 — 94/94](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49654370779) — ناجح.
-- نشر GitHub Pages: [Run #49654366770](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49654366770) — اكتمل البناء والنشر بنجاح.
+- تشغيل اختبارات قواعد المنتج: [Run #49661952504 — 94/94](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49661952504) — ناجح.
+- آخر نشر ناجح مؤكد للنسخة الوظيفية الأساسية: [Run #49654366770](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49654366770) — اكتمل البناء والنشر بنجاح على النسخة السابقة.
+- تم تحديث توقيع الواجهة إلى Y.K.H. في المستودع، لكن لم يتوفر تأكيد مستقل على اكتمال إعادة نشر Pages بعد هذا التغيير؛ يجب التحقق من ظهور التوقيع في الموقع الحي.
 
 ## نتائج الاختبارات المثبتة
 - اختبارات آلية: **94 ناجحة، 0 فاشلة، 0 متخطاة** على النسخة المحددة.
