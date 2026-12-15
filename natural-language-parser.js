@@ -61,6 +61,7 @@ function parseNaturalLanguageProduct(lines,defaultCurrency){
   let availability="";
   if(/غير\s*(?:متوفر|متاح)|نفد(?:ت)?\s*(?:المخزون|الكمية)|out of stock|sold out|unavailable/.test(rawAvailability)) availability="غير متوفر";
   else if(/متوفر|متاحة|متاح|available|in stock/.test(rawAvailability)) availability="متوفر";
+  else availability=rawAvailability;
   const rawImage=extract(["رابط صورة المنتج","رابط الصورة","الصورة"]);
   const image=rawImage.match(/https?:\/\/[^\s"'<>،,;؛]+/i)?.[0]||rawImage;
   return {name,price,currency,description,availability,image};
