@@ -54,6 +54,20 @@ Run this checklist on the published application after the final candidate is dep
 - [ ] Confirm incomplete fields are reported against the correct product and do not create phantom product rows.
 - [ ] Confirm the written-message report contains the correct product order, names, prices, statuses, and evidence.
 
+## Review suggestions and remediation guidance
+
+- [ ] Submit a product with an empty name and confirm the result suggests adding a clear product name.
+- [ ] Submit a product with a short description and confirm the result suggests useful product details to add.
+- [ ] Submit a product with a missing or invalid image URL and confirm a direct, safe URL correction is suggested.
+- [ ] Submit a product with a low-resolution image and confirm an image-quality suggestion appears.
+- [ ] Submit a product with an availability contradiction and confirm the suggestion directs the operator to verify live stock and context.
+- [ ] Submit a product with a price or currency contradiction and confirm the suggestion directs the operator to compare the recorded price and description.
+- [ ] Confirm a clean product receives no unnecessary remediation suggestions.
+- [ ] Confirm suggestions appear in single-product, CSV, and written-message results.
+- [ ] Export a CSV report and confirm the new review-suggestions column contains the correct guidance for each affected product.
+- [ ] Confirm the suggestions are advisory only and no product data is changed automatically.
+- [ ] Confirm text resembling HTML or script markup is displayed as text, not executed.
+
 ## Report export
 
 - [ ] Export a report containing Arabic product names and descriptions.
