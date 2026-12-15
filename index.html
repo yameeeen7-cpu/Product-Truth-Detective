@@ -106,6 +106,16 @@ Product B,900,900 Saudi riyals,متوفر,https://example.com/b.jpg,SAR</pre>
 <button id="downloadReport" type="button" onclick="downloadCSVReport()" hidden>⬇️ تحميل تقرير الفحص CSV</button>
 </section>
 
+
+<section id="selfTestSection">
+<h2>🧪 مركز الاختبار الذاتي</h2>
+<p>شغّل مجموعة اختبارات داخلية للتحقق من محرك الفحص الفردي والجماعي وقراءة ملفات CSV.</p>
+<p class="small">الاختبارات تستخدم بيانات تجريبية ولا تغيّر منتجاتك أو ملفاتك. التقرير يوضح حالة البرنامج وقت إجراء الاختبار فقط.</p>
+<button type="button" id="runSelfTests" onclick="runProductSelfTests()">تشغيل جميع الاختبارات</button>
+<div id="selfTestResult" class="result" hidden aria-live="polite"></div>
+<button type="button" id="downloadSelfTestReport" onclick="downloadSelfTestReport()" hidden>⬇️ تنزيل تقرير الاختبار</button>
+</section>
+
 <footer style="max-width:750px;margin:24px auto 8px;padding:16px;text-align:center;color:#526174;font-size:14px">
   <a href="./ownership.html" style="color:#1769aa;font-weight:bold;text-decoration:none">© يزن خزام — حقوق الملكية الفكرية</a>
 </footer>
@@ -499,5 +509,6 @@ function downloadCSVReport(){
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 </script>
+<script src="./self-test.js"></script>
 </body>
 </html>
