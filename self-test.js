@@ -229,6 +229,7 @@
     downloadButton.hidden = false;
     runButton.disabled = false;
     runButton.textContent = "إعادة تشغيل الفحص الشامل";
+    return {total:results.length,passed,failed,results};
   }
 
   function downloadSelfTestReport() {

@@ -463,3 +463,22 @@ test("يرفض محلل CSV المشترك الملف الذي يتجاوز 100 
   vm.runInNewContext(script, sandbox2);
   assert.throws(() => sandbox2.analyzeCSVText([header,...rows].join("\n"), ""), /100/);
 });
+
+
+test("يبدأ التطبيق بمسار تهيئة إلزامي قبل إظهار أدوات الفحص", () => {
+  assert.match(html, /id="firstUseGate"/);
+  assert.match(html, /id="applicationWorkspace" hidden/);
+  assert.ok(html.includes('src="./onboarding.js"'));
+});
+
+test("تتطلب التهيئة قراءة التعليمات والفحص الشامل والتجربة العملية وإجابة الفهم", () => {
+  const onboarding = fs.readFileSync("onboarding.js", "utf8");
+  for (const marker of ["guideAcknowledged", "runProductSelfTests", "analyzeCSVText", 'value==="rules"', "localStorage"]) {
+    assert.ok(onboarding.includes(marker), "missing onboarding requirement: " + marker);
+  }
+});
+
+test("توضح التهيئة أن الإكمال محلي وليس سجلاً مركزياً أو تنازلاً عن الحقوق", () => {
+  assert.match(html, /يُحفظ إكمال التهيئة على هذا المتصفح فقط/);
+  assert.match(html, /ليست تنازلاً عن الحقوق القانونية أو حقوق الاسترداد/);
+});
