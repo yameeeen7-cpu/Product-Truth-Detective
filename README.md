@@ -44,7 +44,8 @@ Created and maintained under the public signature **Y.K.H.**.
 
 The ownership page is an informational notice, not a government registration certificate or a substitute for legal advice. Use, commercial licensing, and redistribution require separate written authorization from the rights holder, subject to third-party component licenses.
 
-- [Ownership and intellectual-property notice](https://yameeeen7-cpu.github.io/Product-Truth-Detective/ownership.html)
+- [Ownership and intellectual-property notice](https://yameeeen7-cpu/Product-Truth-Detective/ownership.html)
+- [Commercial end-user license](LICENSE-COMMERCIAL.md)
 - [GitHub repository](https://github.com/yameeeen7-cpu/Product-Truth-Detective)
 
 ---
