@@ -217,7 +217,7 @@ function detectContradictions(p){
 
         const variantScoped=kind==="unavailable"
           && hasOtherVariants
-          && /(?:اللون|الالوان|لون|مقاس|مقاسات|اصدار|نسخة|سعة|حجم)/.test(before);
+          && /(?:اللون|الالوان|لون|مقاس|مقاسات|اصدار|نسخة|سعة|حجم)/.test(description);
         if(variantScoped) continue;
 
         const historicalStockout=kind==="unavailable"
