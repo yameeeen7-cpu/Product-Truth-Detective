@@ -372,7 +372,7 @@ test("recognizes matching amounts and currencies for all six supported currencie
     ["SAR", "250 ريال سعودي"],
     ["KWD", "250 دينار كويتي"],
     ["RUB", "250 RUB"],
-    ["CNY", "250 yuan"]
+    ["CNY", "250 yuan"],\n    ["EGP", "250 جنيه مصري"],\n    ["GBP", "250 GBP"],\n    ["AED", "250 درهم إماراتي"]
   ];
   for (const [currency, description] of examples) {
     assert.equal(
@@ -390,7 +390,7 @@ test("detects a different amount for every supported currency", () => {
     ["SAR", "300 ريال سعودي"],
     ["KWD", "300 دينار كويتي"],
     ["RUB", "300 RUB"],
-    ["CNY", "300 yuan"]
+    ["CNY", "300 yuan"],\n    ["EGP", "300 جنيه مصري"],\n    ["GBP", "300 GBP"],\n    ["AED", "300 درهم إماراتي"]
   ];
   for (const [currency, description] of examples) {
     assert.equal(
@@ -489,22 +489,22 @@ function makeCsvProductRow(name = "Cotton shirt", currency = "") {
   ];
 }
 
-test("accepts exactly 100 product rows in CSV", async () => {
+test("accepts exactly 500 product rows in CSV", async () => {
   const header = "name,price,description,availability,image,currency";
-  const rows = Array.from({ length: 100 }, (_, i) => makeCsvProductRow(`Product ${i + 1}`).join(","));
+  const rows = Array.from({ length: 500 }, (_, i) => makeCsvProductRow(`Product ${i + 1}`).join(","));
   const harness = createCsvUiHarness([header, ...rows].join("\n"));
   await harness.context.checkCSV();
-  assert.match(harness.elements.csvResult.innerHTML, /عدد المنتجات: 100/);
+  assert.match(harness.elements.csvResult.innerHTML, /عدد المنتجات: 500/);
   assert.equal(harness.elements.downloadReport.hidden, false);
-  assert.equal(vm.runInNewContext("csvReportRows", harness.context).length, 100);
+  assert.equal(vm.runInNewContext("csvReportRows", harness.context).length, 500);
 });
 
-test("rejects 101 product rows in CSV and does not expose a report download", async () => {
+test("rejects 501 product rows in CSV and does not expose a report download", async () => {
   const header = "name,price,description,availability,image,currency";
-  const rows = Array.from({ length: 101 }, (_, i) => makeCsvProductRow(`Product ${i + 1}`).join(","));
+  const rows = Array.from({ length: 501 }, (_, i) => makeCsvProductRow(`Product ${i + 1}`).join(","));
   const harness = createCsvUiHarness([header, ...rows].join("\n"));
   await harness.context.checkCSV();
-  assert.match(harness.elements.csvResult.innerHTML, /الحد الأقصى هو 100/);
+  assert.match(harness.elements.csvResult.innerHTML, /الحد الأقصى هو 500/);
   assert.equal(harness.elements.downloadReport.hidden, true);
   assert.equal(vm.runInNewContext("csvReportRows", harness.context).length, 0);
 });
@@ -550,9 +550,9 @@ test("يستخدم الفحص الجماعي ومحرك الاختبار الذ�
   assert.ok(helper.includes("return analyzeCSVText(csvText, defaultCurrency).items"));
 });
 
-test("يرفض محلل CSV المشترك الملف الذي يتجاوز 100 منتج", () => {
+test("يرفض محلل CSV المشترك الملف الذي يتجاوز 500 منتج", () => {
   const header = "name,price,description,availability,image";
-  const rows = Array.from({length:101}, (_,i)=>"P"+i+",10,Long enough product description,متوفر,https://example.com/"+i+".jpg");
+  const rows = Array.from({length:501}, (_,i)=>"P"+i+",10,Long enough product description,متوفر,https://example.com/"+i+".jpg");
   assert.match(html, /function analyzeCSVText\(/);
   const script = html.slice(html.indexOf("<script>") + 8, html.indexOf("</script>"));
   const sandbox2 = { URL };
@@ -750,14 +750,14 @@ test("يفحص أخطاء وتناقضات المنتجات المكتوبة ع�
   assert.equal(analysis.reportRows[1].status, "يحتاج إلى مراجعة");
 });
 
-test("يقبل 100 منتج في رسالة Markdown ويرفض 101", () => {
-  const hundred = Array.from({length:100}, (_,i) => makeMarkdownMessageProduct(i+1)).join("\n");
+test("يقبل 100 منتج في رسالة Markdown ويرفض 501", () => {
+  const hundred = Array.from({length:500}, (_,i) => makeMarkdownMessageProduct(i+1)).join("\n");
   const analysis = sandbox.analyzeNaturalLanguageText(hundred, "");
-  assert.equal(analysis.productCount, 100);
-  assert.equal(analysis.items.length, 100);
-  assert.equal(analysis.reportRows.length, 100);
-  const oneHundredAndOne = hundred + "\n" + makeMarkdownMessageProduct(101);
-  assert.throws(() => sandbox.analyzeNaturalLanguageText(oneHundredAndOne, ""), /الحد الأقصى هو 100/);
+  assert.equal(analysis.productCount, 500);
+  assert.equal(analysis.items.length, 500);
+  assert.equal(analysis.reportRows.length, 500);
+  const fiveHundredAndOne = hundred + "\n" + makeMarkdownMessageProduct(501);
+  assert.throws(() => sandbox.analyzeNaturalLanguageText(fiveHundredAndOne, ""), /الحد الأقصى هو 500/);
 });
 
 test("لا يصدر نجاحاً جزئياً عند اختلاف عدد العناوين عن الكتل المستخرجة", () => {
@@ -773,10 +773,10 @@ test("لا يصدر نجاحاً جزئياً عند اختلاف عدد الع�
 
 test("يحتفظ فحص CSV بنتيجة حد 100 منتج بعد مشاركة محرك التحقق", () => {
   const header = "name,price,description,availability,image";
-  const rows = Array.from({length:100}, (_,i) => makeCsvProductRow("CSV Product " + (i+1)).slice(0,5).join(","));
+  const rows = Array.from({length:500}, (_,i) => makeCsvProductRow("CSV Product " + (i+1)).slice(0,5).join(","));
   const analysis = sandbox.analyzeCSVText([header,...rows].join("\n"), "");
-  assert.equal(analysis.productCount, 100);
-  assert.equal(analysis.items.length, 100);
+  assert.equal(analysis.productCount, 500);
+  assert.equal(analysis.items.length, 500);
 });
 
 
@@ -863,4 +863,71 @@ test("يشغّل الاختبار الذاتي الداخلي كاملاً ضم�
   assert.equal(result.passed, 36);
   assert.equal(result.failed, 0);
   assert.equal(result.results.length, 36);
+});
+
+
+test("توحيد كشف تناقضات التوفر بين الفحص الفردي وCSV والرسائل المكتوبة", () => {
+  const product = {
+    name: "منتج تجريبي", price: "250",
+    description: "هذا المنتج متاح للبيع الآن ويمكن شراؤه.",
+    availability: "غير متوفر",
+    image: "https://example.com/product.jpg", currency: "EGP"
+  };
+  const direct = sandbox.detectContradictions(product);
+  const csv = sandbox.analyzeCSVText(
+    "name,price,description,availability,image,currency\\n" +
+    [product.name,product.price,product.description,product.availability,product.image,product.currency].join(","),
+    ""
+  ).items[0].contradictions;
+  const message = [
+    "المنتج الأول :",
+    "اسم المنتج : " + product.name,
+    "السعر : " + product.price,
+    "العملة : EGP",
+    "الوصف : " + product.description,
+    "حالة التوفر : " + product.availability,
+    "رابط الصورة : " + product.image
+  ].join("\\n");
+  const written = sandbox.analyzeNaturalLanguageText(message, "").items[0].contradictions;
+  assert.equal(JSON.stringify(csv), JSON.stringify(direct));
+  assert.equal(JSON.stringify(written), JSON.stringify(direct));
+});
+
+test("توحيد كشف التوفر عند وجود عبارة نفاد مخزون في المسارات الثلاثة", () => {
+  const product = {
+    name: "منتج تجريبي", price: "250",
+    description: "لا توجد أي كمية متاحة للبيع حالياً.",
+    availability: "متوفر",
+    image: "https://example.com/product.jpg", currency: "EGP"
+  };
+  const direct = sandbox.detectContradictions(product);
+  const csv = sandbox.analyzeCSVText(
+    "name,price,description,availability,image,currency\\n" +
+    [product.name,product.price,product.description,product.availability,product.image,product.currency].join(","),
+    ""
+  ).items[0].contradictions;
+  const message = [
+    "المنتج الأول :",
+    "اسم المنتج : " + product.name,
+    "السعر : " + product.price,
+    "العملة : EGP",
+    "الوصف : " + product.description,
+    "حالة التوفر : " + product.availability,
+    "رابط الصورة : " + product.image
+  ].join("\\n");
+  const written = sandbox.analyzeNaturalLanguageText(message, "").items[0].contradictions;
+  assert.equal(JSON.stringify(csv), JSON.stringify(direct));
+  assert.equal(JSON.stringify(written), JSON.stringify(direct));
+});
+
+test("يدعم مقارنة الأسعار للعملات EGP وGBP وAED", () => {
+  const cases = [
+    ["EGP", "السعر 300 جنيه مصري."],
+    ["GBP", "Price 300 GBP."],
+    ["AED", "السعر 300 درهم إماراتي."]
+  ];
+  for (const [currency, description] of cases) {
+    const findings = sandbox.detectPriceContradictions({price:"250",currency,description});
+    assert.equal(findings.length, 1, "يجب كشف اختلاف مبلغ " + currency);
+  }
 });
