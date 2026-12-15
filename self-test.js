@@ -44,13 +44,11 @@
 
   async function runProductSelfTests() {
     const output = document.getElementById("selfTestResult");
-    const downloadButton = document.getElementById("downloadSelfTestReport");
     const runButton = document.getElementById("runSelfTests");
-    if (!output || !downloadButton || !runButton) return;
+    if (!output || !runButton) return;
 
     runButton.disabled = true;
     runButton.textContent = "جارٍ تشغيل الفحص الشامل…";
-    downloadButton.hidden = true;
     output.hidden = false;
     output.textContent = "يتم الآن فحص جميع وحدات المنتج، بما فيها مسار CSV المستخدم في التطبيق…";
 
@@ -226,40 +224,10 @@
     });
     report += '<p class="small">ملاحظة: هذا تقرير اختبارات داخلية ببيانات تجريبية، ولا يثبت وحده سبب مشكلة لدى مشتري معين ولا يحسم استحقاق طلب الاسترداد.</p>';
     output.innerHTML = report;
-    downloadButton.hidden = false;
     runButton.disabled = false;
     runButton.textContent = "إعادة تشغيل الفحص الشامل";
     return {total:results.length,passed,failed,results};
   }
 
-  function downloadSelfTestReport() {
-    if (!lastSelfTestResults.length) return;
-    const passed = lastSelfTestResults.filter(x => x.status === "ناجح").length;
-    const failed = lastSelfTestResults.length - passed;
-    const lines = [
-      "Product Truth Detective - Self Test Report",
-      "تاريخ التشغيل حسب ساعة الجهاز (UTC): " + new Date().toISOString(),
-      "إجمالي الاختبارات: " + lastSelfTestResults.length,
-      "الناجحة: " + passed,
-      "الفاشلة: " + failed,
-      "",
-      "النتائج:"
-    ];
-    lastSelfTestResults.forEach((x, i) => {
-      lines.push((i + 1) + ". [" + x.status + "] " + x.name + (x.error ? " — " + x.error : ""));
-    });
-    lines.push("", "تنبيه زمني وأمني: التاريخ مأخوذ من ساعة جهاز التشغيل وليس من خادم مستقل. هذا الملف تقرير تشخيصي محلي وليس شهادة موقعة رقمياً أو ختم وقت موثوقاً، ويمكن تعديل ملف التقرير خارج التطبيق.", "نتائج الاختبارات الداخلية لا تثبت وحدها سبب شكوى مشتري بعينه ولا تحسم استحقاق الاسترداد.");
-    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], {type:"text/plain;charset=utf-8"});
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "product-truth-self-test-report.txt";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
   window.runProductSelfTests = runProductSelfTests;
-  window.downloadSelfTestReport = downloadSelfTestReport;
 })();
