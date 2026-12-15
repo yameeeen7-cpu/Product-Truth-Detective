@@ -7,6 +7,18 @@ const html = fs.readFileSync("index.html", "utf8");
 const match = html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(match, "يجب أن يحتوي index.html على كود JavaScript");
 
+class MockImage {
+  set src(value) {
+    if(value.includes("broken")){
+      queueMicrotask(()=>this.onerror && this.onerror());
+    }else{
+      this.naturalWidth=640;
+      this.naturalHeight=480;
+      queueMicrotask(()=>this.onload && this.onload());
+    }
+  }
+}
+
 function createSingleProductHarness(overrides = {}) {
   const values = {
     name: "قميص قطني",
@@ -25,6 +37,9 @@ function createSingleProductHarness(overrides = {}) {
   }
   const context = {
     URL,
+    Image: MockImage,
+    setTimeout,
+    clearTimeout,
     document: {
       getElementById: id => elements[id] || null
     }
@@ -33,9 +48,9 @@ function createSingleProductHarness(overrides = {}) {
   return { context, elements };
 }
 
-test("يعرض نتيجة الفحص الفردي الناجح للمنتج السليم", () => {
+test("يعرض نتيجة الفحص الفردي الناجح للمنتج السليم", async () => {
   const harness = createSingleProductHarness();
-  harness.context.checkSingle();
+  await harness.context.checkSingle();
   const result = harness.elements.singleResult;
   assert.equal(result.hidden, false);
   assert.match(result.innerHTML, /عدد المشكلات: 0/);
@@ -43,7 +58,7 @@ test("يعرض نتيجة الفحص الفردي الناجح للمنتج ال
   assert.match(result.innerHTML, /اجتازت البيانات جميع الفحوصات الأساسية/);
 });
 
-test("يكشف الحقول الإلزامية الفارغة في الفحص الفردي", () => {
+test("يكشف الحقول الإلزامية الفارغة في الفحص الفردي", async () => {
   const harness = createSingleProductHarness({
     name: "",
     price: "",
@@ -51,7 +66,7 @@ test("يكشف الحقول الإلزامية الفارغة في الفحص ا
     availability: "",
     image: ""
   });
-  harness.context.checkSingle();
+  await harness.context.checkSingle();
   const output = harness.elements.singleResult.innerHTML;
   assert.match(output, /اسم المنتج فارغ/);
   assert.match(output, /السعر فارغ/);
@@ -61,34 +76,34 @@ test("يكشف الحقول الإلزامية الفارغة في الفحص ا
   assert.match(output, /عدد المشكلات: 5/);
 });
 
-test("يرفض السعر السالب في الفحص الفردي", () => {
+test("يرفض السعر السالب في الفحص الفردي", async () => {
   const harness = createSingleProductHarness({ price: "-25" });
-  harness.context.checkSingle();
+  await harness.context.checkSingle();
   assert.match(harness.elements.singleResult.innerHTML, /السعر لا يمكن أن يكون سالباً/);
   assert.match(harness.elements.singleResult.innerHTML, /عدد المشكلات: 1/);
 });
 
-test("يعرض تحذيراً عند إدخال سعر صفري دون اعتباره خطأ", () => {
+test("يعرض تحذيراً عند إدخال سعر صفري دون اعتباره خطأ", async () => {
   const harness = createSingleProductHarness({ price: "0" });
-  harness.context.checkSingle();
+  await harness.context.checkSingle();
   const output = harness.elements.singleResult.innerHTML;
   assert.match(output, /عدد المشكلات: 0/);
   assert.match(output, /التنبيهات: 1/);
   assert.match(output, /السعر يساوي صفراً/);
 });
 
-test("يرفض رابط الصورة غير الصالح في الفحص الفردي", () => {
+test("يرفض رابط الصورة غير الصالح في الفحص الفردي", async () => {
   const harness = createSingleProductHarness({ image: "javascript:alert(1)" });
-  harness.context.checkSingle();
+  await harness.context.checkSingle();
   assert.match(harness.elements.singleResult.innerHTML, /رابط الصورة غير صالح/);
 });
 
-test("يكتشف تناقض حالة التوفر مع وصف المنتج ويطلب المراجعة فقط", () => {
+test("يكتشف تناقض حالة التوفر مع وصف المنتج ويطلب المراجعة فقط", async () => {
   const harness = createSingleProductHarness({
     availability: "متوفر",
     description: "هذا المنتج غير متوفر حاليا وقد نفد المخزون."
   });
-  harness.context.checkSingle();
+  await harness.context.checkSingle();
   const output = harness.elements.singleResult.innerHTML;
   assert.match(output, /التناقضات السياقية: 1/);
   assert.match(output, /حالة المنتج «متوفر»/);
@@ -97,12 +112,12 @@ test("يكتشف تناقض حالة التوفر مع وصف المنتج وي�
   assert.match(output, /لم يتم تعديل بيانات المنتج/);
 });
 
-test("يكشف التوفر الحالي في الوصف عندما تكون حالة المنتج غير متوفر", () => {
+test("يكشف التوفر الحالي في الوصف عندما تكون حالة المنتج غير متوفر", async () => {
   const harness = createSingleProductHarness({
     availability: "غير متوفر",
     description: "هذا المنتج متوفر للشراء الآن ويمكن طلبه."
   });
-  harness.context.checkSingle();
+  await harness.context.checkSingle();
   const output = harness.elements.singleResult.innerHTML;
   assert.match(output, /التناقضات السياقية: 1/);
   assert.match(output, /حالة المنتج «غير متوفر»/);
@@ -110,30 +125,30 @@ test("يكشف التوفر الحالي في الوصف عندما تكون ح�
   assert.match(output, /لم يتم تعديل بيانات المنتج/);
 });
 
-test("يكتشف اختلاف السعر المذكور في الوصف عن السعر المسجل", () => {
+test("يكتشف اختلاف السعر المذكور في الوصف عن السعر المسجل", async () => {
   const harness = createSingleProductHarness({
     price: "250",
     currency: "USD",
     description: "قميص قطني مريح بسعر 300 دولار أمريكي ومناسب للاستخدام اليومي."
   });
-  harness.context.checkSingle();
+  await harness.context.checkSingle();
   const output = harness.elements.singleResult.innerHTML;
   assert.match(output, /التناقضات السياقية: 1/);
   assert.match(output, /يختلف عن السعر المسجل/);
   assert.match(output, /300/);
 });
 
-test("يكتشف اختلاف العملة المذكورة في الوصف عن العملة المختارة", () => {
+test("يكتشف اختلاف العملة المذكورة في الوصف عن العملة المختارة", async () => {
   const harness = createSingleProductHarness({
     price: "250",
     currency: "SAR",
     description: "قميص قطني مريح بسعر 250 دولار أمريكي ومناسب للاستخدام اليومي."
   });
-  harness.context.checkSingle();
+  await harness.context.checkSingle();
   assert.match(harness.elements.singleResult.innerHTML, /تختلف عن العملة المحددة/);
 });
 
-test("يتحقق من وجود عناصر واجهة الفحص الفردي وزر تشغيله", () => {
+test("يتحقق من وجود عناصر واجهة الفحص الفردي وزر تشغيله", async () => {
   assert.match(html, /id="singleResult"/);
   assert.match(html, /onclick="checkSingle\(\)"/);
   for (const id of ["name", "price", "currency", "description", "availability", "image"]) {
