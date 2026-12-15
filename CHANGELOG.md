@@ -4,6 +4,11 @@ All notable project changes will be documented here.
 
 ## Unreleased
 
+- Added structured Arabic written-message review for up to 100 products.
+- Fixed phantom empty product blocks caused by treating `اسم المنتج:` and `الاسم:` field labels as new product headings.
+- Corrected historical/feminine availability phrase handling and added a 12-case written-message regression suite.
+- Added UI-level single-product regression coverage without changing single-product behavior.
+
 - Added direct CSV text paste as an alternative to file upload, using the same validation engine and 100-product limit.
 - Added regression tests for 100/101 pasted products, empty pasted input, and stale report prevention after invalid file selection.
 
