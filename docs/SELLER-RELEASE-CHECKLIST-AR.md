@@ -1,10 +1,10 @@
 # قائمة إصدار Product Truth Detective
 
 ## التحقق الآلي المثبت
-- **103/103 اختبارات آلية ناجحة، 0 فاشلة** — [Run #49667862042](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49667862042).
+- **103/103 اختبارات آلية ناجحة، 0 فاشلة** — [Run #49668033112](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49667862042).
 - **36/36 اختباراً داخلياً** شُغّلت ضمن مجموعة CI.
-- بناء حزمة ZIP ورفعها كأثر إصدار ناجح — [Run #49667862051](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49667862051).
-- معرّف الالتزام المختبَر: `b380a5e335adcebff53cafba2333bdf8842b6c42`.
+- بناء حزمة ZIP ورفعها كأثر إصدار ناجح — [Run #49668033175](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49667862051).
+- معرّف الالتزام المختبَر: `f25752d49b62643c2b43b83c2caf89badca18635`.
 
 ## محتويات الحزمة
 - التطبيق وملفات JavaScript اللازمة لتشغيله.
