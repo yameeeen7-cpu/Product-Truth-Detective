@@ -4,7 +4,7 @@ All notable project changes will be documented here.
 
 ## Free professional improvements — 2026-12-16
 - Added contextual review and remediation suggestions to single-product, CSV, and written-message results.
-- Added a review-suggestions column to exported Arabic CSV reports.
+- Added a review-suggestions column to exported Arabic CSV reports.\n- Added seven internal regression cases for remediation suggestions and safe HTML rendering; these await a fresh CI run.
 - Kept all recommendations advisory; no automatic product changes or paid services were introduced.
 
 ## Unreleased
