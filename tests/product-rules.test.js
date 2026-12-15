@@ -163,3 +163,31 @@ test("يؤخر إلغاء رابط تنزيل CSV حتى يبدأ التنزيل
 test("يهرب علامات الاقتباس والفواصل عند تصدير CSV", () => {
   assert.equal(sandbox.csvEscape('منتج, "مميز"'), '"منتج, ""مميز"""');
 });
+
+
+test("يكتشف صيغة التوفر المؤنثة المتعارضة مع حالة غير متوفر", () => {
+  const findings = sandbox.detectContradictions({
+    availability: "غير متوفر",
+    description: "ساعة رياضية أصلية، متوفرة حالياً وجاهزة للشحن الفوري."
+  });
+  assert.equal(findings.length, 1);
+  assert.match(findings[0].evidence, /متوفرة حالياً|جاهزة للشحن/);
+});
+
+test("يكتشف صيغ التوفر المؤنثة الأخرى", () => {
+  for (const phrase of ["متوفرة الآن", "متاحة للشراء", "جاهزة للشحن"]) {
+    const findings = sandbox.detectContradictions({
+      availability: "غير متوفر",
+      description: `هذه السلعة ${phrase}.`
+    });
+    assert.equal(findings.length, 1, `يجب اكتشاف العبارة: ${phrase}`);
+  }
+});
+
+test("لا يعتبر النفي المؤنث دليلاً على التوفر", () => {
+  const findings = sandbox.detectContradictions({
+    availability: "غير متوفر",
+    description: "الساعة غير متوفرة حالياً وليست جاهزة للشحن."
+  });
+  assert.equal(findings.length, 0);
+});
