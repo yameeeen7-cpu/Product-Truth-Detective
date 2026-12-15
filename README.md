@@ -31,6 +31,9 @@ The contradiction detector currently uses defined phrase rules. It is not a gene
 - [Arabic user guide](docs/USER-GUIDE-AR.md)
 - [Final manual test plan](docs/FINAL-TEST-PLAN.md)
 - [Use, testing, and dispute-evidence protocol](docs/PROOF-AND-USE-PROTOCOL-AR.md)
+- [Quality assurance report](docs/QA-AUDIT-AR.md)
+- [Seller release checklist](docs/SELLER-RELEASE-CHECKLIST-AR.md)
+- [Product listing copy](docs/PRODUCT-LISTING-EN.md)
 - [Sample CSV file](sample-data/sample-products.csv)
 - [Changelog](CHANGELOG.md)
 
@@ -42,9 +45,9 @@ Live application: https://yameeeen7-cpu.github.io/Product-Truth-Detective/
 
 Created and maintained under the public signature **Y.K.H.**.
 
-The ownership page is an informational notice, not a government registration certificate or a substitute for legal advice. Use, commercial licensing, and redistribution require separate written authorization from the rights holder, subject to third-party component licenses.
+The ownership page is an informational notice, not a government registration certificate. Commercial use is governed by the included buyer license and applicable third-party component licenses. The current public demonstration and its browser-delivered code are accessible to visitors; the public repository is not an access-control or source-protection mechanism.
 
-- [Ownership and intellectual-property notice](https://yameeeen7-cpu/Product-Truth-Detective/ownership.html)
+- [Ownership and intellectual-property notice](https://yameeeen7-cpu.github.io/Product-Truth-Detective/ownership.html)
 - [Commercial end-user license](LICENSE-COMMERCIAL.md)
 - [GitHub repository](https://github.com/yameeeen7-cpu/Product-Truth-Detective)
 
@@ -74,6 +77,6 @@ Product Truth Detective أداة لمراجعة جودة بيانات المنت
 
 ### الملكية الفكرية
 
-التوقيع العلني لصاحب الحقوق: **Y.K.H.**. لا يمنح استخدام التطبيق أو الاشتراك فيه ملكية المنتج أو حق إعادة نشره أو بيعه أو توزيعه. أي ترخيص تجاري أو حق إعادة توزيع يتطلب موافقة كتابية منفصلة، مع مراعاة تراخيص المكونات التابعة لأطراف أخرى.
+التوقيع العلني للملكية: **Y.K.H.**. يحدد ملف الترخيص التجاري المرفق حقوق الاستخدام والقيود على إعادة التوزيع، مع مراعاة تراخيص مكونات الأطراف الأخرى. النسخة التجريبية والمصدر المنشوران للعامة يمكن للزوار الوصول إليهما؛ ولا يمثل المستودع العام وسيلة لمنع الوصول أو حماية الشيفرة.
 
 © 2026 Y.K.H. All rights reserved for original materials, subject to third-party licenses.
