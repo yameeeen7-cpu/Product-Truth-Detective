@@ -1,9 +1,10 @@
-var PTD_NATURAL_LANGUAGE_PARSER_VERSION = "2026.12.15-written-message-heading-fix-5";
+var PTD_NATURAL_LANGUAGE_PARSER_VERSION = "2026.12.15-arabic-ordinal-template-1";
 
 function cleanNaturalLanguageHeading(line){
   return String(line ?? "")
     .replace(/^\s*(?:\*{1,2}|_{1,2})\s*/u,"")
     .replace(/\s*(?:\*{1,2}|_{1,2})\s*$/u,"")
+    .replace(/^\s*>\s?/u,"")
     .replace(/^\s*(?:[-+•]\s+)?/u,"")
     .trim();
 }
@@ -12,7 +13,7 @@ function naturalLanguageHeadingName(line){
   const cleaned=cleanNaturalLanguageHeading(line);
   const labelled=cleaned.match(/^(?:[0-9٠-٩۰-۹]{1,3}\s*[.)、-]\s*)?(?:اسم المنتج|الاسم|اسم)\s*[:：]\s*([^\n،,;؛|]+)/iu);
   if(labelled && labelled[1].trim()) return labelled[1].trim();
-  const match=cleaned.match(/^(?:[0-9٠-٩۰-۹]{1,3}\s*[.)、-]\s*|(?:المنتج|منتج)\s+(?:(?:رقم)\s*)?[\p{L}\d٠-٩۰-۹]+(?:\s*[:：-]\s*|\s*$))([^\n،,;؛|]*)/iu);
+  const match=cleaned.match(/^(?:[0-9٠-٩۰-۹]{1,3}\s*[.)、-]\s*|(?:المنتج|منتج)\s+(?:(?:رقم)\s*)?[\p{L}\d٠-٩۰-۹]+(?:[ \t]+[\p{L}\d٠-٩۰-۹]+)*(?:[ \t]*[:：-][ \t]*|[ \t]*$))([^\n،,;؛|]*)/iu);
   return match ? match[1].trim() : null;
 }
 
