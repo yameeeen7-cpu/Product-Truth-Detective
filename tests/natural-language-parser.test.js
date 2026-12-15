@@ -68,7 +68,7 @@ test("does not treat product-name field labels as new product headings",()=>{
   "الوصف: حذاء رياضي مريح ومناسب للمشي اليومي.",
   "حالة التوفر: غير متوفر",
   "رابط الصورة: https://example.com/t004.jpg"
- ].join("\\n");
+].join("\n");
  const blocks=context.splitNaturalLanguageProducts(raw);
  assert.equal(blocks.length,2);
  assert.equal(context.isNaturalLanguageProductHeading("المنتج T003"),true);
