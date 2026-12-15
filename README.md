@@ -24,6 +24,13 @@ Product Truth Detective helps store owners and e-commerce teams review product r
 
 The contradiction detector currently uses defined phrase rules. It is not a general-purpose semantic AI system and may miss wording it does not recognize or flag context that requires human interpretation. Image URLs are validated for URL format; the application does not certify image ownership, image accuracy, or remote image availability. The current GitHub Pages build is a public client-side web application, not an authenticated paid SaaS service.
 
+## Documentation
+
+- [Arabic user guide](docs/USER-GUIDE-AR.md)
+- [Final manual test plan](docs/FINAL-TEST-PLAN.md)
+- [Sample CSV file](sample-data/sample-products.csv)
+- [Changelog](CHANGELOG.md)
+
 ## Product access
 
 Live application: https://yameeeen7-cpu.github.io/Product-Truth-Detective/
