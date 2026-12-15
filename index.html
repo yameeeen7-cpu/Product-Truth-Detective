@@ -564,6 +564,78 @@ function csvEscape(value){
 }
 
 
+function detectNaturalLanguageAvailabilityContradictions(p){
+  const normalize=value=>String(value ?? "")
+    .toLowerCase()
+    .replace(/[ـ\u064B-\u065F]/g,"")
+    .replace(/[\u200f\u200e]/g," ")
+    .replace(/[أإآ]/g,"ا")
+    .replace(/ى/g,"ي")
+    .replace(/\s+/g," ")
+    .trim();
+  const description=normalize(p.description);
+  const status=String(p.availability ?? "").trim();
+  if(!description || !["متوفر","غير متوفر"].includes(status)) return [];
+
+  const availablePatterns=[
+    /(?:متوفر|متوفرة|متاح|متاحة)\s+(?:للشراء|حاليا|الان|في المخزون|في المستودع|باللون|بالمقاس)/g,
+    /(?:يمكن|يستطيع)\s+(?:للعميل\s+)?(?:طلب|شراء)\s+(?:المنتج)?(?:\s+(?:الان|حاليا))?/g,
+    /(?:كمية|وحدات|قطع)\s+(?:جاهزة|متاحة)\s+(?:للبيع|للشحن)/g,
+    /(?:جاهز|جاهزة)\s+للشحن/g,
+    /(?:تنفيذ|استقبال)\s+الطلبات\s+(?:فورا|حاليا|الان)/g,
+    /\b(?:available now|in stock|ready to ship|buy now|order now)\b/g
+  ];
+  const unavailablePatterns=[
+    /(?:نفد|نفدت|نفذ|نفذت)\s+(?:من\s+)?(?:المخزون|الكمية|الكميه|المنتج|القطع)/g,
+    /(?:غير متوفر|غير متاحة?|غير متاح|غير قابل للشراء|غير قابلة للشراء|لا يمكن شراؤه|لا يمكن شرائها)\s*(?:للشراء)?(?:\s+(?:الان|حاليا|في الوقت الحالي))?/g,
+    /(?:لا يمكن|يتعذر|تعذر)\s+(?:على العميل\s+)?(?:شراء|طلب|تأكيد الطلب|تنفيذ الطلبات?)(?:\s+(?:الان|حاليا|في الوقت الحالي))?/g,
+    /(?:المخزون|الكمية)\s+(?:غير كاف|غير كافية|لا تكفي|لا يكفي)\s+(?:لتنفيذ|لاستقبال)?\s*(?:الطلبات?|الطلب)?/g,
+    /\b(?:out of stock|sold out|unavailable|not available)\b/g
+  ];
+  const collect=(patterns,kind,currentAvailabilityFound)=>{
+    const found=[];
+    for(const pattern of patterns){
+      pattern.lastIndex=0;
+      let match;
+      while((match=pattern.exec(description))!==null){
+        const start=match.index,end=start+match[0].length;
+        const before=description.slice(Math.max(0,start-48),start);
+        const after=description.slice(end,Math.min(description.length,end+48)).trim();
+        if(kind==="unavailable"){
+          if(/(?:لم\s+تعد|لم\s+يعد|ما\s+عاد|ما\s+عادت|ليس|ليست|لا|لن)\s*$/.test(before)) continue;
+          const variantScoped=/(?:اللون|لون|المقاس|مقاس|الاصدار|اصدار|النسخة|نسخة)\s+[^،,؛;|.]{1,24}\s*$/.test(before);
+          if(variantScoped) continue;
+          const explicitlyPast= /^(?:سابقا|السابق|السابقة|في الماضي|من قبل)/.test(after)
+            || /(?:كانت|كان)\s*$/.test(before);
+          if(explicitlyPast && currentAvailabilityFound) continue;
+          const replenished=/وصل(?:ت|نا)?\s+(?:دفعة|شحنة|كمية)\s+(?:جديدة|حديثة)|استلمنا\s+(?:دفعة|شحنة|كمية)\s+(?:جديدة|حديثة)|(?:اعيد|تمت اعادة)\s+(?:تعبئة|توفير|تزويد)\s+المخزون/.test(description);
+          if(replenished && currentAvailabilityFound && /(?:السابق|السابقة|سابقا|قبل)/.test(after)) continue;
+        }
+        found.push(match[0]);
+      }
+    }
+    return [...new Set(found)];
+  };
+  const available=collect(availablePatterns,"available",false);
+  const unavailable=collect(unavailablePatterns,"unavailable",available.length>0);
+  const findings=[];
+  if(status==="غير متوفر" && available.length){
+    findings.push({
+      message:"حالة المنتج «غير متوفر» بينما يتضمن الوصف دليلاً على وجود كمية متاحة للبيع أو الشحن حالياً.",
+      evidence:available.slice(0,3).join("، "),
+      confidence:"متوسطة"
+    });
+  }
+  if(status==="متوفر" && unavailable.length){
+    findings.push({
+      message:"حالة المنتج «متوفر» بينما يتضمن الوصف دليلاً على عدم وجود كمية قابلة للبيع أو تعذر الشراء حالياً.",
+      evidence:unavailable.slice(0,3).join("، "),
+      confidence:"متوسطة"
+    });
+  }
+  return findings;
+}
+
 function analyzeNaturalLanguageText(raw,defaultCurrency){
   const blocks=splitNaturalLanguageProducts(raw);
   if(!blocks.length) throw new Error("لم أتمكن من العثور على بيانات منتجات. استخدم تسميات الحقول الموضحة في المثال.");
@@ -583,13 +655,30 @@ function analyzeNaturalLanguageText(raw,defaultCurrency){
     ])
   ];
   const csvText=csvRows.map(row=>row.map(csvCell).join(",")).join("\n");
-
-  // Both input paths now use the exact same validation, contradiction,
-  // currency, counting, and report engine.
   const shared=analyzeCSVText(csvText,defaultCurrency);
-  const items=shared.items.map((item,index)=>({...item,row:index+1}));
-  const reportRows=shared.reportRows.map((item,index)=>({...item,row:index+1}));
-  return {...shared,items,reportRows,productCount:products.length};
+
+  // Natural-language-only contextual override. The single-product and CSV
+  // analysis paths continue using their existing shared detector unchanged.
+  const items=shared.items.map((item,index)=>{
+    const contradictions=[
+      ...detectNaturalLanguageAvailabilityContradictions(item.product),
+      ...detectPriceContradictions(item.product)
+    ];
+    return {...item,row:index+1,contradictions};
+  });
+  const totalWarnings=items.reduce((sum,item)=>sum+item.validation.warnings.length+item.contradictions.length,0);
+  const good=items.filter(item=>item.validation.errors.length===0 && item.validation.warnings.length===0 && item.contradictions.length===0).length;
+  const reportRows=items.map(item=>({
+    row:item.row,
+    name:item.product.name,
+    price:item.product.price,
+    currency:item.product.currency,
+    status:getProductReviewStatus(item.validation,item.contradictions),
+    errors:item.validation.errors.join(" | "),
+    warnings:item.validation.warnings.join(" | "),
+    contradictions:item.contradictions.map(x=>x.message+" الدليل: "+x.evidence+" (الثقة: "+x.confidence+")").join(" | ")
+  }));
+  return {...shared,items,reportRows,totalWarnings,good,productCount:products.length};
 }
 function checkNaturalLanguageBulk(){
   const output=document.getElementById("naturalLanguageResult"),downloadButton=document.getElementById("downloadNaturalLanguageReport");
