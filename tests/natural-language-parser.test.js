@@ -87,3 +87,11 @@ test("recognizes numeric headings and Markdown-wrapped Arabic headings",()=>{
  assert.equal(context.parseNaturalLanguageProduct(blocks[0],"").name,"قميص قطني");
  assert.equal(context.parseNaturalLanguageProduct(blocks[1],"").name,"حذاء رياضي");
 });
+test("preserves an explicitly blank product-name field for validation",()=>{
+ const blocks=context.splitNaturalLanguageProducts("المنتج 2\nاسم المنتج:\nالسعر: 150\nالوصف: وصف تجريبي واضح لهذا المنتج.\nالحالة: متوفر");
+ assert.equal(blocks.length,1);
+ const p=context.parseNaturalLanguageProduct(blocks[0],"");
+ assert.equal(p.name,"");
+ assert.equal(p.price,"150");
+ assert.equal(p.availability,"متوفر");
+});
