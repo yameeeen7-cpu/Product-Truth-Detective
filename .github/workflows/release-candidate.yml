@@ -30,7 +30,6 @@ jobs:
           node --check natural-language-parser.js
           node --check quality-report.js
           node --check build-commercial-release.mjs
-          node --check build-commercial-release.mjs
 
       - name: Run automated product rules tests
         run: node --test tests/*.test.js
@@ -64,7 +63,6 @@ jobs:
           - Commercial end-user license
           - Sample CSV and bundled sample product images
           - Quality report, ownership notice, changelog, and intellectual-property policy
-          - Arabic intellectual-property and distribution protection policy
 
           Operating model:
           - Static browser application; no store credentials required
