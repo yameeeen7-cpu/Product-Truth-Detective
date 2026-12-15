@@ -1,4 +1,4 @@
-var PTD_NATURAL_LANGUAGE_PARSER_VERSION = "2026.12.15-diagnostic-1";
+var PTD_NATURAL_LANGUAGE_PARSER_VERSION = "2026.12.15-empty-fields-fix-1";
 function splitNaturalLanguageProducts(raw){
   const normalized=String(raw ?? "").replace(/\r\n?/g,"\n").trim();
   if(!normalized) throw new Error("يرجى لصق رسالة المنتجات أولاً.");
@@ -17,12 +17,14 @@ function parseNaturalLanguageProduct(lines,defaultCurrency){
   const raw=lines.join("\n").trim();
   const keys=["اسم المنتج","الاسم","اسم","السعر","الثمن","العملة","عملة السعر","وصف المنتج","الوصف","وصف","حالة التوفر","التوفر","الحالة","رابط صورة المنتج","رابط الصورة","الصورة"];
   const keyAlt=keys.sort((a,b)=>b.length-a.length).join("|");
-  const nextKey="(?=(?:[\\n،,;؛]\\s*)(?:"+keyAlt+")\\s*[:：]?|$)";
+  // Use horizontal whitespace around labels. \s* can cross a newline after
+  // an empty field and mistakenly consume the next field as its value.
+  const nextKey="(?=(?:[\\n،,;؛][ \\t]*)(?:"+keyAlt+")\\s*[:：]?|$)";
   const extract=(labels)=>{
-    const alt=labels.sort((a,b)=>b.length-a.length).join("|");
-    const re=new RegExp("(?:^|[\\n،,;؛]\\s*)(?:"+alt+")\\s*[:：]?\\s*([\\s\\S]*?)"+nextKey,"iu");
+    const alt=[...labels].sort((a,b)=>b.length-a.length).join("|");
+    const re=new RegExp("(?:^|[\\n،,;؛][ \\t]*)(?:"+alt+")[ \\t]*[:：]?[ \\t]*([\\s\\S]*?)"+nextKey,"iu");
     const match=raw.match(re);
-    return match?match[1].trim().replace(/^[،,;؛\s]+|[،,;؛\s]+$/g,""):"";
+    return match?match[1].trim().replace(/^[،,;؛\\s]+|[،,;؛\\s]+$/g,""):"";
   };
   const heading=raw.match(/^\s*(?:[0-9٠-٩۰-۹]{1,3}\s*[.)、-]\s*|(?:المنتج|منتج)\s+(?:(?:رقم)\s*)?[\p{L}\d٠-٩۰-۹]+\s*[:：-]\s*)([^\n،,;؛]*)/iu);
   let name=extract(["اسم المنتج","الاسم","اسم"]);
