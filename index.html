@@ -194,9 +194,12 @@ function detectContradictions(p){
     /\b(?:available now|in stock|ready to ship|buy now|order now)\b/g
   ];
 
-  const hasPreorderContext=/(?:طلب مسبق|الطلب المسبق|حجز مسبق|عند توفره|عند وصول الشحنة|الشهر القادم|الدفعة القادمة)/.test(description);
-  const hasVariantContext=/(?:اللون|الوان|الوان|مقاس|مقاسات|اصدار|نسخة|سعة|حجم)/.test(description)
-    && /(?:الوان اخرى|الالوان الاخرى|بقية الالوان|مقاسات اخرى|المقاسات الاخرى|بقية المقاسات|اصدارات اخرى|النسخ الاخرى)/.test(description);
+  const hasPreorderContext=/(?:طلب مسبق|الطلب المسبق|حجز مسبق|عند توفره|عند وصول الشحنة|الشهر القادم)/.test(description);
+  const hasOtherVariants=/(?:الالوان الاخرى|الوان اخرى|بقية الالوان|المقاسات الاخرى|مقاسات اخرى|بقية المقاسات|الاصدارات الاخرى|نسخ اخرى|بقية النسخ)/.test(description);
+  const hasRegionalStock=/(?:المستودع الاقليمي|مستودع اقليمي|المخزون الاقليمي|مستودع اخر|مستودع آخر)/.test(description)
+    && /(?:متاح|متاحة|متوفر|متوفرة|كمية)/.test(description);
+  const hasReplenishment=/(?:وصلت|وصل|استلمنا|تم استلام)\s+(?:دفعة|شحنة|كمية)\s+(?:جديدة|حديثة)/.test(description)
+    || /(?:اعيد|تمت اعادة)\s+(?:تعبئة|توفير|تزويد)\s+المخزون/.test(description);
 
   const collect=(patterns,kind)=>{
     const matches=[];
@@ -205,21 +208,29 @@ function detectContradictions(p){
       let match;
       while((match=pattern.exec(description))!==null){
         const index=match.index;
-        const before=description.slice(Math.max(0,index-34),index);
-        const after=description.slice(index+match[0].length,Math.min(description.length,index+match[0].length+34));
+        const before=description.slice(Math.max(0,index-42),index);
+        const after=description.slice(index+match[0].length,Math.min(description.length,index+match[0].length+55));
         const negated=kind==="available"
           ? /(?:غير|ليس|ليست|لم|لن|لا|ما)\s*$/.test(before)
-          : /(?:لم|لن|لا|ما)\s*$/.test(before);
+          : /(?:لم|لن|لا|ما)\s*(?:ي|ت)?\s*$/.test(before);
         if(negated) continue;
 
-        const variantScoped=hasVariantContext
-          && /(?:اللون|الوان|مقاس|مقاسات|اصدار|نسخة|سعة|حجم)/.test(before)
-          && /(?:اخرى|الاخرى|بقية)/.test(description);
+        const variantScoped=kind==="unavailable"
+          && hasOtherVariants
+          && /(?:اللون|الالوان|لون|مقاس|مقاسات|اصدار|نسخة|سعة|حجم)/.test(before);
         if(variantScoped) continue;
 
-        const preOrderOnly=hasPreorderContext
-          && kind==="available"
-          && /(?:طلب مسبق|الطلب المسبق|حجز مسبق)/.test(description);
+        const historicalStockout=kind==="unavailable"
+          && hasReplenishment
+          && /(?:السابق|السابقة|سابقا|سابقًا|قبل)/.test(after);
+        if(historicalStockout) continue;
+
+        const localWarehouseOnly=kind==="unavailable"
+          && hasRegionalStock
+          && /(?:المحلي|محلي|مستودعنا المحلي|المستودع المحلي)/.test(after);
+        if(localWarehouseOnly) continue;
+
+        const preOrderOnly=kind==="available" && hasPreorderContext;
         if(preOrderOnly) continue;
 
         matches.push(match[0]);
