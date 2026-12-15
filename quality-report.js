@@ -4,14 +4,14 @@ window.PRODUCT_QUALITY_REPORT = {
   "status": "passed",
   "product": "Product Truth Detective",
   "version": "نسخة الإصدار الحالية بعد التنظيف — اجتازت التحقق الآلي",
-  "testedCommit": "04f5920d0e0198313e84a2b523ddecf387b7fbcf",
-  "testDateUTC": "2026-12-15T06:05:30Z",
+  "testedCommit": "5419c070603f335358f9fa9d476db28fb05c9dc3",
+  "testDateUTC": "2026-12-15T16:13:51Z",
   "internalTestsTotal": 36,
   "internalTestsPassed": 36,
   "internalTestsFailed": 0,
-  "automationStatus": "ناجحة — اجتازت جميع اختبارات CI (52 من 52 اختباراً)",
-  "workflowRunId": 49476256681,
-  "workflowUrl": "https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49476256681",
+  "automationStatus": "ناجحة — اجتازت اختبارات قواعد المنتج (57 من 57 اختباراً)، بما فيها لصق 100 منتج ورفض 101 منتج، على نسخة الإصدار المرشحة.",
+  "workflowRunId": 49586424189,
+  "workflowUrl": "https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49586424189",
   "tests": [
     {
       "name": "الفردي: قبول منتج سليم",
@@ -164,6 +164,7 @@ window.PRODUCT_QUALITY_REPORT = {
     "كشف تناقضات الأسعار والعملات المدعومة",
     "قراءة ملفات CSV والاقتباسات والأسطر الجديدة",
     "الفحص الجماعي وحد 100 منتج ورفض 101 منتج",
+    "لصق بيانات CSV حتى 100 منتج ورفض تجاوز الحد",
     "حماية تصدير CSV من الصيغ وتهريب HTML"
   ],
   "limitations": [

@@ -1,0 +1,61 @@
+name: Prepare commercial release candidate
+
+on:
+  push:
+    branches:
+      - "release/**"
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check self-test.js
+          node --check quality-report.js
+
+      - name: Run automated product rules tests
+        run: node --test tests/*.test.js
+
+      - name: Build review-only ZIP candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf release-package
+          mkdir -p release-package/Product-Truth-Detective/docs
+          cp index.html README.md CHANGELOG.md ownership.html quality-report.js release-package/Product-Truth-Detective/
+          cp docs/USER-GUIDE-AR.md docs/PRODUCT-LISTING-EN.md release-package/Product-Truth-Detective/docs/
+          cp -r sample-data release-package/Product-Truth-Detective/
+          cat > release-package/Product-Truth-Detective/RELEASE-STATUS.txt <<'EOF'
+          REVIEW CANDIDATE — NOT YET APPROVED FOR COMMERCIAL SALE
+          
+          This archive is a technical packaging candidate only.
+          A final buyer license, third-party license review, manual browser QA,
+          marketplace payout eligibility, refund terms, and seller obligations
+          must be resolved before this package is offered for sale.
+          Do not remove this notice or describe this archive as a final approved release.
+          EOF
+          cd release-package
+          find Product-Truth-Detective -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+          zip -r ../Product-Truth-Detective-review-candidate.zip Product-Truth-Detective SHA256SUMS.txt
+
+      - name: Upload review candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: Product-Truth-Detective-review-candidate
+          path: Product-Truth-Detective-review-candidate.zip
+          if-no-files-found: error
+          retention-days: 14

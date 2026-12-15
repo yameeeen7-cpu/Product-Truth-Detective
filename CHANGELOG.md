@@ -4,6 +4,9 @@ All notable project changes will be documented here.
 
 ## Unreleased
 
+- Added direct CSV text paste as an alternative to file upload, using the same validation engine and 100-product limit.
+- Added regression tests for 100/101 pasted products, empty pasted input, and stale report prevention after invalid file selection.
+
 - Unified CSV batch validation into a shared analysis function used by both the live CSV workflow and in-app self-tests.
 - Renamed the in-app suite entry point to a comprehensive product check and expanded report timestamps with explicit local-clock disclosure.
 - Added an Arabic use, testing, and dispute-evidence protocol, including clear limitations of local reports and fair complaint handling.

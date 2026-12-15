@@ -17,6 +17,8 @@ h2{color:var(--navy);font-size:21px;margin:0 0 20px;padding-bottom:12px;border-b
 h3{color:var(--navy)}
 label{display:block;font-weight:700;color:#34445a;margin:15px 0 5px}
 input,select,button{width:100%;padding:13px 14px;margin:5px 0;border:1px solid #d5deea;border-radius:10px;font-size:16px;min-height:48px}
+textarea{width:100%;min-height:190px;padding:13px 14px;margin:5px 0;border:1px solid #d5deea;border-radius:10px;font:14px/1.7 ui-monospace,Consolas,monospace;direction:ltr;text-align:left;resize:vertical;background:#fbfcfe;color:var(--ink)}
+textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #1769aa1c;background:#fff}
 input,select{background:#fbfcfe;color:var(--ink);transition:border-color .18s,box-shadow .18s}
 input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #1769aa1c;background:#fff}
 input::placeholder{color:#9aa7b7}
@@ -101,11 +103,52 @@ Product B,900,900 Saudi riyals,متوفر,https://example.com/b.jpg,SAR</pre>
 <option value="CNY">اليوان الصيني (CNY)</option>
 </select>
 <p class="small">يمكن فحص حتى 100 منتج في الملف الواحد.</p>
-<label for="csvFile">اختر ملف المنتجات (CSV)</label>
+<label for="csvFile">الخيار الأول: رفع ملف المنتجات (CSV)</label>
 <input type="file" id="csvFile" accept=".csv,text/csv">
-<button onclick="checkCSV()">افحص ملف المنتجات</button>
+<button type="button" onclick="checkCSV()">افحص ملف المنتجات</button>
+<div class="small" style="text-align:center;margin:14px 0;font-weight:bold">أو</div>
+<label for="csvPaste">الخيار الثاني: لصق بيانات CSV مباشرة</label>
+<p class="small">انسخ البيانات مع صف العناوين، ثم الصقها هنا. يجب أن تتضمن الأعمدة: name, price, description, availability, image. ويمكن إضافة currency اختيارياً.</p>
+<textarea id="csvPaste" placeholder="name,price,description,availability,image\nقميص قطني,250,وصف تفصيلي مناسب للمنتج متوفر للشراء والاستخدام اليومي,متوفر,https://example.com/image.jpg" spellcheck="false" autocomplete="off"></textarea>
+<button type="button" onclick="checkPastedCSV()">افحص البيانات الملصقة</button>
 <div id="csvResult" class="result" hidden></div>
 <button id="downloadReport" type="button" onclick="downloadCSVReport()" hidden>⬇️ تحميل تقرير الفحص CSV</button>
+</section>
+
+
+
+<section id="naturalLanguageBulkSection">
+<h2>✍️ فحص عدة منتجات من رسالة كتابية</h2>
+<p>الصق رسالة عادية بالعربية تتضمن بيانات المنتجات. افصل بين المنتجات بسطر يحتوي على ---، أو ابدأ كل منتج بعنوان مستقل مثل «المنتج الأول:».</p>
+<label for="messageDefaultCurrency">العملة الافتراضية للمنتجات (اختياري)</label>
+<select id="messageDefaultCurrency">
+<option value="">لم تُحدد العملة</option>
+<option value="USD">الدولار الأمريكي (USD)</option>
+<option value="EUR">اليورو (EUR)</option>
+<option value="SAR">الريال السعودي (SAR)</option>
+<option value="KWD">الدينار الكويتي (KWD)</option>
+<option value="RUB">الروبل الروسي (RUB)</option>
+<option value="CNY">اليوان الصيني (CNY)</option>
+</select>
+<label for="naturalLanguagePaste">رسالة المنتجات</label>
+<textarea id="naturalLanguagePaste" dir="auto" style="direction:rtl;text-align:right;min-height:230px" placeholder="المنتج الأول:
+اسم المنتج: قميص قطني
+السعر: 250
+العملة: USD
+الوصف: قميص قطني مريح مناسب للاستخدام اليومي.
+حالة التوفر: متوفر
+رابط الصورة: https://example.com/shirt.jpg
+---
+المنتج الثاني:
+اسم المنتج: حذاء رياضي
+السعر: 500
+الوصف: حذاء رياضي خفيف ومناسب للمشي اليومي.
+حالة التوفر: غير متوفر
+رابط الصورة: https://example.com/shoes.jpg"></textarea>
+<p class="small">الحقول: اسم المنتج، السعر، الوصف، حالة التوفر، ورابط الصورة. العملة اختيارية؛ إذا لم تكتبها للمنتج فستُستخدم العملة الافتراضية. يمكن فحص حتى 100 منتج.</p>
+<button type="button" onclick="checkNaturalLanguageBulk()">افحص المنتجات المكتوبة</button>
+<div id="naturalLanguageResult" class="result" hidden></div>
+<button id="downloadNaturalLanguageReport" type="button" onclick="downloadCSVReport()" hidden>⬇️ تحميل تقرير الفحص CSV</button>
 </section>
 
 
@@ -426,8 +469,27 @@ async function checkCSV(){
     showResult(output,'<p class="bad">يرجى اختيار ملف بصيغة CSV.</p>');
     return;
   }
+  await runCSVAnalysis(await file.text());
+}
+
+function checkPastedCSV(){
+  const csvText=document.getElementById("csvPaste").value;
+  if(!csvText.trim()){
+    showResult(document.getElementById("csvResult"),'<p class="bad">يرجى لصق بيانات CSV أولاً.</p>');
+    document.getElementById("downloadReport").hidden=true;
+    csvReportRows=[];
+    return;
+  }
+  runCSVAnalysis(csvText);
+}
+
+function runCSVAnalysis(csvText){
+  const output=document.getElementById("csvResult");
+  const downloadButton=document.getElementById("downloadReport");
+  downloadButton.hidden=true;
+  csvReportRows=[];
   try{
-    const analysis=analyzeCSVText(await file.text(),document.getElementById("csvDefaultCurrency").value);
+    const analysis=analyzeCSVText(csvText,document.getElementById("csvDefaultCurrency").value);
     csvReportRows=analysis.reportRows;
     let details="";
     analysis.items.forEach(item=>{
@@ -444,7 +506,7 @@ async function checkCSV(){
     showResult(output,html);
     downloadButton.hidden=false;
   }catch(error){
-    showResult(output,'<p class="bad">'+escapeHTML(error.message || "تعذر قراءة الملف. تحقق من صيغة CSV وحاول مرة أخرى.")+'</p>');
+    showResult(output,'<p class="bad">'+escapeHTML(error.message || "تعذر قراءة بيانات CSV. تحقق من التنسيق وحاول مرة أخرى.")+'</p>');
   }
 }
 
@@ -452,6 +514,46 @@ function csvEscape(value){
   let text=String(value ?? "");
   if(/^[\s]*[=+@\-\t\r]/.test(text)) text="'"+text;
   return '"' + text.replace(/"/g,'""') + '"';
+}
+
+
+function analyzeNaturalLanguageText(raw,defaultCurrency){
+  const blocks=splitNaturalLanguageProducts(raw);
+  if(!blocks.length) throw new Error("لم أتمكن من العثور على بيانات منتجات. استخدم تسميات الحقول الموضحة في المثال.");
+  if(blocks.length>100) throw new Error("الرسالة تحتوي على "+blocks.length+" منتجاً. الحد الأقصى هو 100 منتج.");
+  const supported=["USD","EUR","SAR","KWD","RUB","CNY"];
+  let totalErrors=0,totalWarnings=0,good=0;
+  const items=blocks.map((lines,index)=>{
+    const product=parseNaturalLanguageProduct(lines,defaultCurrency);
+    const validation=validateProduct(product);
+    if(product.currency&&!supported.includes(product.currency)) validation.errors.push("رمز العملة غير مدعوم؛ استخدم USD أو EUR أو SAR أو KWD أو RUB أو CNY.");
+    const contradictions=[...detectContradictions(product),...detectPriceContradictions(product)];
+    totalErrors+=validation.errors.length; totalWarnings+=validation.warnings.length+contradictions.length;
+    if(!validation.errors.length&&!validation.warnings.length&&!contradictions.length) good++;
+    return {row:index+1,product,validation,contradictions};
+  });
+  const reportRows=items.map(item=>({row:item.row,name:item.product.name,price:item.product.price,currency:item.product.currency,status:getProductReviewStatus(item.validation,item.contradictions),errors:item.validation.errors.join(" | "),warnings:item.validation.warnings.join(" | "),contradictions:item.contradictions.map(x=>x.message+" الدليل: "+x.evidence+" (الثقة: "+x.confidence+")").join(" | ")}));
+  return {items,reportRows,totalErrors,totalWarnings,good,productCount:blocks.length};
+}
+function checkNaturalLanguageBulk(){
+  const output=document.getElementById("naturalLanguageResult"),downloadButton=document.getElementById("downloadNaturalLanguageReport");
+  downloadButton.hidden=true; csvReportRows=[];
+  try{
+    const analysis=analyzeNaturalLanguageText(document.getElementById("naturalLanguagePaste").value,document.getElementById("messageDefaultCurrency").value);
+    csvReportRows=analysis.reportRows; let details="";
+    analysis.items.forEach(item=>{
+      if(item.validation.errors.length||item.validation.warnings.length||item.contradictions.length){
+        details+='<div class="result"><b>المنتج رقم '+item.row+': '+escapeHTML(item.product.name||"اسم غير محدد")+'</b>';
+        item.validation.errors.forEach(x=>details+='<p class="bad">❌ '+escapeHTML(x)+'</p>');
+        item.validation.warnings.forEach(x=>details+='<p class="warn">⚠️ '+escapeHTML(x)+'</p>');
+        item.contradictions.forEach(x=>details+='<div class="result"><p class="warn">⚠️ '+escapeHTML(x.message)+'</p><p>الدليل: <b>'+escapeHTML(x.evidence)+'</b></p><p>درجة الثقة: <b>'+escapeHTML(x.confidence)+'</b></p><p class="small">تنبيه للمراجعة فقط؛ لا يحدث أي تعديل تلقائي.</p></div>');
+        details+="</div>";
+      }
+    });
+    let html='<h3>تقرير الفحص الكتابي</h3><p><b>عدد المنتجات: '+analysis.productCount+'</b></p><p class="good">المنتجات السليمة: '+analysis.good+'</p><p class="bad">إجمالي المشكلات: '+analysis.totalErrors+'</p><p class="warn">إجمالي التنبيهات: '+analysis.totalWarnings+'</p>';
+    html+=details?'<h3>تفاصيل المنتجات التي تحتاج إلى مراجعة</h3>'+details:'<p class="good">✅ جميع المنتجات اجتازت الفحوصات الأساسية.</p>';
+    showResult(output,html); downloadButton.hidden=false;
+  }catch(error){showResult(output,'<p class="bad">'+escapeHTML(error.message||"تعذر تحليل الرسالة. تحقق من تسميات الحقول والفواصل بين المنتجات.")+'</p>');}
 }
 
 function downloadCSVReport(){
@@ -472,6 +574,7 @@ function downloadCSVReport(){
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 </script>
+<script src="./natural-language-parser.js"></script>
 <script src="./quality-report.js"></script>
 </body>
 </html>

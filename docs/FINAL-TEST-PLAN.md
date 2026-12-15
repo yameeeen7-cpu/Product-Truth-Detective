@@ -24,10 +24,16 @@ Run this checklist on the published application after the final candidate is dep
 ## CSV validation
 
 - [ ] Import a valid file with the five required columns.
+- [ ] Paste valid CSV text with the header row and confirm the same analysis is used.
+- [ ] Paste exactly 100 products and confirm the report includes 100 rows.
+- [ ] Paste 101 products and confirm rejection with no downloadable report.
+- [ ] Paste empty text and confirm a clear message with no stale report.
 - [ ] Import a file with the optional currency column.
 - [ ] Confirm row currency takes precedence over the selected default currency.
 - [ ] Test a file with exactly 100 product rows.
 - [ ] Test a file with 101 product rows and confirm it is rejected with a clear message.
+- [ ] After a successful file scan, remove the file and confirm the previous report cannot still be downloaded.
+- [ ] After a successful file scan, select a non-CSV file and confirm the previous report cannot still be downloaded.
 - [ ] Test missing, empty, and duplicate headers.
 - [ ] Test inconsistent row column counts.
 - [ ] Test quoted commas, escaped quotes, and embedded newlines.
