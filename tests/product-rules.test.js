@@ -373,7 +373,10 @@ test("recognizes matching amounts and currencies for all six supported currencie
     ["SAR", "250 ريال سعودي"],
     ["KWD", "250 دينار كويتي"],
     ["RUB", "250 RUB"],
-    ["CNY", "250 yuan"],\n    ["EGP", "250 جنيه مصري"],\n    ["GBP", "250 GBP"],\n    ["AED", "250 درهم إماراتي"]
+    ["CNY", "250 yuan"],
+    ["EGP", "250 جنيه مصري"],
+    ["GBP", "250 GBP"],
+    ["AED", "250 درهم إماراتي"]
   ];
   for (const [currency, description] of examples) {
     assert.equal(
@@ -391,7 +394,10 @@ test("detects a different amount for every supported currency", () => {
     ["SAR", "300 ريال سعودي"],
     ["KWD", "300 دينار كويتي"],
     ["RUB", "300 RUB"],
-    ["CNY", "300 yuan"],\n    ["EGP", "300 جنيه مصري"],\n    ["GBP", "300 GBP"],\n    ["AED", "300 درهم إماراتي"]
+    ["CNY", "300 yuan"],
+    ["EGP", "300 جنيه مصري"],
+    ["GBP", "300 GBP"],
+    ["AED", "300 درهم إماراتي"]
   ];
   for (const [currency, description] of examples) {
     assert.equal(
