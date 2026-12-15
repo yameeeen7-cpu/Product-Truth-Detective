@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 
 const html = fs.readFileSync("index.html", "utf8");
+const selfTestSource = fs.readFileSync("self-test.js", "utf8");
 const match = html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(match, "يجب أن يحتوي index.html على كود JavaScript");
 const sandbox = { URL };
@@ -465,20 +466,41 @@ test("يرفض محلل CSV المشترك الملف الذي يتجاوز 100 
 });
 
 
-test("يبدأ التطبيق بمسار تهيئة إلزامي قبل إظهار أدوات الفحص", () => {
-  assert.match(html, /id="firstUseGate"/);
-  assert.match(html, /id="applicationWorkspace" hidden/);
-  assert.ok(html.includes('src="./onboarding.js"'));
+
+test("opens the app directly without mandatory buyer-side onboarding", () => {
+  assert.doesNotMatch(html, /firstUseGate|runOnboardingSuite|runOnboardingPractice|onboarding\.js/);
+  assert.match(html, /id="applicationWorkspace">/);
+  assert.match(html, /id="qualityReportSection"/);
+  assert.match(html, /id="viewQualityReport"/);
+  assert.doesNotMatch(html, /downloadSelfTestReport/);
 });
 
-test("تتطلب التهيئة قراءة التعليمات والفحص الشامل والتجربة العملية وإجابة الفهم", () => {
-  const onboarding = fs.readFileSync("onboarding.js", "utf8");
-  for (const marker of ["guideAcknowledged", "runProductSelfTests", "analyzeCSVText", 'value==="rules"', "localStorage"]) {
-    assert.ok(onboarding.includes(marker), "missing onboarding requirement: " + marker);
+test("runs all in-app self-tests in the release verification environment", async () => {
+  const elements = new Map();
+  for (const id of ["selfTestResult", "runSelfTests"]) {
+    elements.set(id, { hidden: true, innerHTML: "", textContent: "", disabled: false });
   }
+  const context = {
+    URL,
+    document: { getElementById: id => elements.get(id) || null },
+    window: {}
+  };
+  vm.runInNewContext(match[1], context);
+  vm.runInNewContext(selfTestSource, context);
+  const result = await context.window.runProductSelfTests();
+  assert.equal(result.total, 36);
+  assert.equal(result.passed, 36);
+  assert.equal(result.failed, 0);
 });
 
-test("توضح التهيئة أن الإكمال محلي وليس سجلاً مركزياً أو تنازلاً عن الحقوق", () => {
-  assert.match(html, /يُحفظ إكمال التهيئة على هذا المتصفح فقط/);
-  assert.match(html, /ليست تنازلاً عن الحقوق القانونية أو حقوق الاسترداد/);
+test("contains a bundled quality report viewer without local or server storage", () => {
+  const report = fs.readFileSync("quality-report.js", "utf8");
+  assert.match(html, /src="\.\/quality-report\.js"/);
+  assert.match(report, /PRODUCT_QUALITY_REPORT/);
+  assert.match(report, /"status": "passed"/);
+  assert.match(report, /"internalTestsPassed": 36/);
+  assert.match(report, /"workflowRunId": 49472017088/);
+  assert.doesNotMatch(report, /"status": "pending"/);
+  assert.match(report, /showQualityReport/);
+  assert.doesNotMatch(report, /localStorage|indexedDB|fetch\s*\(/);
 });
