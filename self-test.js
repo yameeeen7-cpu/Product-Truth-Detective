@@ -177,12 +177,12 @@
         try { analyzeCsvFixture("name,price,description,availability,image\nA,10,Long product description here,متوفر", ""); } catch (_) { failed = true; }
         assert(failed);
       }],
-      ["CSV الجماعي: قبول الحد الأقصى 100 منتج", () => {
-        equal(analyzeCsvFixture(buildCsvRows(100), "USD").length, 100);
+      ["CSV الجماعي: قبول الحد الأقصى 500 منتج", () => {
+        equal(analyzeCsvFixture(buildCsvRows(500), "USD").length, 500);
       }],
-      ["CSV الجماعي: رفض 101 منتج", () => {
+      ["CSV الجماعي: رفض 501 منتج", () => {
         let failed = false;
-        try { analyzeCsvFixture(buildCsvRows(101), "USD"); } catch (_) { failed = true; }
+        try { analyzeCsvFixture(buildCsvRows(501), "USD"); } catch (_) { failed = true; }
         assert(failed);
       }],
       ["التقرير: حماية تصدير CSV من الصيغ", () => {
