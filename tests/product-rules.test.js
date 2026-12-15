@@ -420,7 +420,9 @@ test("rejects 101 product rows in CSV and does not expose a report download", as
 
 test("uses row currency before the selected default CSV currency", async () => {
   const header = "name,price,description,availability,image,currency";
-  const row = makeCsvProductRow("Currency priority", "SAR").join(",");
+  const product = makeCsvProductRow("Currency priority", "SAR");
+  product[2] = "A comfortable shirt priced at 250 USD.";
+  const row = product.join(",");
   const harness = createCsvUiHarness([header, row].join("\n"), "USD");
   await harness.context.checkCSV();
   assert.equal(vm.runInNewContext("csvReportRows", harness.context)[0].currency, "SAR");
