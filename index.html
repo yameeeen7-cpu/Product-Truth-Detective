@@ -608,7 +608,7 @@ function detectNaturalLanguageAvailabilityContradictions(p){
           const explicitlyPast= /^(?:سابقا|السابق|السابقة|في الماضي|من قبل)/.test(after)
             || /(?:كانت|كان)\s*$/.test(before);
           if(explicitlyPast && currentAvailabilityFound) continue;
-          const replenished=/وصل(?:ت|نا)?\s+(?:دفعة|شحنة|كمية)\s+(?:جديدة|حديثة)|استلمنا\s+(?:دفعة|شحنة|كمية)\s+(?:جديدة|حديثة)|(?:اعيد|تمت اعادة)\s+(?:تعبئة|توفير|تزويد)\s+المخزون/.test(description);
+          const replenished=/وصل(?:تنا|نا|ت)?\s+(?:دفعة|شحنة|كمية)\s+(?:جديدة|حديثة)|استلمنا\s+(?:دفعة|شحنة|كمية)\s+(?:جديدة|حديثة)|(?:اعيد|تمت اعادة)\s+(?:تعبئة|توفير|تزويد)\s+المخزون/.test(description);
           if(replenished && currentAvailabilityFound && /(?:السابق|السابقة|سابقا|قبل)/.test(after)) continue;
         }
         found.push(match[0]);
