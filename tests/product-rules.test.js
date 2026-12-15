@@ -10,7 +10,9 @@ assert.ok(match, "يجب أن يحتوي index.html على كود JavaScript");
 class MockImage {
   set src(value) {
     this._src=value;
-    if(value.includes("load-ok")){
+    if(value.includes("low-res")){
+      queueMicrotask(()=>{this.naturalWidth=80;this.naturalHeight=80;if(this.onload)this.onload();});
+    }else if(value.includes("load-ok")){
       queueMicrotask(()=>{this.naturalWidth=640;this.naturalHeight=480;if(this.onload)this.onload();});
     }else if(value.includes("load-fail")){
       queueMicrotask(()=>{if(this.onerror)this.onerror();});
@@ -816,4 +818,10 @@ test("يضيف فشل تحميل الصورة إلى تحذيرات التقري
   assert.equal(analysis.totalWarnings, 1);
   assert.match(analysis.reportRows[0].warnings, /فحص تحميل الصورة/);
   assert.equal(analysis.reportRows[0].imageCheck, "تعذر التحميل");
+});
+
+test("يحذر من الصور منخفضة الدقة بعد نجاح التحميل", async () => {
+  const result = await sandbox.inspectImageUrl("https://example.com/low-res.jpg", 100);
+  assert.equal(result.status, "loaded");
+  assert.ok(result.qualityWarnings.some(warning => /أقل من 300/.test(warning)));
 });
