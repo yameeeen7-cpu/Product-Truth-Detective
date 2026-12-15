@@ -47,15 +47,15 @@ Product Truth Detective is a browser-based product-data review tool. It checks s
 
 The license does not create a promise of uninterrupted hosting, compatibility with every device or browser, commercial results, or a particular business outcome.
 
-## 7. Termination
+## 7. Optional external services\n\nThe delivered core application is intended to run in a browser for the functions described in the sales listing and user guide. A server, domain, API subscription, or payment gateway is not a prerequisite for using those core functions. Private hosting, server-side URL checking, store integrations, payment processing, hosted license activation, and custom development are separate optional services. They are not included and no related third-party fee is incurred merely by purchasing the core license. Any such service must be requested and approved by the purchaser in advance, with its scope, provider, and charges disclosed separately. This section does not transfer responsibility for a non-conforming delivery or waive mandatory consumer rights, remedies, marketplace rules, or applicable law.\n\n## 8. Termination
 
 The rights holder may terminate this license if the licensee materially breaches its restrictions and does not remedy the breach within 14 days after written notice. Termination does not remove rights that applicable law makes non-waivable.
 
-## 8. Consumer rights and refunds
+## 9. Consumer rights and refunds
 
 This license does not waive mandatory consumer rights or remedies. Refunds, cancellation rights, and purchase disputes are handled under the applicable sales-platform rules and mandatory law.
 
-## 9. Acceptance
+## 10. Acceptance
 
 By purchasing and using the software, the purchaser acknowledges this license. The sales listing, purchase receipt, and applicable mandatory law form part of the purchase context.
 
