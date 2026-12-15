@@ -32,7 +32,7 @@ button:focus-visible{outline:3px solid #75b8ed;outline-offset:2px}
 .csv-instructions::backdrop{background:#10243d99;backdrop-filter:blur(3px)}
 .csv-instructions h3{color:var(--navy);margin-top:0}
 .csv-instructions button{width:100%}
-footer{border-top:1px solid #dce4ed}
+.onboarding{border:2px solid #1769aa;background:#fff;box-shadow:0 10px 30px #17365d12}.onboarding-step{padding:12px 14px;border:1px solid var(--line);border-radius:11px;margin:10px 0;background:#f8fafc}.onboarding-step.done{border-color:#9bd5b5;background:#f1fbf5}.onboarding-step h3{margin:0 0 6px;font-size:17px}.onboarding-step p{margin:4px 0}.onboarding button:disabled{opacity:.5;cursor:not-allowed}.onboarding details{background:#f5f8fc;border:1px solid var(--line);border-radius:10px;padding:12px}.onboarding summary{cursor:pointer;font-weight:700;color:var(--navy)}.onboarding-result{padding:12px;border-radius:10px;background:#f5f8fc;margin-top:10px}footer{border-top:1px solid #dce4ed}
 @media(max-width:520px){body{padding:22px 12px}section{padding:19px 16px;border-radius:15px}main>p{font-size:15px}h2{font-size:19px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -42,6 +42,28 @@ footer{border-top:1px solid #dce4ed}
 <h1>Product Truth Detective</h1>
 <p>أداة لفحص اتساق بيانات المنتجات واكتشاف الأخطاء.</p>
 
+<section id="firstUseGate" class="onboarding" aria-labelledby="firstUseTitle">
+<h2 id="firstUseTitle">تهيئة الاستخدام الأول — خطوات إلزامية</h2>
+<p>قبل فتح أدوات الفحص، أكمل الخطوات التالية لتتعرف على طريقة عمل البرنامج وتختبر وظائفه الأساسية بنفسك.</p>
+<div class="onboarding-step" id="guideStep">
+<h3>الخطوة 1: اقرأ تعليمات الاستخدام</h3>
+<details><summary>عرض تعليمات البدء وقواعد الفحص</summary>
+<ol>
+<li>أدخل اسم المنتج وسعره ووصفه وحالة توفره ورابط صورته. العملة اختيارية، لكنها لازمة لفحص تناقضات العملات.</li>
+<li>في ملفات CSV استخدم الأعمدة المطلوبة: <b dir="ltr">name, price, description, availability, image</b>. عمود <b dir="ltr">currency</b> اختياري، والحد الأقصى 100 منتج.</li>
+<li>نتيجة «سليم» تعني اجتياز القواعد الموجودة في هذا الإصدار فقط، ولا تضمن اكتشاف كل الأخطاء أو التناقضات.</li>
+<li>التنبيهات مؤشرات للمراجعة وليست أحكامًا نهائية. راجع الدليل والسياق قبل اتخاذ قرار.</li>
+<li>لا تدخل كلمات مرور أو بيانات دفع أو معلومات شخصية في بيانات المنتجات.</li>
+<li>إذا ظهرت مشكلة، احتفظ برسالة الخطأ وملف تجريبي منقح، وقدّمها عبر قناة منصة البيع. لا يلزم تقرير اختبار إذا كان العطل يمنع تشغيل الاختبار.</li>
+</ol></details>
+<label style="display:flex;gap:9px;align-items:flex-start;font-weight:400"><input id="guideAcknowledged" type="checkbox" style="width:auto;min-height:0;margin-top:7px"><span>قرأت تعليمات الاستخدام وفهمت حدود نتائج الفحص وطريقة التعامل مع التنبيهات.</span></label>
+</div>
+<div class="onboarding-step" id="suiteStep"><h3>الخطوة 2: شغّل الفحص الشامل</h3><p>سيشغّل البرنامج الاختبارات الداخلية للفحص الفردي وCSV والعملات والتناقضات والتصدير.</p><button type="button" id="runOnboardingSuite" disabled>تشغيل الفحص الشامل الآن</button><div id="onboardingSuiteResult" class="onboarding-result" hidden aria-live="polite"></div></div>
+<div class="onboarding-step" id="practiceStep"><h3>الخطوة 3: جرّب الفحص الفردي والجماعي</h3><p>يشغّل البرنامج منتجًا تجريبيًا وملف CSV تجريبيًا عبر محركات الفحص الفعلية نفسها، ويعرض لك النتيجة.</p><button type="button" id="runOnboardingPractice" disabled>تنفيذ التجربة العملية</button><div id="onboardingPracticeResult" class="onboarding-result" hidden aria-live="polite"></div></div>
+<div class="onboarding-step" id="knowledgeStep"><h3>الخطوة 4: تأكد من فهم النتائج</h3><label for="onboardingQuiz">ماذا تعني نتيجة «سليم»؟</label><select id="onboardingQuiz"><option value="">اختر الإجابة الصحيحة</option><option value="guarantee">أن جميع بيانات المنتج خالية من أي خطأ بشكل مضمون.</option><option value="rules">أن المنتج اجتاز القواعد والاختبارات التي يتضمنها هذا الإصدار فقط.</option><option value="refund">أن المشتري لا يحق له طلب استرداد الأموال.</option></select><button type="button" id="completeOnboarding" disabled>تأكيد الفهم وفتح البرنامج</button><div id="onboardingFinalResult" class="onboarding-result" hidden aria-live="polite"></div></div>
+<p class="small">يُحفظ إكمال التهيئة على هذا المتصفح فقط. لا ينشئ ذلك سجلًا مركزيًا باسم المشتري ولا يرسل إثباتًا إلى البائع، ويمكن حذف بيانات المتصفح أو تغييرها. هذه الخطوات للتدريب والتحقق من الفهم وليست تنازلاً عن الحقوق القانونية أو حقوق الاسترداد.</p>
+</section>
+<div id="applicationWorkspace" hidden>
 <section>
 <h2>فحص منتج واحد</h2>
 <label>اسم المنتج</label>
@@ -117,6 +139,7 @@ Product B,900,900 Saudi riyals,متوفر,https://example.com/b.jpg,SAR</pre>
 <p class="small">لمن يريد توثيق وجود ملف التقرير بتاريخ مستقل دون رسوم، يمكن استخدام خدمة OpenTimestamps العامة بعد تنزيل التقرير. يلزم رفع ملف التقرير يدويًا إلى الخدمة، ثم حفظ ملف الإثبات وترقيته لاحقًا بعد تأكيده على شبكة Bitcoin. هذا يثبت وجود الملف كما هو قبل وقت الإثبات، ولا يثبت وحده أن التطبيق أصدره أو أن نتائجه صحيحة.</p>
 <p><a href="https://opentimestamps.org/" target="_blank" rel="noopener noreferrer">فتح خدمة OpenTimestamps المجانية للتحقق الزمني</a></p>
 </section>
+</div>
 
 <footer style="max-width:750px;margin:24px auto 8px;padding:16px;text-align:center;color:#526174;font-size:14px">
   <a href="./ownership.html" style="color:#1769aa;font-weight:bold;text-decoration:none">© يزن خزام — حقوق الملكية الفكرية</a>
@@ -471,5 +494,6 @@ function downloadCSVReport(){
 }
 </script>
 <script src="./self-test.js"></script>
+<script src="./onboarding.js"></script>
 </body>
 </html>
