@@ -53,6 +53,33 @@ test("preserves invalid price text instead of extracting digits from it",()=>{
  assert.equal(p.price,"abc123");
 });
 
+test("does not treat product-name field labels as new product headings",()=>{
+ const raw=[
+  "المنتج T003",
+  "الاسم: قميص قطني",
+  "السعر: 250",
+  "الوصف: قميص قطني مريح ومناسب للاستخدام اليومي.",
+  "حالة التوفر: متوفر",
+  "رابط الصورة: https://example.com/t003.jpg",
+  "",
+  "المنتج T004",
+  "الاسم: حذاء رياضي",
+  "السعر: 450",
+  "الوصف: حذاء رياضي مريح ومناسب للمشي اليومي.",
+  "حالة التوفر: غير متوفر",
+  "رابط الصورة: https://example.com/t004.jpg"
+ ].join("\\n");
+ const blocks=context.splitNaturalLanguageProducts(raw);
+ assert.equal(blocks.length,2);
+ assert.equal(context.isNaturalLanguageProductHeading("المنتج T003"),true);
+ assert.equal(context.isNaturalLanguageProductHeading("الاسم: قميص قطني"),false);
+ assert.equal(context.isNaturalLanguageProductHeading("اسم المنتج: قميص قطني"),false);
+ const first=context.parseNaturalLanguageProduct(blocks[0],"");
+ const second=context.parseNaturalLanguageProduct(blocks[1],"");
+ assert.equal(first.name,"قميص قطني");
+ assert.equal(second.name,"حذاء رياضي");
+});
+
 test("recognizes numeric headings and Markdown-wrapped Arabic headings",()=>{
  const raw="**1. قميص قطني**\nالسعر: 250\n**2. حذاء رياضي**\nالسعر: 500";
  const blocks=context.splitNaturalLanguageProducts(raw);
