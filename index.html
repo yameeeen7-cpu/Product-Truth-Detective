@@ -142,7 +142,10 @@ Product B,900,900 Saudi riyals,متوفر,https://example.com/b.jpg,SAR</pre>
 رابط الصورة: https://example.com/shoes.jpg"></textarea>
 <p class="small">الحقول: اسم المنتج، السعر، الوصف، حالة التوفر، ورابط الصورة. العملة اختيارية؛ إذا لم تكتبها للمنتج فستُستخدم العملة الافتراضية. يمكن فحص حتى 100 منتج.</p>
 <button type="button" onclick="checkNaturalLanguageBulk()">افحص المنتجات المكتوبة</button>
+<button type="button" onclick="diagnoseLastNaturalLanguageMessage()">تشخيص آخر رسالة</button>
+<p class="small">يعرض التشخيص ما وصل فعلياً إلى المحلل، وعدد المنتجات والحقول المستخرجة والمحارف غير القياسية وإصدار ملف المحلل.</p>
 <div id="naturalLanguageResult" class="result" hidden></div>
+<div id="naturalLanguageDiagnosticResult" class="result" hidden></div>
 <button id="downloadNaturalLanguageReport" type="button" onclick="downloadCSVReport()" hidden>⬇️ تحميل تقرير الفحص CSV</button>
 </section>
 
@@ -376,6 +379,7 @@ function getProductReviewStatus(result,contradictions){
 }
 
 let csvReportRows=[];
+let lastNaturalLanguageRaw="";
 
 function showResult(element,html){
   element.hidden=false;
@@ -574,9 +578,12 @@ function analyzeNaturalLanguageText(raw,defaultCurrency){
 }
 function checkNaturalLanguageBulk(){
   const output=document.getElementById("naturalLanguageResult"),downloadButton=document.getElementById("downloadNaturalLanguageReport");
+  const diagnosticOutput=document.getElementById("naturalLanguageDiagnosticResult");
   downloadButton.hidden=true; csvReportRows=[];
+  lastNaturalLanguageRaw=document.getElementById("naturalLanguagePaste").value;
+  diagnosticOutput.hidden=true;
   try{
-    const analysis=analyzeNaturalLanguageText(document.getElementById("naturalLanguagePaste").value,document.getElementById("messageDefaultCurrency").value);
+    const analysis=analyzeNaturalLanguageText(lastNaturalLanguageRaw,document.getElementById("messageDefaultCurrency").value);
     csvReportRows=analysis.reportRows; let details="";
     analysis.items.forEach(item=>{
       if(item.validation.errors.length||item.validation.warnings.length||item.contradictions.length){
@@ -591,6 +598,82 @@ function checkNaturalLanguageBulk(){
     html+=details?'<h3>تفاصيل المنتجات التي تحتاج إلى مراجعة</h3>'+details:'<p class="good">✅ جميع المنتجات اجتازت الفحوصات الأساسية.</p>';
     showResult(output,html); downloadButton.hidden=false;
   }catch(error){showResult(output,'<p class="bad">'+escapeHTML(error.message||"تعذر تحليل الرسالة. تحقق من تسميات الحقول والفواصل بين المنتجات.")+'</p>');}
+}
+
+function diagnoseLastNaturalLanguageMessage(){
+  const output=document.getElementById("naturalLanguageDiagnosticResult");
+  if(!lastNaturalLanguageRaw){
+    showResult(output,'<p class="bad">لا توجد رسالة محفوظة للتشخيص. الصق الرسالة واضغط «افحص المنتجات المكتوبة» أولاً.</p>');
+    return;
+  }
+  const raw=lastNaturalLanguageRaw;
+  const invisiblePattern=/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u00A0\u180E\uFF0E\u06D4]/u;
+  const suspicious=[...raw].filter(ch=>invisiblePattern.test(ch));
+  const charCounts=new Map();
+  suspicious.forEach(ch=>{
+    const code="U+"+ch.codePointAt(0).toString(16).toUpperCase().padStart(4,"0");
+    charCounts.set(code,(charCounts.get(code)||0)+1);
+  });
+  const charSummary=charCounts.size
+    ? [...charCounts.entries()].map(([code,count])=>code+" × "+count).join("، ")
+    : "لم تُكتشف محارف من القائمة المستهدفة.";
+  const lines=raw.replace(/\r\n?/g,"\n").split("\n");
+  const cleanLeading=line=>line.replace(/^[\s\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u00A0]+/u,"");
+  const titlePattern=/^(?:(?:\*{1,2})\s*)?(?:[0-9٠-٩۰-۹]{1,3}\s*[.)、]\s*\S|(?:Product|Item)\s*#?\s*[0-9٠-٩۰-۹]{1,3}\s*[:：.)-]\s*\S|(?:المنتج|منتج)\s+(?:(?:رقم)\s*)?[\p{L}\d٠-٩۰-۹]+\s*[:：-])/iu;
+  const titleLines=lines.filter(line=>titlePattern.test(cleanLeading(line))).length;
+  const labelGroups={
+    "الأسماء": ["اسم المنتج","الاسم","اسم"],
+    "الأسعار": ["السعر","الثمن"],
+    "الأوصاف": ["وصف المنتج","الوصف","وصف"],
+    "حالات التوفر": ["حالة التوفر","التوفر","الحالة"],
+    "روابط الصور": ["رابط صورة المنتج","رابط الصورة","صورة المنتج","الصورة"]
+  };
+  const labelCounts={};
+  for(const [group,labels] of Object.entries(labelGroups)){
+    labelCounts[group]=lines.filter(line=>{
+      const cleaned=cleanLeading(line).trimStart();
+      return labels.some(label=>cleaned.startsWith(label) && /^[:：]/u.test(cleaned.slice(label.length).trimStart()));
+    }).length;
+  }
+  let blocks=[],products=[],parseError="";
+  try{
+    if(typeof splitNaturalLanguageProducts!=="function" || typeof parseNaturalLanguageProduct!=="function"){
+      throw new Error("دوال المحلل غير متاحة في الصفحة.");
+    }
+    blocks=splitNaturalLanguageProducts(raw);
+    products=blocks.map(block=>parseNaturalLanguageProduct(block,document.getElementById("messageDefaultCurrency").value));
+  }catch(error){parseError=error.message||String(error);}
+  const countField=field=>products.filter(product=>String(product[field]??"").trim()!=="").length;
+  const parserVersion=typeof PTD_NATURAL_LANGUAGE_PARSER_VERSION!=="undefined"
+    ? PTD_NATURAL_LANGUAGE_PARSER_VERSION
+    : "غير معروف — علامة الإصدار غير موجودة في الملف المحمّل";
+  const parserFunction=typeof splitNaturalLanguageProducts==="function" ? String(splitNaturalLanguageProducts) : "";
+  const parserHasNumberedHeading=parserFunction.includes("numberedHeading");
+  const sample=products.slice(0,3).map((product,index)=>
+    '<div class="result"><b>الكتلة '+(index+1)+'</b>'+
+    '<p>الاسم: '+escapeHTML(product.name||"فارغ")+'</p>'+
+    '<p>السعر: '+escapeHTML(product.price||"فارغ")+'</p>'+
+    '<p>الحالة: '+escapeHTML(product.availability||"فارغة")+'</p>'+
+    '<p>الصورة: '+(product.image?"تم استخراج رابط":"فارغ")+'</p></div>'
+  ).join("");
+  let html='<h3>تقرير تشخيص الرسالة</h3>'+
+    '<p><b>نسخة المحلل:</b> '+escapeHTML(parserVersion)+'</p>'+
+    '<p><b>علامة دعم العناوين الرقمية:</b> '+(parserHasNumberedHeading?'موجودة في الدالة المحمّلة':'غير موجودة أو الدالة غير متاحة')+'</p>'+
+    '<p><b>طول النص:</b> '+raw.length+' حرفاً | <b>عدد الأسطر:</b> '+lines.length+'</p>'+
+    '<p><b>أسطر تشبه عناوين المنتجات:</b> '+titleLines+'</p>'+
+    '<p><b>عدد الكتل التي أنشأها المحلل:</b> '+blocks.length+'</p>'+
+    '<p><b>الأسماء المستخرجة:</b> '+countField("name")+' | <b>الأسعار:</b> '+countField("price")+' | <b>الأوصاف:</b> '+countField("description")+' | <b>حالات التوفر:</b> '+countField("availability")+' | <b>روابط الصور:</b> '+countField("image")+'</p>'+
+    '<p><b>المحارف غير القياسية:</b> '+escapeHTML(charSummary)+'</p>'+
+    '<p><b>تسميات الحقول في بداية الأسطر:</b> '+Object.entries(labelCounts).map(([key,value])=>escapeHTML(key)+': '+value).join(' | ')+'</p>'+
+    (parseError?'<p class="bad"><b>خطأ التحليل:</b> '+escapeHTML(parseError)+'</p>':'')+
+    (sample?'<h3>عينة من أول ثلاث كتل</h3>'+sample:'');
+  if(titleLines>1 && blocks.length===1){
+    html+='<p class="bad"><b>مؤشر مهم:</b> توجد عدة أسطر تشبه العناوين، لكن المحلل أنشأ كتلة واحدة فقط. افحص المحارف غير القياسية وإصدار المحلل.</p>';
+  }else if(blocks.length>0 && countField("name")<blocks.length){
+    html+='<p class="warn"><b>مؤشر مهم:</b> عدد الأسماء المستخرجة أقل من عدد الكتل؛ الخلل قد يكون في استخراج العناوين أو تسميات الأسماء.</p>';
+  }
+  html+='<p class="small">هذا التقرير تشخيصي فقط؛ لا يغيّر بيانات المنتجات ولا ينفذ تحديثاً تلقائياً.</p>';
+  showResult(output,html);
 }
 
 function downloadCSVReport(){
@@ -611,7 +694,7 @@ function downloadCSVReport(){
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 </script>
-<script src="./natural-language-parser.js"></script>
+<script src="./natural-language-parser.js?v=20261215-diagnostic-1"></script>
 <script src="./quality-report.js"></script>
 </body>
 </html>
