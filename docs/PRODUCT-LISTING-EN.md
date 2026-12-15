@@ -4,7 +4,7 @@
 Product Truth Detective — E-commerce Product Data Quality Checker
 
 ## Short description
-Review product records, detect common data-entry errors and selected availability or price inconsistencies, verify product-image loading in the browser, and export an Arabic CSV report. Supports one product or batches of up to 100 products.
+Review product records, detect common data-entry errors and selected availability or price inconsistencies, verify product-image loading in the browser, and export an Arabic CSV report. Supports one product or batches of up to 500 products.
 
 ## Full description
 
@@ -13,12 +13,12 @@ Product Truth Detective is a browser-based quality-review tool for e-commerce pr
 ### What the product does
 
 - Reviews one product at a time.
-- Imports CSV files by upload and reviews up to 100 product rows per run.
-- Accepts a structured Arabic message pasted into the dedicated written-message field and reviews up to 100 products.
+- Imports CSV files by upload and reviews up to 500 product rows per run.
+- Accepts a structured Arabic message pasted into the dedicated written-message field and reviews up to 500 products.
 - Checks product name, price, description, availability, and image URL fields.
 - Attempts to load product images directly in the browser, reports their pixel dimensions, and flags failed loads, timeouts, low-resolution images, and unusual aspect ratios.
 - Detects selected Arabic and English contradictions between availability status and description using defined phrase rules.
-- Optionally checks selected price and currency consistency for USD, EUR, SAR, KWD, RUB, and CNY.
+- Optionally checks selected price and currency consistency for USD, EUR, SAR, KWD, RUB, CNY, EGP, GBP, and AED.
 - Exports an Arabic CSV review report with UTF-8 BOM and defensive spreadsheet-formula handling.
 - Keeps all findings review-oriented; it does not automatically edit store records.
 
@@ -48,7 +48,7 @@ CSV upload requires these exact column names: `name, price, description, availab
 ### Requirements and limits
 
 - Current mobile or desktop browser with JavaScript enabled.
-- Maximum 100 products per CSV or written-message batch.
+- Maximum 500 products per CSV or written-message batch.
 - Image checks run from the customer's browser. Network conditions and remote-server restrictions can prevent a load result from being confirmed.
 - The app checks product-image URLs; it does not perform server-side HTTP status checks for arbitrary web-page links.
 - Availability and price contradictions are detected using defined phrase rules, not general semantic understanding.
@@ -77,7 +77,7 @@ Enter the selling price, supported payout details, platform-specific product cat
 Product Truth Detective — أداة تدقيق جودة بيانات المنتجات للمتاجر الإلكترونية
 
 ## الوصف المختصر
-أداة تعمل في المتصفح لمراجعة بيانات المنتجات، واكتشاف أخطاء الإدخال وبعض تناقضات التوفر والسعر، واختبار تحميل صور المنتجات وإظهار أبعادها، ثم تصدير تقرير مراجعة CSV باللغة العربية. تدعم فحص منتج واحد أو دفعات تصل إلى 100 منتج.
+أداة تعمل في المتصفح لمراجعة بيانات المنتجات، واكتشاف أخطاء الإدخال وبعض تناقضات التوفر والسعر، واختبار تحميل صور المنتجات وإظهار أبعادها، ثم تصدير تقرير مراجعة CSV باللغة العربية. تدعم فحص منتج واحد أو دفعات تصل إلى 500 منتج.
 
 ## الوصف الكامل
 
@@ -86,12 +86,12 @@ Product Truth Detective — أداة تدقيق جودة بيانات المنت
 ### الوظائف
 
 - فحص سجل منتج واحد.
-- رفع ملف CSV وفحص حتى 100 منتج في العملية الواحدة.
-- لصق رسالة عربية منظمة في الحقل المخصص وفحص حتى 100 منتج.
+- رفع ملف CSV وفحص حتى 500 منتج في العملية الواحدة.
+- لصق رسالة عربية منظمة في الحقل المخصص وفحص حتى 500 منتج.
 - مراجعة اسم المنتج والسعر والوصف وحالة التوفر ورابط الصورة.
 - محاولة تحميل صورة المنتج فعلياً من المتصفح، وعرض أبعادها بالبكسل، والتنبيه عند فشل التحميل أو انتهاء المهلة أو انخفاض الدقة أو غرابة نسبة الأبعاد.
 - اكتشاف بعض التناقضات بين حالة التوفر وعبارات الوصف بالعربية والإنجليزية وفق قواعد محددة.
-- مقارنة السعر والعملة اختيارياً عند اختيار إحدى العملات المدعومة: USD وEUR وSAR وKWD وRUB وCNY.
+- مقارنة السعر والعملة اختيارياً عند اختيار إحدى العملات المدعومة: USD وEUR وSAR وKWD وRUB وCNY وEGP وGBP وAED.
 - تصدير تقرير CSV عربي يوضح المشكلات والتنبيهات ونتيجة فحص الصور.
 
 ### ما الذي تستلمه؟
@@ -118,7 +118,7 @@ Product Truth Detective — أداة تدقيق جودة بيانات المنت
 
 ### نطاق العمل وحدوده
 
-- الحد الأقصى 100 منتج لكل عملية CSV أو رسالة مكتوبة.
+- الحد الأقصى 500 منتج لكل عملية CSV أو رسالة مكتوبة.
 - فحص الصور يتم داخل متصفح المستخدم؛ وقد تؤثر الشبكة أو سياسات خادم الصور في نتيجة التحميل.
 - فحص الروابط الحالي مخصص لروابط صور المنتجات، ولا يقدم فحص حالة HTTP موثوقاً لكل صفحات الويب العامة.
 - كشف التناقضات يعتمد على عبارات وقواعد محددة، وليس فهماً لغوياً شاملاً.
