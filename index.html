@@ -417,7 +417,90 @@ function showResult(element,html){
   element.innerHTML=html;
 }
 
-function checkSingle(){
+function inspectImageUrl(rawUrl,timeoutMs=7000){
+  let url;
+  try{
+    const value=String(rawUrl ?? "").trim();
+    if(!/^https?:\/\/[^\/\s?#]+/i.test(value)) return Promise.resolve({status:"invalid",message:"صيغة الرابط غير صالحة."});
+    url=new URL(value);
+    if(!["http:","https:"].includes(url.protocol) || !url.hostname || url.username || url.password)
+      return Promise.resolve({status:"invalid",message:"صيغة الرابط غير صالحة."});
+  }catch(error){
+    return Promise.resolve({status:"invalid",message:"صيغة الرابط غير صالحة."});
+  }
+  return new Promise(resolve=>{
+    const image=new Image();
+    let settled=false;
+    const finish=result=>{
+      if(settled) return;
+      settled=true;
+      clearTimeout(timer);
+      image.onload=null;
+      image.onerror=null;
+      resolve(result);
+    };
+    const timer=setTimeout(()=>finish({
+      status:"timeout",
+      message:"انتهت مهلة تحميل الصورة؛ تحقق من استجابة الخادم."
+    }),timeoutMs);
+    image.onload=()=>{
+      if(image.naturalWidth>0 && image.naturalHeight>0){
+        finish({status:"loaded",width:image.naturalWidth,height:image.naturalHeight,message:"تم تحميل الصورة بنجاح."});
+      }else{
+        finish({status:"failed",message:"استجاب الرابط دون صورة قابلة للعرض."});
+      }
+    };
+    image.onerror=()=>finish({
+      status:"failed",
+      message:"تعذر تحميل الصورة. قد يكون الرابط غير متاح أو يمنع الخادم العرض الخارجي."
+    });
+    image.referrerPolicy="no-referrer";
+    image.decoding="async";
+    image.src=url.href;
+  });
+}
+
+async function inspectProductImages(products,progressElement){
+  const results=new Array(products.length);
+  let nextIndex=0,completed=0;
+  const worker=async()=>{
+    while(true){
+      const index=nextIndex++;
+      if(index>=products.length) return;
+      const product=products[index];
+      results[index]=await inspectImageUrl(product.image);
+      completed++;
+      if(progressElement){
+        progressElement.hidden=false;
+        progressElement.textContent="فحص تحميل الصور فعلياً: "+completed+" من "+products.length;
+      }
+    }
+  };
+  await Promise.all(Array.from({length:Math.min(8,products.length)},worker));
+  return results;
+}
+
+function appendImageCheckToAnalysis(analysis,imageResults){
+  imageResults.forEach((result,index)=>{
+    const item=analysis.items[index];
+    const row=analysis.reportRows[index];
+    item.imageCheck=result;
+    row.imageCheck=result.status==="loaded"
+      ? "تم التحميل ("+result.width+"×"+result.height+")"
+      : result.message;
+    if(result.status!=="loaded"){
+      const wasGood=item.validation.errors.length===0 && item.validation.warnings.length===0 && item.contradictions.length===0;
+      item.validation.warnings.push("فحص تحميل الصورة: "+result.message);
+      if(wasGood) analysis.good--;
+      analysis.totalWarnings++;
+      row.status=getProductReviewStatus(item.validation,item.contradictions);
+      row.warnings=item.validation.warnings.join(" | ");
+    }
+  });
+  return analysis;
+}
+
+async function checkSingle(){
   const product={
     name:document.getElementById("name").value,
     price:document.getElementById("price").value,
@@ -428,15 +511,25 @@ function checkSingle(){
   };
   const result=validateProduct(product);
   const contradictions=[...detectContradictions(product),...detectPriceContradictions(product)];
-  let html=`<b>عدد المشكلات: ${result.errors.length} | التنبيهات: ${result.warnings.length+contradictions.length} | التناقضات السياقية: ${contradictions.length}</b>`;
+  const output=document.getElementById("singleResult");
+  showResult(output,"<p>جارٍ فحص البيانات والتحقق من تحميل الصورة فعلياً…</p>");
+  const imageCheck=await inspectImageUrl(product.image);
+  if(imageCheck.status!=="loaded") result.warnings.push("فحص تحميل الصورة: "+imageCheck.message);
+  let html=`<b>عدد المشكلات: ${result.errors.length} | التنبيهات: ${result.warnings.length+contradictions.length} | التناقضات: ${contradictions.length}</b>`;
+  if(imageCheck.status==="loaded"){
+    html+='<p class="good">✓ تم تحميل الصورة فعلياً ('+imageCheck.width+'×'+imageCheck.height+').</p>';
+    html+='<img src="'+escapeHTML(product.image)+'" alt="معاينة صورة المنتج" loading="lazy" style="display:block;max-width:180px;max-height:180px;object-fit:contain;border-radius:10px;margin:10px 0">';
+  }else{
+    html+='<p class="warn">⚠️ '+escapeHTML(imageCheck.message)+'</p>';
+  }
   if(result.errors.length===0 && result.warnings.length===0 && contradictions.length===0){
-    html+='<p class="good">✅ اجتازت البيانات جميع الفحوصات الأساسية ولم يُكتشف تناقض سياقي.</p>';
+    html+='<p class="good">✅ اجتازت البيانات جميع الفحوصات، وتم تحميل الصورة بنجاح.</p>';
   }else{
     result.errors.forEach(x=>html+=`<p class="bad">❌ ${escapeHTML(x)}</p>`);
     result.warnings.forEach(x=>html+=`<p class="warn">⚠️ ${escapeHTML(x)}</p>`);
     contradictions.forEach(x=>html+=`<div class="result"><p class="warn">⚠️ ${escapeHTML(x.message)}</p><p>الدليل من الوصف: <b>${escapeHTML(x.evidence)}</b></p><p>درجة الثقة: <b>${escapeHTML(x.confidence)}</b></p><p class="small">هذا تنبيه للمراجعة وليس حكماً نهائياً؛ لم يتم تعديل بيانات المنتج.</p></div>`);
   }
-  showResult(document.getElementById("singleResult"),html);
+  showResult(output,html);
 }
 
 function escapeHTML(value){
@@ -555,13 +648,16 @@ async function checkCSV(){
   await runCSVAnalysis(await file.text());
 }
 
-function runCSVAnalysis(csvText){
+async function runCSVAnalysis(csvText){
   const output=document.getElementById("csvResult");
   const downloadButton=document.getElementById("downloadReport");
   downloadButton.hidden=true;
   csvReportRows=[];
   try{
     const analysis=analyzeCSVText(csvText,document.getElementById("csvDefaultCurrency").value);
+    showResult(output,"<p>تم تحليل بيانات المنتجات. جارٍ اختبار تحميل الصور من مصادرها الفعلية…</p>");
+    const imageResults=await inspectProductImages(analysis.items.map(item=>item.product),output);
+    appendImageCheckToAnalysis(analysis,imageResults);
     csvReportRows=analysis.reportRows;
     let details="";
     analysis.items.forEach(item=>{
@@ -569,7 +665,9 @@ function runCSVAnalysis(csvText){
         details+='<div class="result"><b>المنتج في السطر '+item.row+'</b>';
         item.validation.errors.forEach(x=>details+='<p class="bad">❌ '+escapeHTML(x)+'</p>');
         item.validation.warnings.forEach(x=>details+='<p class="warn">⚠️ '+escapeHTML(x)+'</p>');
-        item.contradictions.forEach(x=>details+='<div class="result"><p class="warn">⚠️ '+escapeHTML(x.message)+'</p><p>الدليل: <b>'+escapeHTML(x.evidence)+'</b></p><p>درجة الثقة: <b>'+escapeHTML(x.confidence)+'</b></p><p class="small">تنبيه للمراجعة فقط؛ لا يحدث أي تعديل تلقائي.</p></div>');
+        if(item.imageCheck && item.imageCheck.status==="loaded") details+='<p class="good">✓ الصورة محمّلة فعلياً ('+item.imageCheck.width+'×'+item.imageCheck.height+').</p>';
+        else if(item.imageCheck) details+='<p class="warn">فحص الصورة: '+escapeHTML(item.imageCheck.message)+'</p>';
+        item.contradictions.forEach(x=>details+='<div class="result"><p class="warn">⚠️ '+escapeHTML(x.message)+'</p><p>الدليل: <b>'+escapeHTML(x.evidence)+'</b></p><p>درجة الثقة: <b>'+escapeHTML(x.confidence)+'</p><p class="small">تنبيه للمراجعة فقط؛ لا يحدث أي تعديل تلقائي.</p></div>');
         details+="</div>";
       }
     });
@@ -714,12 +812,17 @@ function checkNaturalLanguageBulk(){
   diagnosticOutput.hidden=true;
   try{
     const analysis=analyzeNaturalLanguageText(lastNaturalLanguageRaw,document.getElementById("messageDefaultCurrency").value);
+    showResult(output,"<p>تم تحليل الرسالة. جارٍ اختبار تحميل صور المنتجات فعلياً…</p>");
+    const imageResults=await inspectProductImages(analysis.items.map(item=>item.product),output);
+    appendImageCheckToAnalysis(analysis,imageResults);
     csvReportRows=analysis.reportRows; let details="";
     analysis.items.forEach(item=>{
       if(item.validation.errors.length||item.validation.warnings.length||item.contradictions.length){
         details+='<div class="result"><b>المنتج رقم '+item.row+': '+escapeHTML(item.product.name||"اسم غير محدد")+'</b>';
         item.validation.errors.forEach(x=>details+='<p class="bad">❌ '+escapeHTML(x)+'</p>');
         item.validation.warnings.forEach(x=>details+='<p class="warn">⚠️ '+escapeHTML(x)+'</p>');
+        if(item.imageCheck && item.imageCheck.status==="loaded") details+='<p class="good">✓ الصورة محمّلة فعلياً ('+item.imageCheck.width+'×'+item.imageCheck.height+').</p>';
+        else if(item.imageCheck) details+='<p class="warn">فحص الصورة: '+escapeHTML(item.imageCheck.message)+'</p>';
         item.contradictions.forEach(x=>details+='<div class="result"><p class="warn">⚠️ '+escapeHTML(x.message)+'</p><p>الدليل: <b>'+escapeHTML(x.evidence)+'</b></p><p>درجة الثقة: <b>'+escapeHTML(x.confidence)+'</b></p><p class="small">تنبيه للمراجعة فقط؛ لا يحدث أي تعديل تلقائي.</p></div>');
         details+="</div>";
       }
@@ -818,9 +921,9 @@ function diagnoseLastNaturalLanguageMessage(){
 
 function downloadCSVReport(){
   if(!csvReportRows.length) return;
-  const headers=["رقم السطر","اسم المنتج","السعر","العملة","الحالة","المشكلات","التنبيهات","التناقضات السياقية والأدلة"];
+  const headers=["رقم السطر","اسم المنتج","السعر","العملة","الحالة","المشكلات","التنبيهات","فحص تحميل الصورة","التناقضات السياقية والأدلة"];
   const rows=csvReportRows.map(item=>[
-    item.row,item.name,item.price,item.currency,item.status,item.errors,item.warnings,item.contradictions
+    item.row,item.name,item.price,item.currency,item.status,item.errors,item.warnings,item.imageCheck||"",item.contradictions
   ]);
   const csv="\uFEFF"+[headers,...rows].map(row=>row.map(csvEscape).join(",")).join("\r\n");
   const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
