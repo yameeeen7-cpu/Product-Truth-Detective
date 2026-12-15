@@ -28,6 +28,7 @@ The contradiction detector currently uses defined phrase rules. It is not a gene
 
 - [Arabic user guide](docs/USER-GUIDE-AR.md)
 - [Final manual test plan](docs/FINAL-TEST-PLAN.md)
+- [Use, testing, and dispute-evidence protocol](docs/PROOF-AND-USE-PROTOCOL-AR.md)
 - [Sample CSV file](sample-data/sample-products.csv)
 - [Changelog](CHANGELOG.md)
 
