@@ -177,7 +177,7 @@ function detectPriceContradictions(p){
     SAR:["SAR","Saudi riyals","Saudi riyal","ريال سعودي","الريال السعودي","ر.س"],
     KWD:["KWD","Kuwaiti dinars","Kuwaiti dinar","دينار كويتي","الدينار الكويتي","د.ك"],
     RUB:["RUB","Russian rubles","Russian ruble","روبل روسي","الروبل الروسي","₽"],
-    CNY:["CNY","Chinese yuan","yuan","يوان صيني","اليوان الصيني","元","¥"]
+    CNY:["CNY","Chinese yuan","yuan","يوان صيني","اليوان الصيني","元"]
   };
   const matches=[];
   const escapeRegex=value=>value.split("").map(ch=>"\\^$.*+?()[]{}|".includes(ch) ? "\\"+ch : ch).join("");
