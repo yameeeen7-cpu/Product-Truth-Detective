@@ -6,7 +6,7 @@ const vm = require("node:vm");
 const html = fs.readFileSync("index.html", "utf8");
 const match = html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(match, "يجب أن يحتوي index.html على كود JavaScript");
-const sandbox = {};
+const sandbox = { URL };
 vm.runInNewContext(match[1], sandbox);
 
 test("لا يعتبر النفي العربي توفراً فعلياً", () => {
