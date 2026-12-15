@@ -49,8 +49,8 @@ jobs:
 
           Included capabilities:
           - Single-product data review
-          - CSV review for up to 100 products
-          - Structured written-message review for up to 100 products
+          - CSV review for up to 500 products
+          - Structured written-message review for up to 500 products
           - Browser-side product image loading and dimension checks
           - Low-resolution and unusual-aspect-ratio image warnings
           - Arabic CSV review report export
