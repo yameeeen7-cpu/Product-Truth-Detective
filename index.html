@@ -6,18 +6,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Product Truth Detective</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f4f6f9;margin:0;padding:18px;color:#202938}
-main{max-width:750px;margin:auto}
-section{background:white;padding:18px;margin:16px 0;border-radius:12px;box-shadow:0 2px 8px #0001}
-h1,h2{color:#17365d}
-input,select,button{box-sizing:border-box;width:100%;padding:12px;margin:7px 0;border:1px solid #ccd3dd;border-radius:7px;font-size:16px}
-button{background:#1769aa;color:white;border:0;font-weight:bold;cursor:pointer}
-button:hover{background:#105487}
-.result{background:#f1f5f9;padding:12px;border-radius:8px;margin-top:12px;overflow-wrap:anywhere}
-.good{color:#087b38}.bad{color:#c62828}.warn{color:#a56800}
-.small{color:#555;font-size:14px}
-.csv-help{background:#f4f8fc;border:1px solid #d7e2ee;border-radius:9px;padding:12px;margin:12px 0}
-.csv-example{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9eff6;padding:12px;border-radius:7px;font-size:13px;line-height:1.6}
+:root{color-scheme:light;--navy:#142b4a;--blue:#1769aa;--blue-dark:#105487;--ink:#1d2939;--muted:#66758a;--line:#e1e8f0;--surface:#fff;--canvas:#f3f6fa}
+*{box-sizing:border-box}
+body{font-family:Arial,"Noto Sans Arabic",sans-serif;background:linear-gradient(180deg,#eaf1f8 0,var(--canvas) 260px);margin:0;padding:34px 18px;color:var(--ink);line-height:1.7}
+main{max-width:820px;margin:0 auto}
+main>h1{color:var(--navy);font-size:clamp(27px,5vw,38px);letter-spacing:-.5px;margin:8px 0 2px}
+main>p{color:var(--muted);font-size:16px;margin:0 0 26px}
+section{background:var(--surface);padding:clamp(20px,4vw,30px);margin:18px 0;border:1px solid #e8edf3;border-radius:18px;box-shadow:0 8px 28px #17365d0b}
+h2{color:var(--navy);font-size:21px;margin:0 0 20px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+h3{color:var(--navy)}
+label{display:block;font-weight:700;color:#34445a;margin:15px 0 5px}
+input,select,button{width:100%;padding:13px 14px;margin:5px 0;border:1px solid #d5deea;border-radius:10px;font-size:16px;min-height:48px}
+input,select{background:#fbfcfe;color:var(--ink);transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #1769aa1c;background:#fff}
+input::placeholder{color:#9aa7b7}
+button{background:linear-gradient(135deg,var(--blue),#245b91);color:white;border:0;font-weight:700;cursor:pointer;transition:transform .16s,box-shadow .16s,filter .16s;box-shadow:0 4px 12px #1769aa24}
+button:hover{filter:brightness(.96);box-shadow:0 6px 16px #1769aa30}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:3px solid #75b8ed;outline-offset:2px}
+.result{background:#f5f8fc;border:1px solid var(--line);padding:14px;border-radius:11px;margin-top:14px;overflow-wrap:anywhere}
+.good{color:#087b48}.bad{color:#bd3030}.warn{color:#986300}
+.small{color:var(--muted);font-size:14px}
+.csv-example{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f4f8;border:1px solid var(--line);padding:14px;border-radius:10px;font-size:13px;line-height:1.7}
+.csv-instructions{max-width:620px;width:calc(100% - 36px);max-height:82vh;overflow:auto;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 18px 55px #10243d35;color:var(--ink);line-height:1.8}
+.csv-instructions::backdrop{background:#10243d99;backdrop-filter:blur(3px)}
+.csv-instructions h3{color:var(--navy);margin-top:0}
+.csv-instructions button{width:100%}
+footer{border-top:1px solid #dce4ed}
+@media(max-width:520px){body{padding:22px 12px}section{padding:19px 16px;border-radius:15px}main>p{font-size:15px}h2{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -57,19 +74,20 @@ button:hover{background:#105487}
 
 <section>
 <h2>📁 فحص عدة منتجات من CSV</h2>
-<div class="csv-help">
-<p><b>الأعمدة المطلوبة في ملف CSV:</b></p>
+<button type="button" onclick="document.getElementById('csvInstructionsDialog').showModal()">📘 قراءة تعليمات ملف CSV</button>
+<dialog id="csvInstructionsDialog" class="csv-instructions" aria-labelledby="csvInstructionsTitle">
+<h3 id="csvInstructionsTitle">تعليمات فحص ملفات CSV</h3>
+<p><b>الأعمدة المطلوبة:</b></p>
 <p dir="ltr"><b>name, price, description, availability, image</b></p>
-<p><b>الأعمدة المطلوبة في ملف CSV:</b></p>
-<p dir="ltr"><b>name, price, description, availability, image</b></p>
-<p><b>العملة:</b> اختر عملة افتراضية من القائمة أدناه لتطبيقها على المنتجات التي لا تحتوي على عملة محددة في الملف. ويمكنك إضافة عمود اختياري باسم <b dir="ltr">currency</b> لتحديد عملة مختلفة لأي منتج؛ وعملة الصف تتقدم على العملة الافتراضية.</p>
+<p><b>العملة:</b> يمكنك اختيار عملة افتراضية من القائمة لتطبيقها على الصفوف التي لا تحتوي على عملة محددة. وإذا أضفت عموداً اختيارياً باسم <b dir="ltr">currency</b>، فستكون عملة الصف هي المعتمدة لذلك المنتج وتتقدم على العملة الافتراضية.</p>
 <p><b>العملات المتاحة:</b> USD الدولار الأمريكي، EUR اليورو، SAR الريال السعودي، KWD الدينار الكويتي، RUB الروبل الروسي، CNY اليوان الصيني.</p>
-<p><b>مثال:</b> إذا اخترت USD كعملة افتراضية، فستستخدم للصفوف التي تكون خانة currency فيها فارغة. أما الصف الذي يحتوي على SAR فسيُفحص بالريال السعودي.</p>
+<p><b>مثال:</b> إذا اخترت USD كعملة افتراضية، فستُستخدم للصفوف التي تكون خانة currency فيها فارغة. أما الصف الذي يحتوي على SAR فسيُفحص بالريال السعودي.</p>
 <pre class="csv-example" dir="ltr">name,price,description,availability,image,currency
 Product A,250,250 US dollars,متوفر,https://example.com/a.jpg,
 Product B,900,900 Saudi riyals,متوفر,https://example.com/b.jpg,SAR</pre>
-<p class="small">يمكنك أيضاً ترك العملة الافتراضية دون تحديد، وعندها يجب تحديد عملة المنتجات التي تريد فحص تناقضات السعر والعملات لها. تظل ملفات CSV القديمة ذات الأعمدة الخمسة مدعومة.</p>
-</div>
+<p class="small">يمكنك ترك العملة الافتراضية دون تحديد؛ عندها يجب تحديد عملة المنتجات التي تريد فحص تناقضات السعر والعملات لها. تظل ملفات CSV القديمة ذات الأعمدة الخمسة مدعومة.</p>
+<button type="button" onclick="document.getElementById('csvInstructionsDialog').close()">إغلاق التعليمات</button>
+</dialog>
 <label for="csvDefaultCurrency">تحديد العملة الافتراضية (اختياري)</label>
 <select id="csvDefaultCurrency">
 <option value="">لم تُحدد العملة</option>
