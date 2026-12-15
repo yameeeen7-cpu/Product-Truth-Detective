@@ -27,7 +27,7 @@ Product Truth Detective is a browser-based quality-review tool for e-commerce pr
 - Product Truth Detective browser application.
 - Arabic user guide.
 - Sample CSV file and two sample product-image assets.
-- Commercial end-user license.
+- Commercial end-user license.\n- Obfuscated runtime bundle for the buyer ZIP; standalone readable parser and QA source files are excluded.
 - Quality assurance report and automated test evidence.
 - Manual test plan and use/evidence protocol.
 - Ownership notice and changelog.
@@ -116,7 +116,7 @@ Product Truth Detective — أداة تدقيق جودة بيانات المنت
 
 يجب أن يحتوي ملف CSV على الأعمدة التالية بأسمائها الإنجليزية: `name, price, description, availability, image`. ويمكن إضافة عمود `currency` اختيارياً. أما لصق البيانات فيكون من خلال حقل الرسائل المنظمة، وليس عبر لصق CSV خام.
 
-### نطاق العمل وحدوده
+### حماية الملكية والتوزيع\n\nتتضمن حزمة ZIP الرسمية نسخة تشغيل مموهة ولا تتضمن ملفات المصدر المنفصلة المقروءة للمحلل وتقرير الجودة. هذا التدبير يصعّب النسخ المباشر لكنه لا يمنع التحليل التقني بشكل مطلق؛ فالبرنامج الذي يعمل داخل المتصفح يمكن فحصه. المستودع والعرض التجريبي العامان يظلان متاحين للزوار.\n\n### نطاق العمل وحدوده
 
 - الحد الأقصى 500 منتج لكل عملية CSV أو رسالة مكتوبة.
 - فحص الصور يتم داخل متصفح المستخدم؛ وقد تؤثر الشبكة أو سياسات خادم الصور في نتيجة التحميل.
