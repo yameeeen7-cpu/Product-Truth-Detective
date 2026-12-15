@@ -11,18 +11,18 @@ Product Truth Detective helps store owners and e-commerce teams review product r
 ## Current capabilities
 
 - Validate an individual product record.
-- Review CSV files containing up to 100 products by uploading a file.
-- Review up to 100 products from a structured Arabic written message with product headings and labeled fields.
+- Review CSV files containing up to 500 products by uploading a file.
+- Review up to 500 products from a structured Arabic written message with product headings and labeled fields.
 - Check required fields: name, price, description, availability, and image URL.
 - Attempt to load each product image directly in the browser, report its pixel dimensions, and flag failed loads, timeouts, low resolution, and unusual aspect ratios in single and batch workflows.
-- Optionally compare a product price and its description using USD, EUR, SAR, KWD, RUB, and CNY. Currency checks run only when a supported currency is explicitly selected or provided in the optional CSV `currency` column.
+- Optionally compare a product price and its description using USD, EUR, SAR, KWD, RUB, CNY, EGP, GBP, and AED. Currency checks run only when a supported currency is explicitly selected or provided in the optional CSV `currency` column.
 - Detect selected availability/description contradictions in Arabic and English using explicit phrase-matching rules.
 - Parse quoted CSV fields, escaped quotes, commas inside quoted fields, and embedded newlines.
 - Reject malformed CSV structures and inconsistent column counts.
 - Export an Arabic CSV report with UTF-8 BOM and spreadsheet-formula-injection mitigation.
 - Keep the workflow review-oriented: findings are reported for human review; product data is not automatically changed.
 
-## Important scope and limitations
+## Commercial distribution and intellectual property\n\nThe official buyer ZIP is built with an obfuscated runtime bundle and excludes standalone readable parser and QA source files. This is a deterrent, not absolute copy protection: code delivered to a browser can still be analyzed. The current public GitHub repository and Pages demonstration expose their published files and must not be represented as a private source repository. See [the Arabic protection and distribution policy](docs/PROTECTION-AND-DISTRIBUTION-AR.md).\n\n## Important scope and limitations
 
 The contradiction detector currently uses defined phrase rules. It is not a general-purpose semantic AI system and may miss wording it does not recognize or flag context that requires human interpretation. Product image URLs are validated and then loaded by the user’s browser. The app reports load results and dimensions, and flags low-resolution or unusual-aspect images. Remote host restrictions and network policies can affect loading; a successful load does not prove the image matches the product or that the user owns its rights. General web-page HTTP status checks are not part of this browser-only build. The current GitHub Pages build is a public client-side web application, not an authenticated paid SaaS service.
 
@@ -62,10 +62,10 @@ Product Truth Detective أداة لمراجعة جودة بيانات المنت
 
 ### الإمكانات الحالية
 
-- فحص بيانات منتج واحد، أو رفع ملف CSV حتى 100 منتج.
-- فحص حتى 100 منتج من رسالة عربية مكتوبة ومنظمة بعناوين مستقلة وتسميات حقول واضحة.
+- فحص بيانات منتج واحد، أو رفع ملف CSV حتى 500 منتج.
+- فحص حتى 500 منتج من رسالة عربية مكتوبة ومنظمة بعناوين مستقلة وتسميات حقول واضحة.
 - التحقق من الاسم والسعر والوصف وحالة التوفر ورابط الصورة، مع محاولة تحميل الصورة فعلياً وقياس أبعادها.
-- مقارنة السعر والعملة المذكورين في الوصف اختيارياً باستخدام USD وEUR وSAR وKWD وRUB وCNY. لا يفترض النظام عملة تلقائياً، ويظل عمود `currency` اختيارياً في ملفات CSV للحفاظ على توافق الملفات القديمة.
+- مقارنة السعر والعملة المذكورين في الوصف اختيارياً باستخدام USD وEUR وSAR وKWD وRUB وCNY وEGP وGBP وAED. لا يفترض النظام عملة تلقائياً، ويظل عمود `currency` اختيارياً في ملفات CSV للحفاظ على توافق الملفات القديمة.
 - كشف بعض التناقضات بين حالة التوفر وعبارات الوصف بالعربية والإنجليزية وفق قواعد وعبارات محددة.
 - قراءة حقول CSV المحاطة بعلامات اقتباس، والفواصل داخل الحقول، وعلامات الاقتباس المكررة، والأسطر الجديدة داخل الحقول.
 - اكتشاف بعض أخطاء بنية CSV وعدم تطابق عدد الأعمدة.

@@ -72,8 +72,8 @@ function parseNaturalLanguageProduct(lines,defaultCurrency){
   const price=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalizedPrice) ? normalizedPrice : rawPrice;
 
   let currency=extract(["العملة","عملة السعر"]).toUpperCase();
-  const currencyMap={"الدولار الأمريكي":"USD","دولار أمريكي":"USD","الدولار الامريكي":"USD","دولار امريكي":"USD","الدولار":"USD","اليورو":"EUR","يورو":"EUR","الريال السعودي":"SAR","ريال سعودي":"SAR","الدينار الكويتي":"KWD","دينار كويتي":"KWD","الروبل الروسي":"RUB","روبل روسي":"RUB","اليوان الصيني":"CNY","يوان صيني":"CNY"};
-  if(currency) currency=currencyMap[currency.toLowerCase()]||((currency.match(/\b(?:USD|EUR|SAR|KWD|RUB|CNY)\b/i)||[])[0]||currency).toUpperCase();
+  const currencyMap={"الدولار الأمريكي":"USD","دولار أمريكي":"USD","الدولار الامريكي":"USD","دولار امريكي":"USD","الدولار":"USD","اليورو":"EUR","يورو":"EUR","الريال السعودي":"SAR","ريال سعودي":"SAR","الدينار الكويتي":"KWD","دينار كويتي":"KWD","الروبل الروسي":"RUB","روبل روسي":"RUB","اليوان الصيني":"CNY","يوان صيني":"CNY","الجنيه المصري":"EGP","جنيه مصري":"EGP","الجنيه المصرى":"EGP","الجنيه الإسترليني":"GBP","الجنيه الاسترليني":"GBP","جنيه استرليني":"GBP","الدرهم الإماراتي":"AED","الدرهم الاماراتي":"AED","درهم إماراتي":"AED","درهم اماراتي":"AED"};
+  if(currency) currency=currencyMap[currency.toLowerCase()]||((currency.match(/\b(?:USD|EUR|SAR|KWD|RUB|CNY|EGP|GBP|AED)\b/i)||[])[0]||currency).toUpperCase();
   else currency=String(defaultCurrency||"").trim().toUpperCase();
 
   const description=extract(["وصف المنتج","الوصف","وصف"]);

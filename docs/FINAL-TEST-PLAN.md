@@ -28,8 +28,8 @@ Run this checklist on the published application after the final candidate is dep
 - [ ] Import a valid file with the five required columns.
 - [ ] Import a file with the optional currency column.
 - [ ] Confirm row currency takes precedence over the selected default currency.
-- [ ] Test a file with exactly 100 product rows.
-- [ ] Test a file with 101 product rows and confirm it is rejected with a clear message.
+- [ ] Test a file with exactly 500 product rows.
+- [ ] Test a file with 501 product rows and confirm it is rejected with a clear message.
 - [ ] After a successful file scan, remove the file and confirm the previous report cannot still be downloaded.
 - [ ] After a successful file scan, select a non-CSV file and confirm the previous report cannot still be downloaded.
 - [ ] Test missing, empty, and duplicate headers.
@@ -50,7 +50,7 @@ Run this checklist on the published application after the final candidate is dep
 - [ ] Test current contradictions in both directions: status متوفر with sold-out wording, and status غير متوفر with current in-stock wording.
 - [ ] Test historical language: `لم تعد ... غير متوفرة`, `كانت ... غير متوفرة سابقاً، لكنها متوفرة الآن`, and `نفدت الكمية السابقة ... وأصبح متاحاً للشراء`; these must not be flagged as current contradictions.
 - [ ] Test variant-specific availability (one color or size unavailable while another remains available).
-- [ ] Confirm exactly 100 products are accepted and 101 are rejected.
+- [ ] Confirm exactly 500 products are accepted and 501 are rejected.
 - [ ] Confirm incomplete fields are reported against the correct product and do not create phantom product rows.
 - [ ] Confirm the written-message report contains the correct product order, names, prices, statuses, and evidence.
 

@@ -118,6 +118,11 @@
       ["العملة: قراءة الأرقام العربية", () => {
         assert(detectPriceContradictions(sampleProduct({currency:"USD",price:"250",description:"السعر ٣٠٠ دولار أمريكي"})).length > 0);
       }],
+      ["العملة: دعم EGP وGBP وAED", () => {
+        assert(detectPriceContradictions(sampleProduct({currency:"EGP",price:"250",description:"السعر 300 جنيه مصري"})).length > 0);
+        assert(detectPriceContradictions(sampleProduct({currency:"GBP",price:"250",description:"Price 300 GBP"})).length > 0);
+        assert(detectPriceContradictions(sampleProduct({currency:"AED",price:"250",description:"السعر 300 درهم إماراتي"})).length > 0);
+      }],
       ["CSV: قراءة رأس الملف والصفوف", () => {
         const rows = parseCSV("name,price\nA,10");
         equal(rows.length, 2);
@@ -172,12 +177,12 @@
         try { analyzeCsvFixture("name,price,description,availability,image\nA,10,Long product description here,متوفر", ""); } catch (_) { failed = true; }
         assert(failed);
       }],
-      ["CSV الجماعي: قبول الحد الأقصى 100 منتج", () => {
-        equal(analyzeCsvFixture(buildCsvRows(100), "USD").length, 100);
+      ["CSV الجماعي: قبول الحد الأقصى 500 منتج", () => {
+        equal(analyzeCsvFixture(buildCsvRows(500), "USD").length, 500);
       }],
-      ["CSV الجماعي: رفض 101 منتج", () => {
+      ["CSV الجماعي: رفض 501 منتج", () => {
         let failed = false;
-        try { analyzeCsvFixture(buildCsvRows(101), "USD"); } catch (_) { failed = true; }
+        try { analyzeCsvFixture(buildCsvRows(501), "USD"); } catch (_) { failed = true; }
         assert(failed);
       }],
       ["التقرير: حماية تصدير CSV من الصيغ", () => {

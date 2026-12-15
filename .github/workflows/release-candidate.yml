@@ -29,6 +29,7 @@ jobs:
           node --check self-test.js
           node --check natural-language-parser.js
           node --check quality-report.js
+          node --check build-commercial-release.mjs
 
       - name: Run automated product rules tests
         run: node --test tests/*.test.js
@@ -39,8 +40,9 @@ jobs:
           set -euo pipefail
           rm -rf release-package
           mkdir -p release-package/Product-Truth-Detective/docs
-          cp index.html natural-language-parser.js README.md CHANGELOG.md ownership.html quality-report.js LICENSE-COMMERCIAL.md release-package/Product-Truth-Detective/
-          cp docs/USER-GUIDE-AR.md docs/PRODUCT-LISTING-EN.md docs/QA-AUDIT-AR.md docs/FINAL-TEST-PLAN.md docs/PROOF-AND-USE-PROTOCOL-AR.md docs/SELLER-RELEASE-CHECKLIST-AR.md docs/COMMERCIAL-DELIVERY-MODEL-AR.md release-package/Product-Truth-Detective/docs/
+          cp README.md CHANGELOG.md ownership.html LICENSE-COMMERCIAL.md release-package/Product-Truth-Detective/
+          node build-commercial-release.mjs release-package/Product-Truth-Detective
+          cp docs/USER-GUIDE-AR.md docs/PRODUCT-LISTING-EN.md docs/QA-AUDIT-AR.md docs/FINAL-TEST-PLAN.md docs/PROOF-AND-USE-PROTOCOL-AR.md docs/SELLER-RELEASE-CHECKLIST-AR.md docs/COMMERCIAL-DELIVERY-MODEL-AR.md docs/PROTECTION-AND-DISTRIBUTION-AR.md docs/BUYER-LICENSE-RECORD-TEMPLATE-AR.md release-package/Product-Truth-Detective/docs/
           cp -r sample-data release-package/Product-Truth-Detective/
           cat > release-package/Product-Truth-Detective/RELEASE-INFO.txt <<EOF
           PRODUCT TRUTH DETECTIVE — DIGITAL RELEASE PACKAGE
@@ -49,23 +51,27 @@ jobs:
 
           Included capabilities:
           - Single-product data review
-          - CSV review for up to 100 products
-          - Structured written-message review for up to 100 products
+          - CSV review for up to 500 products
+          - Structured written-message review for up to 500 products
           - Browser-side product image loading and dimension checks
           - Low-resolution and unusual-aspect-ratio image warnings
           - Arabic CSV review report export
 
           Included files:
-          - Browser application and written-message parser
+          - Obfuscated browser application bundle (readable application/parser/QA source files excluded from buyer ZIP)
           - Arabic user guide, English/Arabic sales listing, QA audit, manual test plan, usage/evidence protocol, and commercial delivery model
           - Commercial end-user license
           - Sample CSV and bundled sample product images
-          - Quality report, ownership notice, and changelog
+          - Quality report, ownership notice, changelog, and intellectual-property policy
 
           Operating model:
           - Static browser application; no store credentials required
           - Review-only; does not automatically change store records
-          - No direct Shopify or other store API integration\n          - Core functions do not require buyer-purchased server, API subscription, or payment gateway\n          - Optional private hosting, integrations, and custom development require separate prior approval
+          - No direct Shopify or other store API integration
+          - Core functions do not require buyer-purchased server, API subscription, or payment gateway
+          - Buyer ZIP uses an obfuscated runtime bundle and excludes standalone readable source files
+          - Obfuscation deters casual copying but cannot make browser-delivered code impossible to reverse engineer
+          - Optional private hosting, integrations, and custom development require separate prior approval
           EOF
           cd release-package
           find Product-Truth-Detective -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt

@@ -61,6 +61,9 @@ footer{border-top:1px solid #dce4ed}
 <option value="KWD">الدينار الكويتي (KWD)</option>
 <option value="RUB">الروبل الروسي (RUB)</option>
 <option value="CNY">اليوان الصيني (CNY)</option>
+<option value="EGP">الجنيه المصري (EGP)</option>
+<option value="GBP">الجنيه الإسترليني (GBP)</option>
+<option value="AED">الدرهم الإماراتي (AED)</option>
 </select>
 <label>وصف المنتج</label>
 <input id="description" placeholder="وصف المنتج">
@@ -84,7 +87,7 @@ footer{border-top:1px solid #dce4ed}
 <p><b>الأعمدة المطلوبة:</b></p>
 <p dir="ltr"><b>name, price, description, availability, image</b></p>
 <p><b>العملة:</b> يمكنك اختيار عملة افتراضية من القائمة لتطبيقها على الصفوف التي لا تحتوي على عملة محددة. وإذا أضفت عموداً اختيارياً باسم <b dir="ltr">currency</b>، فستكون عملة الصف هي المعتمدة لذلك المنتج وتتقدم على العملة الافتراضية.</p>
-<p><b>العملات المتاحة:</b> USD الدولار الأمريكي، EUR اليورو، SAR الريال السعودي، KWD الدينار الكويتي، RUB الروبل الروسي، CNY اليوان الصيني.</p>
+<p><b>العملات المتاحة:</b> USD الدولار الأمريكي، EUR اليورو، SAR الريال السعودي، KWD الدينار الكويتي، RUB الروبل الروسي، CNY اليوان الصيني، EGP الجنيه المصري، GBP الجنيه الإسترليني، AED الدرهم الإماراتي.</p>
 <p><b>مثال:</b> إذا اخترت USD كعملة افتراضية، فستُستخدم للصفوف التي تكون خانة currency فيها فارغة. أما الصف الذي يحتوي على SAR فسيُفحص بالريال السعودي.</p>
 <pre class="csv-example" dir="ltr">name,price,description,availability,image,currency
 Product A,250,250 US dollars,متوفر,https://example.com/a.jpg,
@@ -101,8 +104,11 @@ Product B,900,900 Saudi riyals,متوفر,https://example.com/b.jpg,SAR</pre>
 <option value="KWD">الدينار الكويتي (KWD)</option>
 <option value="RUB">الروبل الروسي (RUB)</option>
 <option value="CNY">اليوان الصيني (CNY)</option>
+<option value="EGP">الجنيه المصري (EGP)</option>
+<option value="GBP">الجنيه الإسترليني (GBP)</option>
+<option value="AED">الدرهم الإماراتي (AED)</option>
 </select>
-<p class="small">يمكن فحص حتى 100 منتج في الملف الواحد.</p>
+<p class="small">يمكن فحص حتى 500 منتج في الملف الواحد.</p>
 <label for="csvFile">الخيار الأول: رفع ملف المنتجات (CSV)</label>
 <input type="file" id="csvFile" accept=".csv,text/csv">
 <button type="button" onclick="checkCSV()">افحص ملف المنتجات</button>
@@ -124,6 +130,9 @@ Product B,900,900 Saudi riyals,متوفر,https://example.com/b.jpg,SAR</pre>
 <option value="KWD">الدينار الكويتي (KWD)</option>
 <option value="RUB">الروبل الروسي (RUB)</option>
 <option value="CNY">اليوان الصيني (CNY)</option>
+<option value="EGP">الجنيه المصري (EGP)</option>
+<option value="GBP">الجنيه الإسترليني (GBP)</option>
+<option value="AED">الدرهم الإماراتي (AED)</option>
 </select>
 <label for="naturalLanguagePaste">رسالة المنتجات</label>
 <textarea id="naturalLanguagePaste" dir="auto" style="direction:rtl;text-align:right;min-height:230px" placeholder="المنتج الأول :
@@ -157,7 +166,7 @@ https://example.com/shirt.jpg
 
 رابط الصورة :
 https://example.com/shoes.jpg"></textarea>
-<p class="small">الحقول: اسم المنتج، السعر، العملة، الوصف، حالة التوفر، ورابط الصورة. اترك قيمة الحقل فارغة إذا كانت غير متوفرة كي يكتشفها الفحص. يمكن فحص حتى 100 منتج.</p>
+<p class="small">الحقول: اسم المنتج، السعر، العملة، الوصف، حالة التوفر، ورابط الصورة. اترك قيمة الحقل فارغة إذا كانت غير متوفرة كي يكتشفها الفحص. يمكن فحص حتى 500 منتج.</p>
 <button type="button" onclick="checkNaturalLanguageBulk()">افحص المنتجات المكتوبة</button>
 <button type="button" onclick="diagnoseLastNaturalLanguageMessage()">تشخيص آخر رسالة</button>
 <p class="small">يعرض التشخيص ما وصل فعلياً إلى المحلل، وعدد المنتجات والحقول المستخرجة والمحارف غير القياسية وإصدار ملف المحلل.</p>
@@ -201,12 +210,13 @@ function detectContradictions(p){
     /(?:لا يمكن|يتعذر|تعذر)\s+(?:على العميل\s+)?(?:شراء|شراء المنتج|طلب|طلب المنتج|تأكيد|تأكيد الطلب|تأكيد عملية الشراء|تنفيذ الطلبات?|الشحن|شحن المنتج)(?:\s+المنتج)?(?:\s+(?:الان|حاليا|في الوقت الحالي))?/g,
     /(?:المخزون|الكمية)\s+(?:غير كاف|غير كافية|لا تكفي|لا يكفي)\s+(?:لتنفيذ|لاستقبال|لـ)?\s*(?:الطلبات?|الطلب|عمليات الشراء)?/g,
     /(?:نفد|نفدت|نفذ|نفذت)\s+(?:من\s+)?(?:جميع\s+)?(?:الكميات|المخزون|الكمية|الكميه|المنتج|القطع)/g,
-    /(?:غير متوفر|غير متاحة?|غير متاح|غير قابل للشراء|غير قابلة للشراء|لا يمكن شراؤه|لا يمكن شرائها)\s*(?:للشراء)?(?:\s+(?:الان|حاليا|في الوقت الحالي))?/g,
+    /(?:لا يوجد|لا توجد)\s+(?:اي\s+)?(?:مخزون|كمية|قطع|منتجات?)(?:\s+(?:متاح|متاحة|للبيع))?/g,
+    /(?:غير متوفر(?:ة)?|غير متاحة?|غير متاح|غير قابل للشراء|غير قابلة للشراء|لا يمكن شراؤه|لا يمكن شرائها)\s*(?:للشراء)?(?:\s+(?:الان|حاليا|في الوقت الحالي))?/g,
     /(?:لا يمكن شراء|لا يمكن شراؤه|لا يمكن شراؤها)\s+(?:المنتج\s+)?(?:الان|حاليا|في الوقت الحالي)?/g,
     /\b(?:out of stock|sold out|unavailable|not available)\b/g
   ];
   const availablePatterns=[
-    /(?:متوفر|متوفرة|متاح|متاحة)\s+(?:للشراء|حاليا|الان|في المخزون|في المستودع)/g,
+    /(?:متوفر|متوفرة|متاح|متاحة)\s+(?:للشراء|للبيع|للطلب|حاليا|الان|في المخزون|في المستودع)(?:\s+(?:الان|حاليا|في الوقت الحالي))?/g,
     /(?:المخزون|الكمية)\s+(?:متوفر|متوفرة|متاح|متاحة)/g,
     /(?:متاح|متاحة)\s+لل(?:طلب|شراء)(?:\s+(?:الان|حاليا))?/g,
     /(?:يمكن|يستطيع)\s+(?:للعميل\s+)?(?:طلب|شراء)\s+(?:المنتج|المنتج حاليا)?(?:\s+(?:الان|حاليا))?/g,
@@ -238,6 +248,17 @@ function detectContradictions(p){
           ? /(?:غير|ليس|ليست|لم|لن|لا|ما)\s*$/.test(before)
           : /(?:ليس|ليست|لم|لن|لا|ما)\s*(?:ي|ت)?\s*$/.test(before);
         if(negated) continue;
+
+        // Ignore negated, historical, or variant-specific stock statements.
+        if(kind==="unavailable"){
+          const noLongerUnavailable=/(?:لم\s+تعد|لم\s+يعد|ما\s+عاد|ما\s+عادت)\s+[^،,؛;|.!?]{0,32}$/.test(before);
+          if(noLongerUnavailable) continue;
+          const variantScoped=/(?:اللون|لون|المقاس|مقاس|الاصدار|اصدار|النسخة|نسخة)\s+[^،,؛;|.]{1,24}\s*$/.test(before);
+          if(variantScoped) continue;
+          const explicitlyPast=/^(?:سابقا|السابق|السابقة|في الماضي|من قبل)/.test(after)
+            || /(?:كانت|كان)\s+[^،,؛;|.!?]{0,24}$/.test(before);
+          if(explicitlyPast && /(?:متوفر|متوفرة|متاح|متاحة)\s+(?:حاليا|الان|في الوقت الحالي|للشراء)|(?:يمكن|يستطيع).{0,28}(?:شراء|طلب)/.test(description)) continue;
+        }
 
         // A past stockout is not a current contradiction when current availability is explicit.
         const historicalUnavailable=kind==="unavailable"
@@ -343,7 +364,7 @@ function validateProduct(p){
 function detectPriceContradictions(p){
   const currency=String(p.currency ?? "").trim().toUpperCase();
   const price=Number(String(p.price ?? "").trim());
-  const supported=["USD","EUR","SAR","KWD","RUB","CNY"];
+  const supported=["USD","EUR","SAR","KWD","RUB","CNY","EGP","GBP","AED"];
   if(!supported.includes(currency) || !Number.isFinite(price)) return [];
 
   const digits="٠١٢٣٤٥٦٧٨٩";
@@ -358,7 +379,10 @@ function detectPriceContradictions(p){
     SAR:["SAR","Saudi riyals","Saudi riyal","ريال سعودي","الريال السعودي","ر.س"],
     KWD:["KWD","Kuwaiti dinars","Kuwaiti dinar","دينار كويتي","الدينار الكويتي","د.ك"],
     RUB:["RUB","Russian rubles","Russian ruble","روبل روسي","الروبل الروسي","₽"],
-    CNY:["CNY","Chinese yuan","yuan","يوان صيني","اليوان الصيني","元"]
+    CNY:["CNY","Chinese yuan","yuan","يوان صيني","اليوان الصيني","元"],
+    EGP:["EGP","Egyptian pounds","Egyptian pound","جنيه مصري","الجنيه المصري","جنيه مصرى","ج.م"],
+    GBP:["GBP","British pounds","British pound","pound sterling","pounds sterling","جنيه استرليني","الجنيه الاسترليني","£"],
+    AED:["AED","UAE dirhams","UAE dirham","درهم اماراتي","درهم إماراتي","الدرهم الاماراتي","الدرهم الإماراتي","د.إ"]
   };
   const matches=[];
   const escapeRegex=value=>value.split("").map(ch=>"\\^$.*+?()[]{}|".includes(ch) ? "\\"+ch : ch).join("");
@@ -608,8 +632,8 @@ function analyzeCSVText(csvText, defaultCurrency){
   const productRows=rows.slice(1);
   const invalidRow=productRows.findIndex(row=>row.length!==headers.length);
   if(invalidRow!==-1) throw new Error("عدد الحقول غير متطابق في السطر "+(invalidRow+2)+": المتوقع "+headers.length+" حقول، والموجود "+productRows[invalidRow].length+".");
-  if(productRows.length>100) throw new Error("الملف يحتوي على "+productRows.length+" منتجاً. الحد الأقصى هو 100 منتج.");
-  const supportedCurrencies=["USD","EUR","SAR","KWD","RUB","CNY"];
+  if(productRows.length>500) throw new Error("الملف يحتوي على "+productRows.length+" منتجاً. الحد الأقصى هو 500 منتج.");
+  const supportedCurrencies=["USD","EUR","SAR","KWD","RUB","CNY","EGP","GBP","AED"];
   let totalErrors=0,totalWarnings=0,good=0;
   const items=productRows.map((row,index)=>{
     const product={};
@@ -618,7 +642,7 @@ function analyzeCSVText(csvText, defaultCurrency){
     product.currency=rowCurrency || String(defaultCurrency || "").trim().toUpperCase();
     const validation=validateProduct(product);
     if(rowCurrency && !supportedCurrencies.includes(rowCurrency)){
-      validation.errors.push("رمز العملة غير مدعوم في هذا الصف؛ استخدم USD أو EUR أو SAR أو KWD أو RUB أو CNY.");
+      validation.errors.push("رمز العملة غير مدعوم في هذا الصف؛ استخدم USD أو EUR أو SAR أو KWD أو RUB أو CNY أو EGP أو GBP أو AED.");
     }
     const contradictions=[...detectContradictions(product),...detectPriceContradictions(product)];
     totalErrors+=validation.errors.length;
@@ -697,82 +721,14 @@ function csvEscape(value){
 
 
 function detectNaturalLanguageAvailabilityContradictions(p){
-  const normalize=value=>String(value ?? "")
-    .toLowerCase()
-    .replace(/[ـ\u064B-\u065F]/g,"")
-    .replace(/[\u200f\u200e]/g," ")
-    .replace(/[أإآ]/g,"ا")
-    .replace(/ى/g,"ي")
-    .replace(/\s+/g," ")
-    .trim();
-  const description=normalize(p.description);
-  const status=String(p.availability ?? "").trim();
-  if(!description || !["متوفر","غير متوفر"].includes(status)) return [];
-
-  const availablePatterns=[
-    /(?:متوفر(?:ة)?|متاح(?:ة|ا)?)\s+(?:للشراء|للبيع|حاليا|الان|في المخزون|في المستودع|باللون|بالمقاس)/g,
-    /(?:يمكن|يستطيع)\s+(?:للعميل\s+)?(?:طلب|شراء)\s+(?:المنتج)?(?:\s+(?:الان|حاليا))?/g,
-    /(?:كمية|وحدات|قطع)\s+(?:جاهزة|متاحة)\s+(?:للبيع|للشحن)/g,
-    /(?:جاهز|جاهزة)\s+للشحن/g,
-    /(?:تنفيذ|استقبال)\s+الطلبات\s+(?:فورا|حاليا|الان)/g,
-    /\b(?:available now|in stock|ready to ship|buy now|order now)\b/g
-  ];
-  const unavailablePatterns=[
-    /(?:نفد|نفدت|نفذ|نفذت)\s+(?:من\s+)?(?:المخزون|الكمية|الكميه|المنتج|القطع)/g,
-    /(?:غير متوفر(?:ة)?|غير متاح(?:ة)?|غير قابل للشراء|غير قابلة للشراء|لا يمكن شراؤه|لا يمكن شرائها)\s*(?:للشراء)?(?:\s+(?:الان|حاليا|في الوقت الحالي))?/g,
-    /(?:لا يمكن|يتعذر|تعذر)\s+(?:على العميل\s+)?(?:شراء|طلب|تأكيد الطلب|تنفيذ الطلبات?)(?:\s+(?:الان|حاليا|في الوقت الحالي))?/g,
-    /(?:المخزون|الكمية)\s+(?:غير كاف|غير كافية|لا تكفي|لا يكفي)\s+(?:لتنفيذ|لاستقبال)?\s*(?:الطلبات?|الطلب)?/g,
-    /\b(?:out of stock|sold out|unavailable|not available)\b/g
-  ];
-  const collect=(patterns,kind,currentAvailabilityFound)=>{
-    const found=[];
-    for(const pattern of patterns){
-      pattern.lastIndex=0;
-      let match;
-      while((match=pattern.exec(description))!==null){
-        const start=match.index,end=start+match[0].length;
-        const before=description.slice(Math.max(0,start-48),start);
-        const after=description.slice(end,Math.min(description.length,end+48)).trim();
-        if(kind==="available" && /(?:غير|ليس|ليست|لم|لن|لا|ما)\s*$/.test(before)) continue;
-        if(kind==="unavailable"){
-          if(/(?:لم\s+تعد|لم\s+يعد|ما\s+عاد|ما\s+عادت)\s+[^،,؛;|.!?]{0,32}$/.test(before) || /(?:ليس|ليست|لا|لن)\s*$/.test(before)) continue;
-          const variantScoped=/(?:اللون|لون|المقاس|مقاس|الاصدار|اصدار|النسخة|نسخة)\s+[^،,؛;|.]{1,24}\s*$/.test(before);
-          if(variantScoped) continue;
-          const explicitlyPast= /^(?:سابقا|السابق|السابقة|في الماضي|من قبل)/.test(after)
-            || /(?:كانت|كان)\s*$/.test(before);
-          if(explicitlyPast && currentAvailabilityFound) continue;
-          const replenished=/وصل(?:تنا|نا|ت)?\s+(?:دفعة|شحنة|كمية)\s+(?:جديدة|حديثة)|استلمنا\s+(?:دفعة|شحنة|كمية)\s+(?:جديدة|حديثة)|(?:اعيد|تمت اعادة)\s+(?:تعبئة|توفير|تزويد)\s+المخزون/.test(description);
-          if(replenished && currentAvailabilityFound && /(?:السابق|السابقة|سابقا|قبل)/.test(after)) continue;
-        }
-        found.push(match[0]);
-      }
-    }
-    return [...new Set(found)];
-  };
-  const available=collect(availablePatterns,"available",false);
-  const unavailable=collect(unavailablePatterns,"unavailable",available.length>0);
-  const findings=[];
-  if(status==="غير متوفر" && available.length){
-    findings.push({
-      message:"حالة المنتج «غير متوفر» بينما يتضمن الوصف دليلاً على وجود كمية متاحة للبيع أو الشحن حالياً.",
-      evidence:available.slice(0,3).join("، "),
-      confidence:"متوسطة"
-    });
-  }
-  if(status==="متوفر" && unavailable.length){
-    findings.push({
-      message:"حالة المنتج «متوفر» بينما يتضمن الوصف دليلاً على عدم وجود كمية قابلة للبيع أو تعذر الشراء حالياً.",
-      evidence:unavailable.slice(0,3).join("، "),
-      confidence:"متوسطة"
-    });
-  }
-  return findings;
+  // Compatibility alias: every input path must use the same contradiction engine.
+  return detectContradictions(p);
 }
 
 function analyzeNaturalLanguageText(raw,defaultCurrency){
   const blocks=splitNaturalLanguageProducts(raw);
   if(!blocks.length) throw new Error("لم أتمكن من العثور على بيانات منتجات. استخدم تسميات الحقول الموضحة في المثال.");
-  if(blocks.length>100) throw new Error("الرسالة تحتوي على "+blocks.length+" منتجاً. الحد الأقصى هو 100 منتج.");
+  if(blocks.length>500) throw new Error("الرسالة تحتوي على "+blocks.length+" منتجاً. الحد الأقصى هو 500 منتج.");
 
   const products=blocks.map(block=>parseNaturalLanguageProduct(block,defaultCurrency));
   const headings=String(raw ?? "").replace(/\r\n?/g,"\n").split("\n").filter(isNaturalLanguageProductHeading).length;

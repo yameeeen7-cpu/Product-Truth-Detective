@@ -30,3 +30,19 @@ All notable project changes will be documented here.
 - Optional currency comparison for USD, EUR, SAR, KWD, RUB, and CNY.
 - Arabic CSV report export.
 - Browser-based operation without a product-data backend.
+
+
+## Commercial hardening update — 2026-12-16
+- Unified availability contradiction detection across single-product, CSV, and structured-message workflows.
+- Expanded selected price/currency consistency checks to EGP, GBP, and AED.
+- Increased CSV and structured-message batch capacity from 100 to 500 products per run.
+- Updated buyer-facing documentation and release metadata to match the implemented scope.
+
+
+## Verified commercial release — 2026-12-16
+- Unified the availability contradiction engine across single-product, CSV, and structured-message review.
+- Added EGP, GBP, and AED to selected price/currency consistency checks.
+- Raised CSV and structured-message batch capacity to 500 products.
+- Added an obfuscated buyer ZIP that excludes standalone readable parser and QA source files.
+- Added SHA-256 integrity manifest, IP/distribution policy, and a private per-purchase license record template.
+- Latest verified CI: 106/106 automated tests passed, 0 failed (workflow run 49674082471).
