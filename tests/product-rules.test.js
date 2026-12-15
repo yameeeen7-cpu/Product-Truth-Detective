@@ -405,7 +405,7 @@ test("accepts exactly 100 product rows in CSV", async () => {
   await harness.context.checkCSV();
   assert.match(harness.elements.csvResult.innerHTML, /عدد المنتجات: 100/);
   assert.equal(harness.elements.downloadReport.hidden, false);
-  assert.equal(harness.context.csvReportRows.length, 100);
+  assert.equal(vm.runInNewContext("csvReportRows", harness.context).length, 100);
 });
 
 test("rejects 101 product rows in CSV and does not expose a report download", async () => {
@@ -415,7 +415,7 @@ test("rejects 101 product rows in CSV and does not expose a report download", as
   await harness.context.checkCSV();
   assert.match(harness.elements.csvResult.innerHTML, /الحد الأقصى هو 100/);
   assert.equal(harness.elements.downloadReport.hidden, true);
-  assert.equal(harness.context.csvReportRows.length, 0);
+  assert.equal(vm.runInNewContext("csvReportRows", harness.context).length, 0);
 });
 
 test("uses row currency before the selected default CSV currency", async () => {
@@ -423,8 +423,8 @@ test("uses row currency before the selected default CSV currency", async () => {
   const row = makeCsvProductRow("Currency priority", "SAR").join(",");
   const harness = createCsvUiHarness([header, row].join("\n"), "USD");
   await harness.context.checkCSV();
-  assert.equal(harness.context.csvReportRows[0].currency, "SAR");
-  assert.match(harness.context.csvReportRows[0].contradictions, /تختلف عن العملة المحددة/);
+  assert.equal(vm.runInNewContext("csvReportRows", harness.context)[0].currency, "SAR");
+  assert.match(vm.runInNewContext("csvReportRows", harness.context)[0].contradictions, /تختلف عن العملة المحددة/);
 });
 
 test("uses the selected default currency when the optional row currency is empty", async () => {
@@ -432,7 +432,7 @@ test("uses the selected default currency when the optional row currency is empty
   const row = makeCsvProductRow("Default currency").join(",");
   const harness = createCsvUiHarness([header, row].join("\n"), "USD");
   await harness.context.checkCSV();
-  assert.equal(harness.context.csvReportRows[0].currency, "USD");
+  assert.equal(vm.runInNewContext("csvReportRows", harness.context)[0].currency, "USD");
 });
 
 test("strips a UTF-8 BOM before validating CSV headers", async () => {
