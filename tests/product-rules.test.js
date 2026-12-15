@@ -195,6 +195,30 @@ test("لا يعتبر النفي المؤنث دليلاً على التوفر",
 });
 
 
+test("لا يصنف «لم تعد غير متوفرة» كتعارض في الرسائل المكتوبة", () => {
+  const findings = sandbox.detectNaturalLanguageAvailabilityContradictions({
+    availability: "متوفر",
+    description: "لم تعد النظارة غير متوفرة، فقد أصبحت متوفرة الآن."
+  });
+  assert.equal(findings.length, 0);
+});
+
+test("لا يصنف عدم التوفر السابق مع توفر حالي كتعارض", () => {
+  const findings = sandbox.detectNaturalLanguageAvailabilityContradictions({
+    availability: "متوفر",
+    description: "كانت المحفظة غير متوفرة سابقاً، لكنها متوفرة الآن ويمكن طلبها."
+  });
+  assert.equal(findings.length, 0);
+});
+
+test("يتعرف على متاحاً للشراء بعد وصول دفعة جديدة", () => {
+  const findings = sandbox.detectNaturalLanguageAvailabilityContradictions({
+    availability: "متوفر",
+    description: "نفدت الكمية السابقة، لكن وصلت دفعة جديدة وأعيد توفير المنتج وأصبح متاحاً للشراء."
+  });
+  assert.equal(findings.length, 0);
+});
+
 test("يكتشف اختلاف مبلغ السعر المذكور في الوصف عن السعر المسجل", () => {
   const findings = sandbox.detectPriceContradictions({
     price: "2500", currency: "USD",
@@ -589,6 +613,44 @@ function makeMarkdownMessageProduct(index, overrides = {}) {
     "رابط الصورة: " + product.image
   ].join("\n");
 }
+
+test("يفحص حالات الاختبار الاثنتي عشرة بصيغة العناوين الرمزية دون كتل أو تناقضات وهمية", () => {
+  const fixtures = [
+    ["T003","قميص قطني","250","المنتج غير متوفر حالياً وقد نفد المخزون بالكامل.","متوفر",true],
+    ["T004","حذاء رياضي","450","المنتج غير متوفر حالياً ونفد المخزون بالكامل.","غير متوفر",false],
+    ["T005","ساعة يد","600","المنتج غير متوفر، لكن توجد كمية جاهزة للشحن ويمكن تنفيذ الطلبات فوراً.","غير متوفر",true],
+    ["T011","حقيبة جلدية","800","المنتج ليس غير متوفر، بل متوفر حالياً ويمكن شراؤه.","متوفر",false],
+    ["T012","سماعة لاسلكية","350","المنتج ليست غير متوفرة، وهي متاحة حالياً للشراء.","متوفر",false],
+    ["T013","نظارة شمسية","200","لم تعد النظارة غير متوفرة، فقد أصبحت متوفرة الآن.","متوفر",false],
+    ["T014","محفظة رجالية","180","كانت المحفظة غير متوفرة سابقاً، لكنها متوفرة الآن ويمكن طلبها.","متوفر",false],
+    ["T018","قميص متعدد الألوان","300","اللون الأسود متوفر حالياً، أما اللون الأحمر فهو غير متوفر.","متوفر",false],
+    ["T019","بنطال قطني","400","المقاس المتوسط متوفر، بينما المقاس الكبير غير متوفر حالياً.","متوفر",false],
+    ["T023","طاولة خشبية","1200","المنتج متوفر حالياً ويمكن شراؤه وإتمام الطلبات فوراً.","غير متوفر",true],
+    ["T027","عطر رجالي","550","نفدت الكمية السابقة، لكن وصلت دفعة جديدة وأعيد توفير المنتج وأصبح متاحاً للشراء.","متوفر",false],
+    ["T029","جهاز إلكتروني","950","المنتج غير متوفر، ومع ذلك توجد كمية جاهزة للشحن ويمكن تنفيذ الطلبات فوراً.","غير متوفر",true]
+  ];
+  const raw = fixtures.map(([id,name,price,description,availability]) => [
+    "المنتج " + id,
+    "الاسم: " + name,
+    "السعر: " + price,
+    "الوصف: " + description,
+    "حالة التوفر: " + availability,
+    "رابط الصورة: https://example.com/" + id.toLowerCase() + ".jpg"
+  ].join("\n")).join("\n\n");
+  const analysis = sandbox.analyzeNaturalLanguageText(raw, "");
+  assert.equal(analysis.productCount, 12);
+  assert.equal(analysis.items.length, 12);
+  assert.equal(analysis.reportRows.length, 12);
+  assert.deepEqual(
+    Array.from(analysis.items, item => item.product.name),
+    fixtures.map(item => item[1])
+  );
+  assert.deepEqual(
+    Array.from(analysis.items, item => item.contradictions.length > 0),
+    fixtures.map(item => item[5])
+  );
+  assert.equal(analysis.good, 8);
+});
 
 test("يفحص 12 منتجاً من رسالة Markdown ويستخرج كل منتج مستقلاً", () => {
   const entries = Array.from({length:12}, (_,i) => makeMarkdownMessageProduct(i+1));
