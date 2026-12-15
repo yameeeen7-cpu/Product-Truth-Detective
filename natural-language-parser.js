@@ -19,7 +19,7 @@ function naturalLanguageHeadingName(line){
 function isNaturalLanguageProductHeading(line){
   const cleaned=cleanNaturalLanguageHeading(line);
   // A product-name field is data inside the current product, not a new heading.
-  // Keep naturalLanguageHeadingName() available to parse the field value itself.
+  if(/^(?:[0-9٠-٩۰-۹]{1,3}\s*[.)、-]\s*)?(?:اسم المنتج|الاسم|اسم)\s*[:：]/iu.test(cleaned)) return false;
   if(/^(?:[0-9٠-٩۰-۹]{1,3}\\s*[.)、-]\\s*)?(?:اسم المنتج|الاسم|اسم)\\s*[:：]/iu.test(cleaned)) return false;
   return naturalLanguageHeadingName(cleaned)!==null;
 }
