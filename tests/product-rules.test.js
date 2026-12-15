@@ -558,7 +558,7 @@ test("يرفض محلل CSV المشترك الملف الذي يتجاوز 500 
   const script = html.slice(html.indexOf("<script>") + 8, html.indexOf("</script>"));
   const sandbox2 = { URL };
   vm.runInNewContext(script, sandbox2);
-  assert.throws(() => sandbox2.analyzeCSVText([header,...rows].join("\n"), ""), /100/);
+  assert.throws(() => sandbox2.analyzeCSVText([header,...rows].join("\n"), ""), /500/);
 });
 
 
@@ -751,7 +751,7 @@ test("يفحص أخطاء وتناقضات المنتجات المكتوبة ع�
   assert.equal(analysis.reportRows[1].status, "يحتاج إلى مراجعة");
 });
 
-test("يقبل 100 منتج في رسالة Markdown ويرفض 501", () => {
+test("يقبل 500 منتج في رسالة Markdown ويرفض 501", () => {
   const hundred = Array.from({length:500}, (_,i) => makeMarkdownMessageProduct(i+1)).join("\n");
   const analysis = sandbox.analyzeNaturalLanguageText(hundred, "");
   assert.equal(analysis.productCount, 500);
@@ -772,7 +772,7 @@ test("لا يصدر نجاحاً جزئياً عند اختلاف عدد الع�
   assert.equal(analysis.items.length, 3);
 });
 
-test("يحتفظ فحص CSV بنتيجة حد 100 منتج بعد مشاركة محرك التحقق", () => {
+test("يحتفظ فحص CSV بنتيجة حد 500 منتج بعد مشاركة محرك التحقق", () => {
   const header = "name,price,description,availability,image";
   const rows = Array.from({length:500}, (_,i) => makeCsvProductRow("CSV Product " + (i+1)).slice(0,5).join(","));
   const analysis = sandbox.analyzeCSVText([header,...rows].join("\n"), "");
@@ -876,7 +876,7 @@ test("توحيد كشف تناقضات التوفر بين الفحص الفرد
   };
   const direct = sandbox.detectContradictions(product);
   const csv = sandbox.analyzeCSVText(
-    "name,price,description,availability,image,currency\\n" +
+    "name,price,description,availability,image,currency\n" +
     [product.name,product.price,product.description,product.availability,product.image,product.currency].join(","),
     ""
   ).items[0].contradictions;
@@ -888,7 +888,7 @@ test("توحيد كشف تناقضات التوفر بين الفحص الفرد
     "الوصف : " + product.description,
     "حالة التوفر : " + product.availability,
     "رابط الصورة : " + product.image
-  ].join("\\n");
+  ].join("\n");
   const written = sandbox.analyzeNaturalLanguageText(message, "").items[0].contradictions;
   assert.equal(JSON.stringify(csv), JSON.stringify(direct));
   assert.equal(JSON.stringify(written), JSON.stringify(direct));
@@ -903,7 +903,7 @@ test("توحيد كشف التوفر عند وجود عبارة نفاد مخز�
   };
   const direct = sandbox.detectContradictions(product);
   const csv = sandbox.analyzeCSVText(
-    "name,price,description,availability,image,currency\\n" +
+    "name,price,description,availability,image,currency\n" +
     [product.name,product.price,product.description,product.availability,product.image,product.currency].join(","),
     ""
   ).items[0].contradictions;
@@ -915,7 +915,7 @@ test("توحيد كشف التوفر عند وجود عبارة نفاد مخز�
     "الوصف : " + product.description,
     "حالة التوفر : " + product.availability,
     "رابط الصورة : " + product.image
-  ].join("\\n");
+  ].join("\n");
   const written = sandbox.analyzeNaturalLanguageText(message, "").items[0].contradictions;
   assert.equal(JSON.stringify(csv), JSON.stringify(direct));
   assert.equal(JSON.stringify(written), JSON.stringify(direct));
