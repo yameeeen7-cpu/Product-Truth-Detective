@@ -13,6 +13,7 @@ Product Truth Detective helps store owners and e-commerce teams review product r
 - Validate an individual product record.
 - Review CSV files containing up to 100 products.
 - Check required fields: name, price, description, availability, and image URL.
+- Optionally compare a product price and its description using USD, EUR, SAR, KWD, RUB, and CNY. Currency checks run only when a supported currency is explicitly selected or provided in the optional CSV `currency` column.
 - Detect selected availability/description contradictions in Arabic and English using explicit phrase-matching rules.
 - Parse quoted CSV fields, escaped quotes, commas inside quoted fields, and embedded newlines.
 - Reject malformed CSV structures and inconsistent column counts.
@@ -48,6 +49,7 @@ Product Truth Detective أداة لمراجعة جودة بيانات المنت
 
 - فحص بيانات منتج واحد أو ملف CSV حتى 100 منتج.
 - التحقق من الاسم والسعر والوصف وحالة التوفر ورابط الصورة.
+- مقارنة السعر والعملة المذكورين في الوصف اختيارياً باستخدام USD وEUR وSAR وKWD وRUB وCNY. لا يفترض النظام عملة تلقائياً، ويظل عمود `currency` اختيارياً في ملفات CSV للحفاظ على توافق الملفات القديمة.
 - كشف بعض التناقضات بين حالة التوفر وعبارات الوصف بالعربية والإنجليزية وفق قواعد وعبارات محددة.
 - قراءة حقول CSV المحاطة بعلامات اقتباس، والفواصل داخل الحقول، وعلامات الاقتباس المكررة، والأسطر الجديدة داخل الحقول.
 - اكتشاف بعض أخطاء بنية CSV وعدم تطابق عدد الأعمدة.
