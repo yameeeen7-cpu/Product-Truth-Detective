@@ -42,7 +42,7 @@ jobs:
           mkdir -p release-package/Product-Truth-Detective/docs
           cp README.md CHANGELOG.md ownership.html LICENSE-COMMERCIAL.md release-package/Product-Truth-Detective/
           node build-commercial-release.mjs release-package/Product-Truth-Detective
-          cp docs/USER-GUIDE-AR.md docs/PRODUCT-LISTING-EN.md docs/QA-AUDIT-AR.md docs/FINAL-TEST-PLAN.md docs/PROOF-AND-USE-PROTOCOL-AR.md docs/SELLER-RELEASE-CHECKLIST-AR.md docs/COMMERCIAL-DELIVERY-MODEL-AR.md docs/PROTECTION-AND-DISTRIBUTION-AR.md release-package/Product-Truth-Detective/docs/
+          cp docs/USER-GUIDE-AR.md docs/PRODUCT-LISTING-EN.md docs/QA-AUDIT-AR.md docs/FINAL-TEST-PLAN.md docs/PROOF-AND-USE-PROTOCOL-AR.md docs/SELLER-RELEASE-CHECKLIST-AR.md docs/COMMERCIAL-DELIVERY-MODEL-AR.md docs/PROTECTION-AND-DISTRIBUTION-AR.md docs/BUYER-LICENSE-RECORD-TEMPLATE-AR.md release-package/Product-Truth-Detective/docs/
           cp -r sample-data release-package/Product-Truth-Detective/
           cat > release-package/Product-Truth-Detective/RELEASE-INFO.txt <<EOF
           PRODUCT TRUTH DETECTIVE — DIGITAL RELEASE PACKAGE
