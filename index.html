@@ -364,7 +364,7 @@ function parseCSV(text){
   return rows;
 }
 function analyzeCSVText(csvText, defaultCurrency){
-  const rows=parseCSV(String(csvText).replace(/^\\uFEFF/,""));
+  const rows=parseCSV(String(csvText).replace(/^\uFEFF/,""));
   if(rows.length<2) throw new Error("الملف لا يحتوي على منتجات للفحص.");
   const headers=rows[0].map(h=>h.trim().toLowerCase());
   const required=["name","price","description","availability","image"];
