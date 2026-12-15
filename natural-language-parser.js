@@ -5,7 +5,9 @@ function splitNaturalLanguageProducts(raw){
   const flush=()=>{if(current.some(line=>line.trim())) blocks.push(current);current=[];};
   for(const line of normalized.split("\n")){
     if(/^\s*(?:---+|===+)\s*$/.test(line)){flush();continue;}
-    if(/^\s*(?:المنتج|منتج)\s+(?:(?:رقم)\s*)?[\p{L}\d٠-٩۰-۹]+\s*[:：-]/u.test(line) && current.some(x=>x.trim())) flush();
+    const numberedHeading=/^\s*[0-9٠-٩۰-۹]{1,3}\s*[.)、-]\s*\S/u.test(line);
+    const arabicHeading=/^\s*(?:المنتج|منتج)\s+(?:(?:رقم)\s*)?[\p{L}\d٠-٩۰-۹]+\s*[:：-]/u.test(line);
+    if((numberedHeading||arabicHeading) && current.some(x=>x.trim())) flush();
     current.push(line);
   }
   flush(); return blocks;
@@ -21,7 +23,7 @@ function parseNaturalLanguageProduct(lines,defaultCurrency){
     const match=raw.match(re);
     return match?match[1].trim().replace(/^[،,;؛\s]+|[،,;؛\s]+$/g,""):"";
   };
-  const heading=raw.match(/^\s*(?:المنتج|منتج)\s+(?:(?:رقم)\s*)?[\p{L}\d٠-٩۰-۹]+\s*[:：-]\s*([^\n،,;؛]*)/iu);
+  const heading=raw.match(/^\s*(?:[0-9٠-٩۰-۹]{1,3}\s*[.)、-]\s*|(?:المنتج|منتج)\s+(?:(?:رقم)\s*)?[\p{L}\d٠-٩۰-۹]+\s*[:：-]\s*)([^\n،,;؛]*)/iu);
   let name=extract(["اسم المنتج","الاسم","اسم"]);
   if(!name&&heading) name=heading[1].trim();
   const rawPrice=extract(["السعر","الثمن"]);
