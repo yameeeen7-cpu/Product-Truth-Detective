@@ -667,7 +667,7 @@ async function runCSVAnalysis(csvText){
         item.validation.warnings.forEach(x=>details+='<p class="warn">⚠️ '+escapeHTML(x)+'</p>');
         if(item.imageCheck && item.imageCheck.status==="loaded") details+='<p class="good">✓ الصورة محمّلة فعلياً ('+item.imageCheck.width+'×'+item.imageCheck.height+').</p>';
         else if(item.imageCheck) details+='<p class="warn">فحص الصورة: '+escapeHTML(item.imageCheck.message)+'</p>';
-        item.contradictions.forEach(x=>details+='<div class="result"><p class="warn">⚠️ '+escapeHTML(x.message)+'</p><p>الدليل: <b>'+escapeHTML(x.evidence)+'</b></p><p>درجة الثقة: <b>'+escapeHTML(x.confidence)+'</p><p class="small">تنبيه للمراجعة فقط؛ لا يحدث أي تعديل تلقائي.</p></div>');
+        item.contradictions.forEach(x=>details+='<div class="result"><p class="warn">⚠️ '+escapeHTML(x.message)+'</p><p>الدليل: <b>'+escapeHTML(x.evidence)+'</b></p><p>درجة الثقة: <b>'+escapeHTML(x.confidence)+'</b></p><p class="small">تنبيه للمراجعة فقط؛ لا يحدث أي تعديل تلقائي.</p></div>');
         details+="</div>";
       }
     });
