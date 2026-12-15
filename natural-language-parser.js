@@ -1,4 +1,4 @@
-var PTD_NATURAL_LANGUAGE_PARSER_VERSION = "2026.12.15-markdown-100-shared-engine-2";
+var PTD_NATURAL_LANGUAGE_PARSER_VERSION = "2026.12.15-markdown-100-shared-engine-3";
 
 function cleanNaturalLanguageHeading(line){
   return String(line ?? "")
