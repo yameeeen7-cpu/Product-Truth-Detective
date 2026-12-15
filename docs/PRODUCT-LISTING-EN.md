@@ -1,52 +1,54 @@
 # Product Truth Detective — Product Listing Draft
 
-> **A lightweight browser-based product data checker for individual records and CSV catalogs.**
+> **A focused browser-based product-data quality checker for individual records and e-commerce catalogs.**
 
 ## Overview
 
-Product Truth Detective helps e-commerce operators review product records, catch common data-entry problems, and identify selected inconsistencies before product information is published. It runs locally in a modern browser and does not automatically change store data.
+Product Truth Detective helps e-commerce operators review product records, identify common data-entry errors, and flag selected inconsistencies before product information is published. The application runs in a modern browser and presents findings for review without changing store data.
 
-## Key features
+## Core capabilities
 
-- Validate one product record at a time.
-- Review CSV files containing up to 100 product rows per run, either by file upload or direct CSV text paste.
-- Review up to 100 products from a structured Arabic written message with separate product headings and labeled fields.
-- Check required product name, price, description, availability, and image URL fields.
-- Flag negative prices and warn about zero prices or very short descriptions.
-- Detect selected Arabic and English availability/description contradictions using explicit phrase rules.
-- Optionally compare price and currency references when a supported currency is explicitly selected: USD, EUR, SAR, KWD, RUB, and CNY.
+- Validate an individual product record.
+- Review CSV files containing up to 100 product rows per run by uploading a CSV file.
+- Review up to 100 products from a structured Arabic written message pasted into the dedicated message field.
+- Check product names, prices, descriptions, availability values, and image URL formats.
+- Flag negative prices and provide warnings for zero prices or descriptions that are too short.
+- Detect selected Arabic and English availability/description contradictions using defined phrase rules.
+- Optionally compare stated prices and currencies when a supported currency is selected: USD, EUR, SAR, KWD, RUB, and CNY.
 - Parse quoted CSV fields, escaped quotation marks, commas, and line breaks inside quoted cells.
-- Export an Arabic CSV review report with UTF-8 BOM and formula-injection mitigation.
+- Export an Arabic CSV review report with UTF-8 BOM and spreadsheet-formula-injection mitigation.
 
 ## How it works
 
-1. Open the supplied HTML application in a current browser.
-2. Enter one product record, upload a CSV file, or paste CSV text.
-3. Review validation messages and detected inconsistencies.
-4. Export the CSV report when reviewing a batch.
+1. Open the application in a current browser.
+2. Choose the workflow: one product, an uploaded CSV file, or a structured written message.
+3. Enter or provide the product data and run the review.
+4. Review the findings and export the report for batch reviews.
 
-No store credentials are requested. The current version does not connect to Shopify or another e-commerce platform API, and it does not automatically modify product records.
+**Input distinction:** CSV data is imported through file upload. The written-message field accepts pasted, structured product details; it is not a raw CSV paste/import field.
 
-## What the buyer receives
+No store credentials are requested. The current application does not connect to Shopify or another e-commerce platform API, and it does not automatically modify product records.
 
-The final downloadable package must be defined before this listing is published. The intended package is the complete browser application, its user documentation, a sample CSV, and the applicable buyer license. Do not publish this paragraph as a final promise until the ZIP has been created and inspected.
+## Intended delivery
+
+The downloadable release is to contain the complete browser application, its user guide, a sample CSV file, and the applicable buyer license. The final package and license must be approved before this listing is published as a live sales offer.
 
 ## Requirements
 
 - A current desktop or mobile browser with JavaScript enabled.
-- CSV input files use the required column names: `name, price, description, availability, image`.
-- Optional `currency` column supports USD, EUR, SAR, KWD, RUB, and CNY.
-- Maximum 100 product rows per CSV run, whether uploaded or pasted.
+- CSV files use the required columns: `name, price, description, availability, image`.
+- The optional `currency` column supports USD, EUR, SAR, KWD, RUB, and CNY.
+- Maximum 100 product rows per CSV review or structured written-message review.
 
-## Important limitations
+## Technical scope
 
-- The written-message parser and contradiction detector rely on supported labels, structure, and selected phrases; they are not general semantic AI systems.
-- Results may miss unfamiliar wording or require human interpretation.
-- Image validation checks URL syntax and HTTP/HTTPS protocol only. It does not confirm that an image loads, depicts the correct product, or is legally reusable.
-- The tool does not import from, synchronize with, or update Shopify or another store.
-- The application runs in the browser; its client-side code can be inspected by users. A public demo is not technical source-code protection.
-- It does not include accounts, subscriptions, hosted databases, payment processing, or guaranteed future updates.
+- The written-message parser and contradiction detector use supported labels, structure, and defined phrases. They are deterministic rule-based checks, not a general semantic AI system.
+- Findings are intended to support human review; unfamiliar wording or ambiguous product context may require manual interpretation.
+- Image validation checks URL format and HTTP/HTTPS protocol. It does not verify remote image availability, product-image accuracy, or image ownership.
+- The application does not import from, synchronize with, or update Shopify or another store.
+- The current GitHub Pages demonstration is a public client-side application. Browser-delivered code can be inspected; the public demo is not a source-code protection mechanism.
+- The current build does not include user accounts, subscriptions, hosted databases, or payment processing.
 
-## Seller publication checks
+## Seller release preparation
 
-Before publication, confirm the exact downloadable files, buyer license, marketplace category rules, seller support requirements, refund process, payout eligibility in the seller's country, and the public-demo/source-code distribution model. Do not promise unlimited detection, complete source-code protection, zero seller obligations, or guaranteed sales.
+Before accepting orders, finalize the delivery package and buyer license, review third-party component licenses, select the distribution and source-protection model, and configure the chosen sales platform, payouts, refund terms, and support process. Product claims must match the exact delivered build.
