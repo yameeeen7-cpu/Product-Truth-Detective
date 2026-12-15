@@ -600,7 +600,7 @@ test("contains a bundled quality report viewer without local or server storage",
   assert.match(html, /src="\.\/quality-report\.js"/);
   assert.match(report, /PRODUCT_QUALITY_REPORT/);
   assert.match(report, /"status": "passed"/);
-  assert.match(report, /"internalTestsPassed": 36/);
+  assert.match(report, /"internalTestsPassed": 37/);
   const runId = report.match(/"workflowRunId": (\d+)/);
   const runUrl = report.match(/"workflowUrl": "([^"]+)"/);
   assert.ok(runId, "quality report must include a workflow run ID");
