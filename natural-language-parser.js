@@ -1,4 +1,4 @@
-var PTD_NATURAL_LANGUAGE_PARSER_VERSION = "2026.12.15-diagnostic-1";
+var PTD_NATURAL_LANGUAGE_PARSER_VERSION = "2026.12.15-empty-fields-fix-1";
 function splitNaturalLanguageProducts(raw){
   const normalized=String(raw ?? "").replace(/\r\n?/g,"\n").trim();
   if(!normalized) throw new Error("يرجى لصق رسالة المنتجات أولاً.");
