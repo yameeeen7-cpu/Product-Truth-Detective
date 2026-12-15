@@ -1,4 +1,4 @@
-var PTD_NATURAL_LANGUAGE_PARSER_VERSION = "2026.12.15-inline-product-splitting-2";
+var PTD_NATURAL_LANGUAGE_PARSER_VERSION = "2026.12.15-flexible-message-parser-3";
 
 function cleanNaturalLanguageHeading(line){
   return String(line ?? "")
@@ -10,9 +10,9 @@ function cleanNaturalLanguageHeading(line){
 
 function naturalLanguageHeadingName(line){
   const cleaned=cleanNaturalLanguageHeading(line);
-  const labelled=cleaned.match(/^(?:[0-9٠-٩۰-۹]{1,3}\\s*[.)、-]\\s*)?(?:اسم المنتج|الاسم|اسم)\\s*[:：]\\s*([^\\n،,;؛|]+)/iu);
+  const labelled=cleaned.match(/^(?:[0-9٠-٩۰-۹]{1,3}\s*[.)、-]\s*)?(?:اسم المنتج|الاسم|اسم)\s*[:：]\s*([^\n،,;؛|]+)/iu);
   if(labelled && labelled[1].trim()) return labelled[1].trim();
-  const match=cleaned.match(/^(?:[0-9٠-٩۰-۹]{1,3}\\s*[.)、-]\\s*|(?:المنتج|منتج)\\s+(?:(?:رقم)\\s*)?[\\p{L}\\d٠-٩۰-۹]+(?:\\s*[:：-]\\s*|\\s*$))([^\\n،,;؛|]*)/iu);
+  const match=cleaned.match(/^(?:[0-9٠-٩۰-۹]{1,3}\s*[.)、-]\s*|(?:المنتج|منتج)\s+(?:(?:رقم)\s*)?[\p{L}\d٠-٩۰-۹]+(?:\s*[:：-]\s*|\s*$))([^\n،,;؛|]*)/iu);
   return match ? match[1].trim() : null;
 }
 
@@ -23,9 +23,19 @@ function isNaturalLanguageProductHeading(line){
 function splitNaturalLanguageProducts(raw){
   const normalized=String(raw ?? "").replace(/\r\n?/g,"\n").trim();
   if(!normalized) throw new Error("يرجى لصق رسالة المنتجات أولاً.");
-  const blocks=[]; let current=[];
-  const flush=()=>{if(current.some(line=>line.trim())) blocks.push(current);current=[];};
-  for(const line of normalized.split("\n")){
+  const lines=normalized.split("\n");
+  const nonEmpty=lines.filter(line=>line.trim());
+  const labelledRows=nonEmpty.filter(line=>/^\s*(?:[0-9٠-٩۰-۹]{1,3}\s*[.)、-]\s*)?(?:اسم المنتج|الاسم|اسم)\s*[:：]/iu.test(cleanNaturalLanguageHeading(line)));
+  const looksLikeInlineRecords=nonEmpty.length>1 && labelledRows.length===nonEmpty.length;
+  if(looksLikeInlineRecords) return nonEmpty.map(line=>[line.trim()]);
+
+  const blocks=[];
+  let current=[];
+  const flush=()=>{
+    if(current.some(line=>line.trim())) blocks.push(current);
+    current=[];
+  };
+  for(const line of lines){
     if(/^\s*(?:---+|===+)\s*$/.test(line)){flush();continue;}
     if(isNaturalLanguageProductHeading(line) && current.some(x=>x.trim())) flush();
     current.push(line);
@@ -38,37 +48,38 @@ function parseNaturalLanguageProduct(lines,defaultCurrency){
   const raw=lines.join("\n").trim();
   const keys=["اسم المنتج","الاسم","اسم","السعر","الثمن","العملة","عملة السعر","وصف المنتج","الوصف","وصف","حالة التوفر","التوفر","الحالة","رابط صورة المنتج","رابط الصورة","الصورة"];
   const keyAlt=keys.sort((a,b)=>b.length-a.length).join("|");
-  // A field may be followed by another labelled field on the same line,
-  // separated by a pipe, comma, semicolon, Arabic comma, or a new line.
   const nextKey="(?=(?:[\\n،,;؛|][ \\t]*)(?:"+keyAlt+")[ \\t]*[:：]?|$)";
   const extract=(labels)=>{
     const alt=[...labels].sort((a,b)=>b.length-a.length).join("|");
-    // Accept labels at line starts, after separators, and after a numbered
-    // product prefix such as "1. اسم المنتج:".
-    const re=new RegExp("(?:^|[\\n،,;؛|][ \\t]*)(?:[0-9٠-٩۰-۹]{1,3}[.)、-][ \\t]*)?(?:"+alt+")[ \\t]*[:：]?[ \\t]*([\\s\\S]*?)"+nextKey,"iu");
-    const match=raw.match(re);
+    const pattern="(?:^|[\\n،,;؛|][ \\t]*)(?:[0-9٠-٩۰-۹]{1,3}[.)、-][ \\t]*)?(?:"+alt+")[ \\t]*[:：]?[ \\t]*([\\s\\S]*?)"+nextKey;
+    const match=raw.match(new RegExp(pattern,"iu"));
     return match?match[1].trim().replace(/^[،,;؛|\\s]+|[،,;؛|\\s]+$/g,""):"";
   };
+
   const headingName=naturalLanguageHeadingName(raw.split("\n")[0]||"");
   let name=extract(["اسم المنتج","الاسم","اسم"]);
   if(!name && headingName) name=headingName;
+
   const rawPrice=extract(["السعر","الثمن"]);
   const normalizedPrice=rawPrice.replace(/[٠-٩۰-۹]/g,ch=>{
     const ar="٠١٢٣٤٥٦٧٨٩",fa="۰۱۲۳۴۵۶۷۸۹";
     return String(ar.includes(ch)?ar.indexOf(ch):fa.indexOf(ch));
   }).replace(/,/g,"").trim();
   const price=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalizedPrice) ? normalizedPrice : rawPrice;
+
   let currency=extract(["العملة","عملة السعر"]).toUpperCase();
   const currencyMap={"الدولار الأمريكي":"USD","دولار أمريكي":"USD","الدولار الامريكي":"USD","دولار امريكي":"USD","الدولار":"USD","اليورو":"EUR","يورو":"EUR","الريال السعودي":"SAR","ريال سعودي":"SAR","الدينار الكويتي":"KWD","دينار كويتي":"KWD","الروبل الروسي":"RUB","روبل روسي":"RUB","اليوان الصيني":"CNY","يوان صيني":"CNY"};
-  if(currency) currency=currencyMap[currency.toLowerCase()]||currency.match(/\b(?:USD|EUR|SAR|KWD|RUB|CNY)\b/i)?.[0]?.toUpperCase()||currency;
+  if(currency) currency=currencyMap[currency.toLowerCase()]||((currency.match(/\b(?:USD|EUR|SAR|KWD|RUB|CNY)\b/i)||[])[0]||currency).toUpperCase();
   else currency=String(defaultCurrency||"").trim().toUpperCase();
+
   const description=extract(["وصف المنتج","الوصف","وصف"]);
   const rawAvailability=extract(["حالة التوفر","التوفر","الحالة"]).toLowerCase();
   let availability="";
   if(/غير\s*(?:متوفر|متاح)|نفد(?:ت)?\s*(?:المخزون|الكمية)|out of stock|sold out|unavailable/.test(rawAvailability)) availability="غير متوفر";
   else if(/متوفر|متاحة|متاح|available|in stock/.test(rawAvailability)) availability="متوفر";
   else availability=rawAvailability;
+
   const rawImage=extract(["رابط صورة المنتج","رابط الصورة","الصورة"]);
-  const image=rawImage.match(/https?:\/\/[^\s"'<>،,;؛|]+/i)?.[0]||rawImage;
+  const image=(rawImage.match(/https?:\/\/[^\s"'<>،,;؛|]+/i)||[])[0]||rawImage;
   return {name,price,currency,description,availability,image};
 }
