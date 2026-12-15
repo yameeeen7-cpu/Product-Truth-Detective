@@ -155,6 +155,11 @@ test("يحمي خلايا CSV التي قد تُفسر كصيغ جداول بي�
   }
 });
 
+
+test("يؤخر إلغاء رابط تنزيل CSV حتى يبدأ التنزيل", () => {
+  assert.ok(html.includes("setTimeout(() => URL.revokeObjectURL(url), 1000);"));
+});
+
 test("يهرب علامات الاقتباس والفواصل عند تصدير CSV", () => {
   assert.equal(sandbox.csvEscape('منتج, "مميز"'), '"منتج, ""مميز"""');
 });
