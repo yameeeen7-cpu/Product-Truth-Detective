@@ -151,6 +151,43 @@ test("يقبل روابط الصور عبر HTTP وHTTPS فقط", () => {
   }
 });
 
+
+test("يرفض روابط الصور ذات صياغة HTTP غير المكتملة", () => {
+  const base = {
+    name: "قميص قطني",
+    price: "100",
+    description: "قميص قطني عالي الجودة مناسب للاستخدام اليومي.",
+    availability: "متوفر"
+  };
+  for (const image of ["https:/example.com/a.jpg", "https://"]) {
+    assert.ok(sandbox.validateProduct({ ...base, image }).errors.some(x => x.includes("رابط الصورة غير صالح")));
+  }
+});
+
+test("يكتشف نفاد جميع الكميات وتعذر الشحن في وصف CSV", () => {
+  const findings = sandbox.detectContradictions({
+    availability: "متوفر",
+    description: "نفدت جميع الكميات ولا يمكن الشحن الآن."
+  });
+  assert.equal(findings.length, 1);
+});
+
+test("يكتشف توفر المخزون وإمكانية إتمام الشراء", () => {
+  const findings = sandbox.detectContradictions({
+    availability: "غير متوفر",
+    description: "المخزون متوفر ويمكن إتمام الشراء."
+  });
+  assert.equal(findings.length, 1);
+});
+
+test("يكتشف إمكانية تنفيذ الطلبات حالياً", () => {
+  const findings = sandbox.detectContradictions({
+    availability: "غير متوفر",
+    description: "يمكن تنفيذ الطلبات حالياً دون تأخير."
+  });
+  assert.equal(findings.length, 1);
+});
+
 test("يحمي خلايا CSV التي قد تُفسر كصيغ جداول بيانات", () => {
   for (const value of ["=1+1", "+SUM(A1:A2)", "@SUM(A1:A2)", "-2", "  =1+1"]) {
     assert.ok(sandbox.csvEscape(value).startsWith('"\''));
