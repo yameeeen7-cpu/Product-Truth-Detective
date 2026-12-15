@@ -11,7 +11,7 @@ Product Truth Detective helps store owners and e-commerce teams review product r
 ## Current capabilities
 
 - Validate an individual product record.
-- Review CSV files containing up to 100 products, either by uploading a file or pasting CSV text.
+- Review CSV files containing up to 100 products by uploading a file.
 - Review up to 100 products from a structured Arabic written message with product headings and labeled fields.
 - Check required fields: name, price, description, availability, and image URL.
 - Optionally compare a product price and its description using USD, EUR, SAR, KWD, RUB, and CNY. Currency checks run only when a supported currency is explicitly selected or provided in the optional CSV `currency` column.
@@ -39,7 +39,7 @@ Live application: https://yameeeen7-cpu.github.io/Product-Truth-Detective/
 
 ## Ownership
 
-Created and maintained by **Yazan Khuzam (يزن خزام)**.
+Created and maintained under the public signature **Y.K.H.**.
 
 The ownership page is an informational notice, not a government registration certificate or a substitute for legal advice. Use, commercial licensing, and redistribution require separate written authorization from the rights holder, subject to third-party component licenses.
 
@@ -56,7 +56,7 @@ Product Truth Detective أداة لمراجعة جودة بيانات المنت
 
 ### الإمكانات الحالية
 
-- فحص بيانات منتج واحد، أو رفع ملف CSV أو لصق بيانات CSV حتى 100 منتج.
+- فحص بيانات منتج واحد، أو رفع ملف CSV حتى 100 منتج.
 - فحص حتى 100 منتج من رسالة عربية مكتوبة ومنظمة بعناوين مستقلة وتسميات حقول واضحة.
 - التحقق من الاسم والسعر والوصف وحالة التوفر ورابط الصورة.
 - مقارنة السعر والعملة المذكورين في الوصف اختيارياً باستخدام USD وEUR وSAR وKWD وRUB وCNY. لا يفترض النظام عملة تلقائياً، ويظل عمود `currency` اختيارياً في ملفات CSV للحفاظ على توافق الملفات القديمة.
@@ -72,6 +72,6 @@ Product Truth Detective أداة لمراجعة جودة بيانات المنت
 
 ### الملكية الفكرية
 
-صاحب المنتج: **يزن خزام**. لا يمنح استخدام التطبيق أو الاشتراك فيه ملكية المنتج أو حق إعادة نشره أو بيعه أو توزيعه. أي ترخيص تجاري أو حق إعادة توزيع يتطلب موافقة كتابية منفصلة، مع مراعاة تراخيص المكونات التابعة لأطراف أخرى.
+التوقيع العلني لصاحب الحقوق: **Y.K.H.**. لا يمنح استخدام التطبيق أو الاشتراك فيه ملكية المنتج أو حق إعادة نشره أو بيعه أو توزيعه. أي ترخيص تجاري أو حق إعادة توزيع يتطلب موافقة كتابية منفصلة، مع مراعاة تراخيص المكونات التابعة لأطراف أخرى.
 
-© 2026 Yazan Khuzam. All rights reserved for original materials, subject to third-party licenses.
+© 2026 Y.K.H. All rights reserved for original materials, subject to third-party licenses.
