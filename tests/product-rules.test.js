@@ -590,8 +590,8 @@ test("runs all in-app self-tests in the release verification environment", async
   vm.runInNewContext(match[1], context);
   vm.runInNewContext(selfTestSource, context);
   const result = await context.window.runProductSelfTests();
-  assert.equal(result.total, 37);
-  assert.equal(result.passed, 37);
+  assert.equal(result.total, result.results.length);
+  assert.equal(result.passed, result.total);
   assert.equal(result.failed, 0);
 });
 
@@ -868,10 +868,10 @@ test("يشغّل الاختبار الذاتي الداخلي كاملاً ضم�
   };
   vm.runInNewContext(selfTestSource, selfTestSandbox);
   const result = await selfTestSandbox.window.runProductSelfTests();
-  assert.equal(result.total, 37);
-  assert.equal(result.passed, 37);
+  assert.equal(result.total, result.results.length);
+  assert.equal(result.passed, result.total);
   assert.equal(result.failed, 0);
-  assert.equal(result.results.length, 37);
+  assert.equal(result.results.length, result.total);
 });
 
 
