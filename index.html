@@ -29,6 +29,16 @@ button:hover{background:#105487}
 <input id="name" placeholder="اسم المنتج">
 <label>السعر</label>
 <input id="price" type="number" step="any" placeholder="مثال: 500">
+<label>عملة السعر (اختياري)</label>
+<select id="currency">
+<option value="">لم تُحدد العملة</option>
+<option value="USD">الدولار الأمريكي (USD)</option>
+<option value="EUR">اليورو (EUR)</option>
+<option value="SAR">الريال السعودي (SAR)</option>
+<option value="KWD">الدينار الكويتي (KWD)</option>
+<option value="RUB">الروبل الروسي (RUB)</option>
+<option value="CNY">اليوان الصيني (CNY)</option>
+</select>
 <label>وصف المنتج</label>
 <input id="description" placeholder="وصف المنتج">
 <label>حالة التوفر</label>
@@ -148,6 +158,70 @@ function validateProduct(p){
   return {errors,warnings};
 }
 
+
+function detectPriceContradictions(p){
+  const currency=String(p.currency ?? "").trim().toUpperCase();
+  const price=Number(String(p.price ?? "").trim());
+  const supported=["USD","EUR","SAR","KWD","RUB","CNY"];
+  if(!supported.includes(currency) || !Number.isFinite(price)) return [];
+
+  const digits="٠١٢٣٤٥٦٧٨٩";
+  const persian="۰۱۲۳۴۵۶۷۸۹";
+  const description=String(p.description ?? "")
+    .replace(/[٠-٩]/g,d=>String(digits.indexOf(d)))
+    .replace(/[۰-۹]/g,d=>String(persian.indexOf(d)));
+
+  const aliases={
+    USD:["USD","US dollars","US dollar","دولار أمريكي","الدولار الأمريكي","دولار امريكي","$"],
+    EUR:["EUR","euros","euro","يورو","اليورو","€"],
+    SAR:["SAR","Saudi riyals","Saudi riyal","ريال سعودي","الريال السعودي","ر.س"],
+    KWD:["KWD","Kuwaiti dinars","Kuwaiti dinar","دينار كويتي","الدينار الكويتي","د.ك"],
+    RUB:["RUB","Russian rubles","Russian ruble","روبل روسي","الروبل الروسي","₽"],
+    CNY:["CNY","Chinese yuan","yuan","يوان صيني","اليوان الصيني","元","¥"]
+  };
+  const matches=[];
+  const escapeRegex=value=>value.replace(/[.*+?^${}()|[]\\]/g,"\\function getProductReviewStatus(result,contradictions){");
+
+  for(const code of supported){
+    for(const token of aliases[code]){
+      const escaped=escapeRegex(token);
+      const amount="([0-9][0-9,]*(?:\\.[0-9]+)?)";
+      const patterns=[
+        new RegExp(escaped+"\\s*"+amount,"ig"),
+        new RegExp(amount+"\\s*"+escaped,"ig")
+      ];
+      for(const pattern of patterns){
+        let match;
+        while((match=pattern.exec(description))!==null){
+          const raw=match[1] || match[2];
+          const amountValue=Number(raw.replace(/,/g,""));
+          if(Number.isFinite(amountValue)){
+            matches.push({code,amount:amountValue,evidence:match[0]});
+          }
+        }
+      }
+    }
+  }
+
+  const unique=[];
+  for(const item of matches){
+    if(!unique.some(existing=>existing.code===item.code && existing.amount===item.amount)){
+      unique.push(item);
+    }
+  }
+
+  return unique
+    .filter(item=>item.code!==currency || item.amount!==price)
+    .slice(0,5)
+    .map(item=>({
+      message:item.code!==currency
+        ? "عملة السعر في الوصف ("+item.code+") تختلف عن العملة المحددة للمنتج ("+currency+")."
+        : "السعر المذكور في الوصف ("+item.amount+") يختلف عن السعر المسجل ("+price+") "+currency+".",
+      evidence:item.evidence,
+      confidence:"مرتفعة"
+    }));
+}
+
 function getProductReviewStatus(result,contradictions){
   return result.errors.length===0 && result.warnings.length===0 && contradictions.length===0
     ? "سليم"
@@ -165,12 +239,13 @@ function checkSingle(){
   const product={
     name:document.getElementById("name").value,
     price:document.getElementById("price").value,
+    currency:document.getElementById("currency").value,
     description:document.getElementById("description").value,
     availability:document.getElementById("availability").value,
     image:document.getElementById("image").value
   };
   const result=validateProduct(product);
-  const contradictions=detectContradictions(product);
+  const contradictions=[...detectContradictions(product),...detectPriceContradictions(product)];
   let html=`<b>عدد المشكلات: ${result.errors.length} | التنبيهات: ${result.warnings.length+contradictions.length} | التناقضات السياقية: ${contradictions.length}</b>`;
   if(result.errors.length===0 && result.warnings.length===0 && contradictions.length===0){
     html+='<p class="good">✅ اجتازت البيانات جميع الفحوصات الأساسية ولم يُكتشف تناقض سياقي.</p>';
@@ -306,15 +381,17 @@ async function checkCSV(){
       required.forEach(key=>{
         product[key]=row[headers.indexOf(key)] ?? "";
       });
+      product.currency=headers.includes("currency") ? (row[headers.indexOf("currency")] ?? "").trim().toUpperCase() : "";
 
       const result=validateProduct(product);
-      const contradictions=detectContradictions(product);
+      const contradictions=[...detectContradictions(product),...detectPriceContradictions(product)];
       totalErrors+=result.errors.length;
       totalWarnings+=result.warnings.length+contradictions.length;
       csvReportRows.push({
         row:index+2,
         name:product.name,
         price:product.price,
+        currency:product.currency,
         status:getProductReviewStatus(result,contradictions),
         errors:result.errors.join(" | "),
         warnings:result.warnings.join(" | "),
@@ -359,9 +436,9 @@ function csvEscape(value){
 
 function downloadCSVReport(){
   if(!csvReportRows.length) return;
-  const headers=["رقم السطر","اسم المنتج","السعر","الحالة","المشكلات","التنبيهات","التناقضات السياقية والأدلة"];
+  const headers=["رقم السطر","اسم المنتج","السعر","العملة","الحالة","المشكلات","التنبيهات","التناقضات السياقية والأدلة"];
   const rows=csvReportRows.map(item=>[
-    item.row,item.name,item.price,item.status,item.errors,item.warnings,item.contradictions
+    item.row,item.name,item.price,item.currency,item.status,item.errors,item.warnings,item.contradictions
   ]);
   const csv="\uFEFF"+[headers,...rows].map(row=>row.map(csvEscape).join(",")).join("\r\n");
   const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
