@@ -499,7 +499,11 @@ test("contains a bundled quality report viewer without local or server storage",
   assert.match(report, /PRODUCT_QUALITY_REPORT/);
   assert.match(report, /"status": "passed"/);
   assert.match(report, /"internalTestsPassed": 36/);
-  assert.match(report, /"workflowRunId": 49473613051/);
+  const runId = report.match(/"workflowRunId": (\d+)/);
+  const runUrl = report.match(/"workflowUrl": "([^"]+)"/);
+  assert.ok(runId, "quality report must include a workflow run ID");
+  assert.ok(runUrl, "quality report must include a workflow URL");
+  assert.ok(runUrl[1].endsWith("/actions/runs/" + runId[1]), "workflow URL must match the run ID");
   assert.doesNotMatch(report, /"status": "pending"/);
   assert.match(report, /showQualityReport/);
   assert.doesNotMatch(report, /localStorage|indexedDB|fetch\s*\(/);
