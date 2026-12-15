@@ -9,6 +9,7 @@ const match = html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(match, "يجب أن يحتوي index.html على كود JavaScript");
 const sandbox = { URL };
 vm.runInNewContext(match[1], sandbox);
+vm.runInNewContext(fs.readFileSync("natural-language-parser.js", "utf8"), sandbox);
 
 test("لا يعتبر النفي العربي توفراً فعلياً", () => {
   const findings = sandbox.detectContradictions({
@@ -567,4 +568,86 @@ test("لا يصنف العبارات المنفية صراحة على أنها �
     description: "المنتج غير متوفر في المستودع ولا يمكن طلبه الآن."
   });
   assert.equal(findings.length, 0);
+});
+
+
+function makeMarkdownMessageProduct(index, overrides = {}) {
+  const product = {
+    name: "منتج تجريبي " + index,
+    price: "250",
+    description: "وصف تفصيلي مناسب للمنتج التجريبي رقم " + index + " للاستخدام اليومي.",
+    availability: "متوفر",
+    image: "https://example.com/product-" + index + ".jpg",
+    ...overrides
+  };
+  return [
+    "**المنتج " + index + "**",
+    "اسم المنتج: " + product.name,
+    "السعر: " + product.price,
+    "الوصف: " + product.description,
+    "حالة التوفر: " + product.availability,
+    "رابط الصورة: " + product.image
+  ].join("\n");
+}
+
+test("يفحص 12 منتجاً من رسالة Markdown ويستخرج كل منتج مستقلاً", () => {
+  const entries = Array.from({length:12}, (_,i) => makeMarkdownMessageProduct(i+1));
+  const analysis = sandbox.analyzeNaturalLanguageText(entries.join("\n\n"), "");
+  assert.equal(analysis.productCount, 12);
+  assert.equal(analysis.items.length, 12);
+  assert.equal(analysis.reportRows.length, 12);
+  assert.deepEqual(
+    Array.from(analysis.items, item => item.product.name),
+    Array.from({length:12}, (_,i) => "منتج تجريبي " + (i+1))
+  );
+  assert.equal(analysis.good, 12);
+});
+
+test("يفحص أخطاء وتناقضات المنتجات المكتوبة عبر محرك CSV المشترك", () => {
+  const entries = [
+    makeMarkdownMessageProduct(1),
+    makeMarkdownMessageProduct(2, {price:"-25"}),
+    makeMarkdownMessageProduct(3, {price:"abc123"}),
+    makeMarkdownMessageProduct(4, {availability:"Maybe"}),
+    makeMarkdownMessageProduct(5, {description:"وصف قصير", availability:"متوفر"}),
+    makeMarkdownMessageProduct(6, {description:"هذا المنتج نفد من المخزون ولا يمكن طلبه حاليا."})
+  ];
+  const analysis = sandbox.analyzeNaturalLanguageText(entries.join("\n"), "");
+  assert.equal(analysis.productCount, 6);
+  assert.equal(analysis.items.length, 6);
+  assert.ok(analysis.items[1].validation.errors.some(x => x.includes("سالب")));
+  assert.ok(analysis.items[2].validation.errors.some(x => x.includes("ليس رقماً صالحاً")));
+  assert.ok(analysis.items[3].validation.errors.some(x => x.includes("حالة التوفر غير معروفة")));
+  assert.ok(analysis.items[4].validation.warnings.some(x => x.includes("قصير")));
+  assert.equal(analysis.items[5].contradictions.length, 1);
+  assert.equal(analysis.reportRows[1].status, "يحتاج إلى مراجعة");
+});
+
+test("يقبل 100 منتج في رسالة Markdown ويرفض 101", () => {
+  const hundred = Array.from({length:100}, (_,i) => makeMarkdownMessageProduct(i+1)).join("\n");
+  const analysis = sandbox.analyzeNaturalLanguageText(hundred, "");
+  assert.equal(analysis.productCount, 100);
+  assert.equal(analysis.items.length, 100);
+  assert.equal(analysis.reportRows.length, 100);
+  const oneHundredAndOne = hundred + "\n" + makeMarkdownMessageProduct(101);
+  assert.throws(() => sandbox.analyzeNaturalLanguageText(oneHundredAndOne, ""), /الحد الأقصى هو 100/);
+});
+
+test("لا يصدر نجاحاً جزئياً عند اختلاف عدد العناوين عن الكتل المستخرجة", () => {
+  const raw = [
+    "**المنتج 1**\nاسم المنتج: الأول",
+    "**المنتج 2**\nاسم المنتج: الثاني",
+    "**المنتج 3**\nاسم المنتج: الثالث"
+  ].join("\n");
+  const analysis = sandbox.analyzeNaturalLanguageText(raw, "");
+  assert.equal(analysis.productCount, 3);
+  assert.equal(analysis.items.length, 3);
+});
+
+test("يحتفظ فحص CSV بنتيجة حد 100 منتج بعد مشاركة محرك التحقق", () => {
+  const header = "name,price,description,availability,image";
+  const rows = Array.from({length:100}, (_,i) => makeCsvProductRow("CSV Product " + (i+1)).slice(0,5).join(","));
+  const analysis = sandbox.analyzeCSVText([header,...rows].join("\n"), "");
+  assert.equal(analysis.productCount, 100);
+  assert.equal(analysis.items.length, 100);
 });
