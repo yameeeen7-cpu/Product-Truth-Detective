@@ -3,9 +3,10 @@
 ## الحالة الحالية
 - المستودع: `yameeeen7-cpu/Product-Truth-Detective`
 - الفرع: `main`
-- النسخة المختبرة: `b2e7566c3d0e5d4d72bfaffbd27a187ce9939a69`
-- الاختبارات الآلية: **94/94 ناجحة، 0 فاشلة، 0 متخطاة** — [Run #49654370779](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49654370779).
-- نشر GitHub Pages: ناجح — [Run #49654366770](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49654366770).
+- النسخة المختبرة: `0bd208a63cf8a85e920b9f612330b0c6d6780523`
+- الاختبارات الآلية: **94/94 ناجحة، 0 فاشلة، 0 متخطاة** — [Run #49661952504](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49661952504).
+- آخر نشر ناجح مؤكد للنسخة الوظيفية الأساسية: [Run #49654366770](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49654366770).
+- يلزم التحقق من ظهور توقيع Y.K.H. في الموقع الحي بعد آخر تعديل للواجهة؛ لم يُؤكد نشر هذا التغيير بعد.
 - الاختبارات الذاتية الداخلية: 36 حالة في `self-test.js`، ويشمل التحقق الآلي تشغيلها.
 - التوقيع العلني الحالي: **Y.K.H.**
 
