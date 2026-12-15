@@ -211,7 +211,7 @@ function detectContradictions(p){
     /(?:المخزون|الكمية)\s+(?:غير كاف|غير كافية|لا تكفي|لا يكفي)\s+(?:لتنفيذ|لاستقبال|لـ)?\s*(?:الطلبات?|الطلب|عمليات الشراء)?/g,
     /(?:نفد|نفدت|نفذ|نفذت)\s+(?:من\s+)?(?:جميع\s+)?(?:الكميات|المخزون|الكمية|الكميه|المنتج|القطع)/g,
     /(?:لا يوجد|لا توجد)\s+(?:اي\s+)?(?:مخزون|كمية|قطع|منتجات?)(?:\s+(?:متاح|متاحة|للبيع))?/g,
-    /(?:غير متوفر|غير متاحة?|غير متاح|غير قابل للشراء|غير قابلة للشراء|لا يمكن شراؤه|لا يمكن شرائها)\s*(?:للشراء)?(?:\s+(?:الان|حاليا|في الوقت الحالي))?/g,
+    /(?:غير متوفر(?:ة)?|غير متاحة?|غير متاح|غير قابل للشراء|غير قابلة للشراء|لا يمكن شراؤه|لا يمكن شرائها)\s*(?:للشراء)?(?:\s+(?:الان|حاليا|في الوقت الحالي))?/g,
     /(?:لا يمكن شراء|لا يمكن شراؤه|لا يمكن شراؤها)\s+(?:المنتج\s+)?(?:الان|حاليا|في الوقت الحالي)?/g,
     /\b(?:out of stock|sold out|unavailable|not available)\b/g
   ];
@@ -248,6 +248,17 @@ function detectContradictions(p){
           ? /(?:غير|ليس|ليست|لم|لن|لا|ما)\s*$/.test(before)
           : /(?:ليس|ليست|لم|لن|لا|ما)\s*(?:ي|ت)?\s*$/.test(before);
         if(negated) continue;
+
+        // Ignore negated, historical, or variant-specific stock statements.
+        if(kind==="unavailable"){
+          const noLongerUnavailable=/(?:لم\s+تعد|لم\s+يعد|ما\s+عاد|ما\s+عادت)\s+[^،,؛;|.!?]{0,32}$/.test(before);
+          if(noLongerUnavailable) continue;
+          const variantScoped=/(?:اللون|لون|المقاس|مقاس|الاصدار|اصدار|النسخة|نسخة)\s+[^،,؛;|.]{1,24}\s*$/.test(before);
+          if(variantScoped) continue;
+          const explicitlyPast=/^(?:سابقا|السابق|السابقة|في الماضي|من قبل)/.test(after)
+            || /(?:كانت|كان)\s+[^،,؛;|.!?]{0,24}$/.test(before);
+          if(explicitlyPast && /(?:متوفر|متوفرة|متاح|متاحة)\s+(?:حاليا|الان|في الوقت الحالي|للشراء)|(?:يمكن|يستطيع).{0,28}(?:شراء|طلب)/.test(description)) continue;
+        }
 
         // A past stockout is not a current contradiction when current availability is explicit.
         const historicalUnavailable=kind==="unavailable"
