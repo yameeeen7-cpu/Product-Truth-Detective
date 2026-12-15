@@ -445,7 +445,11 @@ function inspectImageUrl(rawUrl,timeoutMs=7000){
     }),timeoutMs);
     image.onload=()=>{
       if(image.naturalWidth>0 && image.naturalHeight>0){
-        finish({status:"loaded",width:image.naturalWidth,height:image.naturalHeight,message:"تم تحميل الصورة بنجاح."});
+        const width=image.naturalWidth,height=image.naturalHeight,ratio=width/height;
+        const qualityWarnings=[];
+        if(width<300 || height<300) qualityWarnings.push("أبعاد الصورة أقل من 300×300 بكسل؛ قد تبدو منخفضة الدقة في صفحة المنتج.");
+        if(ratio<0.3 || ratio>3.3) qualityWarnings.push("نسبة أبعاد الصورة غير معتادة؛ تحقق من أنها صورة المنتج وليست شعاراً أو شريطاً إعلانياً.");
+        finish({status:"loaded",width,height,qualityWarnings,message:"تم تحميل الصورة بنجاح."});
       }else{
         finish({status:"failed",message:"استجاب الرابط دون صورة قابلة للعرض."});
       }
@@ -486,13 +490,16 @@ function appendImageCheckToAnalysis(analysis,imageResults){
     const row=analysis.reportRows[index];
     item.imageCheck=result;
     row.imageCheck=result.status==="loaded"
-      ? "تم التحميل ("+result.width+"×"+result.height+")"
+      ? "تم التحميل ("+result.width+"×"+result.height+")"+((result.qualityWarnings||[]).length?" — "+result.qualityWarnings.join("، "):"")
       : result.message;
-    if(result.status!=="loaded"){
+    const imageWarnings=result.status==="loaded"
+      ? (result.qualityWarnings||[])
+      : ["فحص تحميل الصورة: "+result.message];
+    if(imageWarnings.length){
       const wasGood=item.validation.errors.length===0 && item.validation.warnings.length===0 && item.contradictions.length===0;
-      item.validation.warnings.push("فحص تحميل الصورة: "+result.message);
+      imageWarnings.forEach(warning=>item.validation.warnings.push(warning));
       if(wasGood) analysis.good--;
-      analysis.totalWarnings++;
+      analysis.totalWarnings+=imageWarnings.length;
       row.status=getProductReviewStatus(item.validation,item.contradictions);
       row.warnings=item.validation.warnings.join(" | ");
     }
@@ -515,6 +522,7 @@ async function checkSingle(){
   showResult(output,"<p>جارٍ فحص البيانات والتحقق من تحميل الصورة فعلياً…</p>");
   const imageCheck=await inspectImageUrl(product.image);
   if(imageCheck.status!=="loaded") result.warnings.push("فحص تحميل الصورة: "+imageCheck.message);
+  else (imageCheck.qualityWarnings||[]).forEach(warning=>result.warnings.push(warning));
   let html=`<b>عدد المشكلات: ${result.errors.length} | التنبيهات: ${result.warnings.length+contradictions.length} | التناقضات السياقية: ${contradictions.length}</b>`;
   if(imageCheck.status==="loaded"){
     html+='<p class="good">✓ تم تحميل الصورة فعلياً ('+imageCheck.width+'×'+imageCheck.height+').</p>';
