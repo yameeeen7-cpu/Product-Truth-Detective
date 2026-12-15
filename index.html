@@ -418,6 +418,7 @@ function showResult(element,html){
 }
 
 function inspectImageUrl(rawUrl,timeoutMs=7000){
+  if(typeof Image==="undefined") return Promise.resolve({status:"unsupported",message:"متصفحك لا يدعم اختبار تحميل الصور بهذه الطريقة."});
   let url;
   try{
     const value=String(rawUrl ?? "").trim();
@@ -494,7 +495,7 @@ function appendImageCheckToAnalysis(analysis,imageResults){
       : result.message;
     const imageWarnings=result.status==="loaded"
       ? (result.qualityWarnings||[])
-      : ["فحص تحميل الصورة: "+result.message];
+      : result.status==="invalid" ? [] : ["فحص تحميل الصورة: "+result.message];
     if(imageWarnings.length){
       const wasGood=item.validation.errors.length===0 && item.validation.warnings.length===0 && item.contradictions.length===0;
       imageWarnings.forEach(warning=>item.validation.warnings.push(warning));
@@ -521,7 +522,7 @@ async function checkSingle(){
   const output=document.getElementById("singleResult");
   showResult(output,"<p>جارٍ فحص البيانات والتحقق من تحميل الصورة فعلياً…</p>");
   const imageCheck=await inspectImageUrl(product.image);
-  if(imageCheck.status!=="loaded") result.warnings.push("فحص تحميل الصورة: "+imageCheck.message);
+  if(imageCheck.status!=="loaded" && imageCheck.status!=="invalid") result.warnings.push("فحص تحميل الصورة: "+imageCheck.message);
   else (imageCheck.qualityWarnings||[]).forEach(warning=>result.warnings.push(warning));
   let html=`<b>عدد المشكلات: ${result.errors.length} | التنبيهات: ${result.warnings.length+contradictions.length} | التناقضات السياقية: ${contradictions.length}</b>`;
   if(imageCheck.status==="loaded"){
