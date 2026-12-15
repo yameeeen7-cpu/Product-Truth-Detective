@@ -269,7 +269,7 @@ async function checkCSV(){
     const duplicateHeaders=headers.filter((h,index)=>headers.indexOf(h)!==index);
     if(duplicateHeaders.length){
       showResult(output,
-        `<p class="bad">توجد أعمدة مكررة في الملف: ${[...new Set(duplicateHeaders)].join(", ")}</p>`);
+        `<p class="bad">توجد أعمدة مكررة في الملف: ${escapeHTML([...new Set(duplicateHeaders)].join(", "))}</p>`);
       return;
     }
     const missing=required.filter(h=>!headers.includes(h));
