@@ -215,8 +215,14 @@ function detectContradictions(p){
         const after=description.slice(index+match[0].length,Math.min(description.length,index+match[0].length+55));
         const negated=kind==="available"
           ? /(?:غير|ليس|ليست|لم|لن|لا|ما)\s*$/.test(before)
-          : /(?:لم|لن|لا|ما)\s*(?:ي|ت)?\s*$/.test(before);
+          : /(?:ليس|ليست|لم|لن|لا|ما)\s*(?:ي|ت)?\s*$/.test(before);
         if(negated) continue;
+
+        // A past stockout is not a current contradiction when current availability is explicit.
+        const historicalUnavailable=kind==="unavailable"
+          && /^(?:سابقا|السابق|السابقة|في الماضي|من قبل)/.test(after.trim())
+          && /(?:متوفر|متوفرة|متاح|متاحة)\\s+(?:حاليا|الان|في الوقت الحالي|للشراء)|(?:يمكن|يستطيع).{0,28}(?:شراء|طلب)/.test(description);
+        if(historicalUnavailable) continue;
 
         const variantScoped=kind==="unavailable"
           && hasOtherVariants
