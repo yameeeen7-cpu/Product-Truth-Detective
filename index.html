@@ -18,6 +18,10 @@ button:hover{background:#105487}
 .small{color:#555;font-size:14px}
 .csv-help{background:#f4f8fc;border:1px solid #d7e2ee;border-radius:9px;padding:12px;margin:12px 0}
 .csv-example{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9eff6;padding:12px;border-radius:7px;font-size:13px;line-height:1.6}
+.csv-instructions{max-width:620px;width:calc(100% - 36px);max-height:80vh;overflow:auto;border:0;border-radius:14px;padding:22px;box-shadow:0 12px 40px #0004}
+.csv-instructions::backdrop{background:#14223599}
+.csv-instructions h3{color:#17365d;margin-top:0}
+.csv-instructions button{width:100%}
 </style>
 </head>
 <body>
@@ -57,19 +61,20 @@ button:hover{background:#105487}
 
 <section>
 <h2>📁 فحص عدة منتجات من CSV</h2>
-<div class="csv-help">
-<p><b>الأعمدة المطلوبة في ملف CSV:</b></p>
+<button type="button" onclick="document.getElementById('csvInstructionsDialog').showModal()">📘 قراءة تعليمات ملف CSV</button>
+<dialog id="csvInstructionsDialog" class="csv-instructions" aria-labelledby="csvInstructionsTitle">
+<h3 id="csvInstructionsTitle">تعليمات فحص ملفات CSV</h3>
+<p><b>الأعمدة المطلوبة:</b></p>
 <p dir="ltr"><b>name, price, description, availability, image</b></p>
-<p><b>الأعمدة المطلوبة في ملف CSV:</b></p>
-<p dir="ltr"><b>name, price, description, availability, image</b></p>
-<p><b>العملة:</b> اختر عملة افتراضية من القائمة أدناه لتطبيقها على المنتجات التي لا تحتوي على عملة محددة في الملف. ويمكنك إضافة عمود اختياري باسم <b dir="ltr">currency</b> لتحديد عملة مختلفة لأي منتج؛ وعملة الصف تتقدم على العملة الافتراضية.</p>
+<p><b>العملة:</b> يمكنك اختيار عملة افتراضية من القائمة لتطبيقها على الصفوف التي لا تحتوي على عملة محددة. وإذا أضفت عموداً اختيارياً باسم <b dir="ltr">currency</b>، فستكون عملة الصف هي المعتمدة لذلك المنتج وتتقدم على العملة الافتراضية.</p>
 <p><b>العملات المتاحة:</b> USD الدولار الأمريكي، EUR اليورو، SAR الريال السعودي، KWD الدينار الكويتي، RUB الروبل الروسي، CNY اليوان الصيني.</p>
-<p><b>مثال:</b> إذا اخترت USD كعملة افتراضية، فستستخدم للصفوف التي تكون خانة currency فيها فارغة. أما الصف الذي يحتوي على SAR فسيُفحص بالريال السعودي.</p>
+<p><b>مثال:</b> إذا اخترت USD كعملة افتراضية، فستُستخدم للصفوف التي تكون خانة currency فيها فارغة. أما الصف الذي يحتوي على SAR فسيُفحص بالريال السعودي.</p>
 <pre class="csv-example" dir="ltr">name,price,description,availability,image,currency
 Product A,250,250 US dollars,متوفر,https://example.com/a.jpg,
 Product B,900,900 Saudi riyals,متوفر,https://example.com/b.jpg,SAR</pre>
-<p class="small">يمكنك أيضاً ترك العملة الافتراضية دون تحديد، وعندها يجب تحديد عملة المنتجات التي تريد فحص تناقضات السعر والعملات لها. تظل ملفات CSV القديمة ذات الأعمدة الخمسة مدعومة.</p>
-</div>
+<p class="small">يمكنك ترك العملة الافتراضية دون تحديد؛ عندها يجب تحديد عملة المنتجات التي تريد فحص تناقضات السعر والعملات لها. تظل ملفات CSV القديمة ذات الأعمدة الخمسة مدعومة.</p>
+<button type="button" onclick="document.getElementById('csvInstructionsDialog').close()">إغلاق التعليمات</button>
+</dialog>
 <label for="csvDefaultCurrency">تحديد العملة الافتراضية (اختياري)</label>
 <select id="csvDefaultCurrency">
 <option value="">لم تُحدد العملة</option>
