@@ -63,9 +63,11 @@
 
   function buildCsvRows(count, headers) {
     const cols = headers || "name,price,description,availability,image,currency";
+    const hasCurrency = cols.split(",").map(x => x.trim().toLowerCase()).includes("currency");
     const rows = [cols];
     for (let i = 1; i <= count; i++) {
-      rows.push("Product " + i + ",250,Premium cotton shirt with durable fabric,متوفر,https://example.com/" + i + ".jpg,USD");
+      const row = "Product " + i + ",250,Premium cotton shirt with durable fabric,متوفر,https://example.com/" + i + ".jpg";
+      rows.push(hasCurrency ? row + ",USD" : row);
     }
     return rows.join("\n");
   }
