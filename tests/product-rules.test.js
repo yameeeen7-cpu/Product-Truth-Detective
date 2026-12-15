@@ -191,3 +191,47 @@ test("لا يعتبر النفي المؤنث دليلاً على التوفر",
   });
   assert.equal(findings.length, 0);
 });
+
+
+test("يكتشف اختلاف مبلغ السعر المذكور في الوصف عن السعر المسجل", () => {
+  const findings = sandbox.detectPriceContradictions({
+    price: "2500", currency: "USD",
+    description: "السماعة بسعر 250 دولار أمريكي فقط."
+  });
+  assert.equal(findings.length, 1);
+  assert.match(findings[0].message, /يختلف عن السعر المسجل/);
+});
+
+test("يكتشف اختلاف العملة بين الوصف والعملة المختارة", () => {
+  const findings = sandbox.detectPriceContradictions({
+    price: "250", currency: "SAR",
+    description: "السعر 250 دولار أمريكي."
+  });
+  assert.equal(findings.length, 1);
+  assert.match(findings[0].message, /تختلف عن العملة المحددة/);
+});
+
+test("لا يصدر تنبيهاً عندما يتطابق السعر والعملة", () => {
+  const findings = sandbox.detectPriceContradictions({
+    price: "250", currency: "USD",
+    description: "السعر 250 USD فقط."
+  });
+  assert.equal(findings.length, 0);
+});
+
+test("لا يفترض عملة عند ترك العملة غير محددة", () => {
+  const findings = sandbox.detectPriceContradictions({
+    price: "2500", currency: "",
+    description: "السعر 250 دولار أمريكي فقط."
+  });
+  assert.equal(findings.length, 0);
+});
+
+test("يتعرف على الأرقام العربية مع العملة السعودية", () => {
+  const findings = sandbox.detectPriceContradictions({
+    price: "250", currency: "SAR",
+    description: "السعر ٢٥٠ دولار أمريكي."
+  });
+  assert.equal(findings.length, 1);
+  assert.match(findings[0].message, /تختلف عن العملة المحددة/);
+});
