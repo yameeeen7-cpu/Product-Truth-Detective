@@ -110,8 +110,8 @@ Product B,900,900 Saudi riyals,متوفر,https://example.com/b.jpg,SAR</pre>
 <section id="selfTestSection">
 <h2>🧪 مركز الاختبار الذاتي</h2>
 <p>شغّل مجموعة اختبارات داخلية للتحقق من محرك الفحص الفردي والجماعي وقراءة ملفات CSV.</p>
-<p class="small">الاختبارات تستخدم بيانات تجريبية ولا تغيّر منتجاتك أو ملفاتك. التقرير يوضح حالة البرنامج وقت إجراء الاختبار فقط.</p>
-<button type="button" id="runSelfTests" onclick="runProductSelfTests()">تشغيل جميع الاختبارات</button>
+<p class="small">يشغّل هذا الزر مجموعة الفحوصات الداخلية للفردي وملفات CSV والعملات والتناقضات والتصدير. الاختبارات تستخدم بيانات تجريبية ولا تغيّر منتجاتك. تقرير التشغيل المحلي ليس ختمًا زمنيًا موثوقًا ولا شهادة رقمية غير قابلة للتلاعب.</p>
+<button type="button" id="runSelfTests" onclick="runProductSelfTests()">تشغيل الفحص الشامل للمنتج</button>
 <div id="selfTestResult" class="result" hidden aria-live="polite"></div>
 <button type="button" id="downloadSelfTestReport" onclick="downloadSelfTestReport()" hidden>⬇️ تنزيل تقرير الاختبار</button>
 </section>
@@ -363,6 +363,50 @@ function parseCSV(text){
   if(row.some(v=>v.trim()!==""))rows.push(row);
   return rows;
 }
+function analyzeCSVText(csvText, defaultCurrency){
+  const rows=parseCSV(String(csvText).replace(/^\\uFEFF/,""));
+  if(rows.length<2) throw new Error("الملف لا يحتوي على منتجات للفحص.");
+  const headers=rows[0].map(h=>h.trim().toLowerCase());
+  const required=["name","price","description","availability","image"];
+  if(headers.some(h=>!h)) throw new Error("يوجد اسم عمود فارغ في رأس ملف CSV.");
+  const duplicateHeaders=headers.filter((h,index)=>headers.indexOf(h)!==index);
+  if(duplicateHeaders.length) throw new Error("توجد أعمدة مكررة في الملف: "+[...new Set(duplicateHeaders)].join(", "));
+  const missing=required.filter(h=>!headers.includes(h));
+  if(missing.length) throw new Error("أعمدة مطلوبة غير موجودة: "+missing.join(", "));
+  const productRows=rows.slice(1);
+  const invalidRow=productRows.findIndex(row=>row.length!==headers.length);
+  if(invalidRow!==-1) throw new Error("عدد الحقول غير متطابق في السطر "+(invalidRow+2)+": المتوقع "+headers.length+" حقول، والموجود "+productRows[invalidRow].length+".");
+  if(productRows.length>100) throw new Error("الملف يحتوي على "+productRows.length+" منتجاً. الحد الأقصى هو 100 منتج.");
+  const supportedCurrencies=["USD","EUR","SAR","KWD","RUB","CNY"];
+  let totalErrors=0,totalWarnings=0,good=0;
+  const items=productRows.map((row,index)=>{
+    const product={};
+    required.forEach(key=>product[key]=row[headers.indexOf(key)] ?? "");
+    const rowCurrency=headers.includes("currency")?(row[headers.indexOf("currency")] ?? "").trim().toUpperCase():"";
+    product.currency=rowCurrency || String(defaultCurrency || "").trim().toUpperCase();
+    const validation=validateProduct(product);
+    if(rowCurrency && !supportedCurrencies.includes(rowCurrency)){
+      validation.errors.push("رمز العملة غير مدعوم في هذا الصف؛ استخدم USD أو EUR أو SAR أو KWD أو RUB أو CNY.");
+    }
+    const contradictions=[...detectContradictions(product),...detectPriceContradictions(product)];
+    totalErrors+=validation.errors.length;
+    totalWarnings+=validation.warnings.length+contradictions.length;
+    if(validation.errors.length===0 && validation.warnings.length===0 && contradictions.length===0) good++;
+    return {row:index+2,product,validation,contradictions};
+  });
+  const reportRows=items.map(item=>({
+    row:item.row,
+    name:item.product.name,
+    price:item.product.price,
+    currency:item.product.currency,
+    status:getProductReviewStatus(item.validation,item.contradictions),
+    errors:item.validation.errors.join(" | "),
+    warnings:item.validation.warnings.join(" | "),
+    contradictions:item.contradictions.map(x=>x.message+" الدليل: "+x.evidence+" (الثقة: "+x.confidence+")").join(" | ")
+  }));
+  return {items,reportRows,totalErrors,totalWarnings,good,productCount:productRows.length};
+}
+
 async function checkCSV(){
   const fileInput=document.getElementById("csvFile");
   const output=document.getElementById("csvResult");
@@ -370,118 +414,33 @@ async function checkCSV(){
   downloadButton.hidden=true;
   csvReportRows=[];
   const file=fileInput.files[0];
-
   if(!file){
     showResult(output,'<p class="bad">يرجى اختيار ملف CSV أولاً.</p>');
     return;
   }
-
   if(!file.name.toLowerCase().endsWith(".csv")){
     showResult(output,'<p class="bad">يرجى اختيار ملف بصيغة CSV.</p>');
     return;
   }
-
   try{
-    const text=await file.text();
-    const rows=parseCSV(text.replace(/^\uFEFF/,""));
-
-    if(rows.length<2){
-      showResult(output,'<p class="bad">الملف لا يحتوي على منتجات للفحص.</p>');
-      return;
-    }
-
-    const headers=rows[0].map(h=>h.trim().toLowerCase());
-    const required=["name","price","description","availability","image"];
-    const emptyHeaders=headers.some(h=>!h);
-    if(emptyHeaders){
-      showResult(output,'<p class="bad">يوجد اسم عمود فارغ في رأس ملف CSV.</p>');
-      return;
-    }
-    const duplicateHeaders=headers.filter((h,index)=>headers.indexOf(h)!==index);
-    if(duplicateHeaders.length){
-      showResult(output,
-        `<p class="bad">توجد أعمدة مكررة في الملف: ${escapeHTML([...new Set(duplicateHeaders)].join(", "))}</p>`);
-      return;
-    }
-    const missing=required.filter(h=>!headers.includes(h));
-
-    if(missing.length){
-      showResult(output,
-        `<p class="bad">أعمدة مطلوبة غير موجودة: ${escapeHTML(missing.join(", "))}</p>`);
-      return;
-    }
-
-    const products=rows.slice(1);
-    const invalidRow=products.findIndex(row=>row.length!==headers.length);
-    if(invalidRow!==-1){
-      const actual=products[invalidRow].length;
-      showResult(output,
-        `<p class="bad">عدد الحقول غير متطابق في السطر ${invalidRow+2}: المتوقع ${headers.length} حقول، والموجود ${actual}.</p>`);
-      return;
-    }
-    if(products.length>100){
-      showResult(output,
-        `<p class="bad">الملف يحتوي على ${products.length} منتجاً. الحد الأقصى هو 100 منتج في المرة الواحدة. قسّم الملف إلى ملفات أصغر ثم أعد الفحص.</p>`);
-      return;
-    }
-
-    let totalErrors=0,totalWarnings=0,good=0;
+    const analysis=analyzeCSVText(await file.text(),document.getElementById("csvDefaultCurrency").value);
+    csvReportRows=analysis.reportRows;
     let details="";
-
-    products.forEach((row,index)=>{
-      const product={};
-      required.forEach(key=>{
-        product[key]=row[headers.indexOf(key)] ?? "";
-      });
-      const rowCurrency=headers.includes("currency") ? (row[headers.indexOf("currency")] ?? "").trim().toUpperCase() : "";
-      const defaultCurrency=document.getElementById("csvDefaultCurrency").value.trim().toUpperCase();
-      product.currency=rowCurrency || defaultCurrency;
-      const supportedCurrencies=["USD","EUR","SAR","KWD","RUB","CNY"];
-      const result=validateProduct(product);
-      if(rowCurrency && !supportedCurrencies.includes(rowCurrency)){
-        result.errors.push("رمز العملة غير مدعوم في هذا الصف؛ استخدم USD أو EUR أو SAR أو KWD أو RUB أو CNY.");
-      }
-      const contradictions=[...detectContradictions(product),...detectPriceContradictions(product)];
-      totalErrors+=result.errors.length;
-      totalWarnings+=result.warnings.length+contradictions.length;
-      csvReportRows.push({
-        row:index+2,
-        name:product.name,
-        price:product.price,
-        currency:product.currency,
-        status:getProductReviewStatus(result,contradictions),
-        errors:result.errors.join(" | "),
-        warnings:result.warnings.join(" | "),
-        contradictions:contradictions.map(x=>x.message+" الدليل: "+x.evidence+" (الثقة: "+x.confidence+")").join(" | ")
-      });
-
-      if(result.errors.length===0 && result.warnings.length===0 && contradictions.length===0){
-        good++;
-      }else{
-        details+=`<div class="result"><b>المنتج في السطر ${index+2}</b>`;
-        result.errors.forEach(x=>details+=`<p class="bad">❌ ${escapeHTML(x)}</p>`);
-        result.warnings.forEach(x=>details+=`<p class="warn">⚠️ ${escapeHTML(x)}</p>`);
-        contradictions.forEach(x=>details+=`<div class="result"><p class="warn">⚠️ ${escapeHTML(x.message)}</p><p>الدليل: <b>${escapeHTML(x.evidence)}</b></p><p>درجة الثقة: <b>${escapeHTML(x.confidence)}</b></p><p class="small">تنبيه للمراجعة فقط؛ لا يحدث أي تعديل تلقائي.</p></div>`);
+    analysis.items.forEach(item=>{
+      if(item.validation.errors.length || item.validation.warnings.length || item.contradictions.length){
+        details+='<div class="result"><b>المنتج في السطر '+item.row+'</b>';
+        item.validation.errors.forEach(x=>details+='<p class="bad">❌ '+escapeHTML(x)+'</p>');
+        item.validation.warnings.forEach(x=>details+='<p class="warn">⚠️ '+escapeHTML(x)+'</p>');
+        item.contradictions.forEach(x=>details+='<div class="result"><p class="warn">⚠️ '+escapeHTML(x.message)+'</p><p>الدليل: <b>'+escapeHTML(x.evidence)+'</b></p><p>درجة الثقة: <b>'+escapeHTML(x.confidence)+'</b></p><p class="small">تنبيه للمراجعة فقط؛ لا يحدث أي تعديل تلقائي.</p></div>');
         details+="</div>";
       }
     });
-
-    let html=`<h3>تقرير الفحص</h3>
-      <p><b>عدد المنتجات: ${products.length}</b></p>
-      <p class="good">المنتجات السليمة: ${good}</p>
-      <p class="bad">إجمالي المشكلات: ${totalErrors}</p>
-      <p class="warn">إجمالي التنبيهات: ${totalWarnings}</p>`;
-
-    if(details){
-      html+="<h3>تفاصيل المنتجات التي تحتاج إلى مراجعة</h3>"+details;
-    }else{
-      html+='<p class="good">✅ جميع المنتجات اجتازت الفحوصات الأساسية.</p>';
-    }
-
+    let html='<h3>تقرير الفحص</h3><p><b>عدد المنتجات: '+analysis.productCount+'</b></p><p class="good">المنتجات السليمة: '+analysis.good+'</p><p class="bad">إجمالي المشكلات: '+analysis.totalErrors+'</p><p class="warn">إجمالي التنبيهات: '+analysis.totalWarnings+'</p>';
+    html+=details?'<h3>تفاصيل المنتجات التي تحتاج إلى مراجعة</h3>'+details:'<p class="good">✅ جميع المنتجات اجتازت الفحوصات الأساسية.</p>';
     showResult(output,html);
     downloadButton.hidden=false;
   }catch(error){
-    showResult(output,'<p class="bad">تعذر قراءة الملف. تحقق من صيغة CSV وحاول مرة أخرى.</p>');
+    showResult(output,'<p class="bad">'+escapeHTML(error.message || "تعذر قراءة الملف. تحقق من صيغة CSV وحاول مرة أخرى.")+'</p>');
   }
 }
 
