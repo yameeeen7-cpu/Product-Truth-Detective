@@ -845,3 +845,22 @@ test("لا يكرر تحذير تحميل الصورة عندما يكون را�
   assert.equal(analysis.totalErrors, 1);
   assert.equal(analysis.totalWarnings, 0);
 });
+
+
+test("يشغّل الاختبار الذاتي الداخلي كاملاً ضمن مجموعة CI", async () => {
+  const elements = {
+    selfTestResult: { hidden: true, innerHTML: "", textContent: "" },
+    runSelfTests: { disabled: false, textContent: "" }
+  };
+  const selfTestSandbox = {
+    ...sandbox,
+    document: { getElementById: id => elements[id] || null },
+    window: {}
+  };
+  vm.runInNewContext(selfTestSource, selfTestSandbox);
+  const result = await selfTestSandbox.window.runProductSelfTests();
+  assert.equal(result.total, 36);
+  assert.equal(result.passed, 36);
+  assert.equal(result.failed, 0);
+  assert.equal(result.results.length, 36);
+});
