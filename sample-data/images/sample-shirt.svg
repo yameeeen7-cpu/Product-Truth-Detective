@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600" role="img" aria-labelledby="title desc">
+<title id="title">Sample cotton shirt</title><desc id="desc">A clean vector illustration of a folded blue cotton shirt on a neutral background.</desc>
+<rect width="600" height="600" rx="36" fill="#f2f5f8"/>
+<ellipse cx="300" cy="492" rx="164" ry="24" fill="#dce3ea"/>
+<path d="M210 138 263 108 300 145 337 108 390 138 478 214 421 280 388 246 388 466 212 466 212 246 179 280 122 214Z" fill="#356d9e" stroke="#214e77" stroke-width="12" stroke-linejoin="round"/>
+<path d="M263 108 300 145 337 108 357 165 300 202 243 165Z" fill="#e8eef4" stroke="#214e77" stroke-width="10" stroke-linejoin="round"/>
+<path d="M300 202V465" stroke="#214e77" stroke-width="8" opacity=".65"/>
+<circle cx="316" cy="252" r="5" fill="#eaf1f7"/><circle cx="316" cy="292" r="5" fill="#eaf1f7"/><circle cx="316" cy="332" r="5" fill="#eaf1f7"/>
+<text x="300" y="548" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" fill="#617185">SAMPLE PRODUCT IMAGE</text></svg>
