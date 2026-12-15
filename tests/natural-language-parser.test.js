@@ -95,3 +95,39 @@ test("preserves an explicitly blank product-name field for validation",()=>{
  assert.equal(p.price,"150");
  assert.equal(p.availability,"متوفر");
 });
+
+
+test("recognizes multi-word Arabic ordinal headings in the standardized template for 20 products",()=>{
+ const ordinals=["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر","الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر","السادس عشر","السابع عشر","الثامن عشر","التاسع عشر","العشرون"];
+ const raw=ordinals.map((ordinal,i)=>[
+  "المنتج "+ordinal+" :",
+  "",
+  "اسم المنتج : منتج اختباري "+(i+1),
+  "",
+  "السعر : "+(100+i),
+  "",
+  "العملة : USD",
+  "",
+  "الوصف : وصف تفصيلي مناسب لاختبار المنتج رقم "+(i+1)+".",
+  "",
+  "حالة التوفر : متوفر",
+  "",
+  "رابط الصورة :",
+  "https://example.com/product-"+(i+1)+".jpg"
+ ].join("\n")).join("\n\n---\n\n");
+ const blocks=context.splitNaturalLanguageProducts(raw);
+ assert.equal(blocks.length,20);
+ const products=blocks.map(block=>context.parseNaturalLanguageProduct(block,""));
+ assert.equal(products[0].name,"منتج اختباري 1");
+ assert.equal(products[10].name,"منتج اختباري 11");
+ assert.equal(products[10].price,"110");
+ assert.equal(products[10].currency,"USD");
+ assert.equal(products[19].name,"منتج اختباري 20");
+ assert.equal(products[19].image,"https://example.com/product-20.jpg");
+});
+
+test("accepts the standardized product heading when quoted or Markdown formatted",()=>{
+ for(const heading of ["> المنتج الحادي عشر :", "**المنتج الحادي عشر :**", "المنتج الحادي عشر :"]){
+  assert.equal(context.isNaturalLanguageProductHeading(heading),true);
+ }
+});
