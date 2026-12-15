@@ -43,7 +43,7 @@ Product Truth Detective is a browser-based quality-review tool for e-commerce pr
 
 ### Input format
 
-CSV upload requires these exact column names: `name, price, description, availability, image`. The optional `currency` column supports USD, EUR, SAR, KWD, RUB, and CNY. CSV is imported by file upload; the written-message box accepts structured product text, not raw CSV paste.
+CSV upload requires these exact column names: `name, price, description, availability, image`. The optional `currency` column supports USD, EUR, SAR, KWD, RUB, CNY, EGP, GBP, and AED. CSV is imported by file upload; the written-message box accepts structured product text, not raw CSV paste.
 
 ### Requirements and limits
 
