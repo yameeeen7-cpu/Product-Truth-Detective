@@ -445,3 +445,21 @@ test("strips a UTF-8 BOM before validating CSV headers", async () => {
   assert.match(harness.elements.csvResult.innerHTML, /عدد المنتجات: 1/);
   assert.equal(harness.elements.downloadReport.hidden, false);
 });
+
+
+test("يستخدم الفحص الجماعي ومحرك الاختبار الذاتي محلل CSV مشتركاً", () => {
+  assert.ok(html.includes("function analyzeCSVText("));
+  assert.ok(html.includes("analyzeCSVText(await file.text()"));
+  const helper = fs.readFileSync("self-test.js", "utf8");
+  assert.ok(helper.includes("return analyzeCSVText(csvText, defaultCurrency).items"));
+});
+
+test("يرفض محلل CSV المشترك الملف الذي يتجاوز 100 منتج", () => {
+  const header = "name,price,description,availability,image";
+  const rows = Array.from({length:101}, (_,i)=>"P"+i+",10,Long enough product description,متوفر,https://example.com/"+i+".jpg");
+  assert.match(html, /function analyzeCSVText\(/);
+  const script = html.match(/<script>([\s\S]*?)<\\/script>/)[1];
+  const sandbox2 = { URL };
+  vm.runInNewContext(script, sandbox2);
+  assert.throws(() => sandbox2.analyzeCSVText([header,...rows].join("\\n"), ""), /100/);
+});
