@@ -11,7 +11,7 @@ window.PRODUCT_QUALITY_REPORT = {
   "internalTestsFailed": 0,
   "automationStatus": "ناجحة — اجتازت اختبارات قواعد المنتج (57 من 57 اختباراً)، بما فيها لصق 100 منتج ورفض 101 منتج، على نسخة الإصدار المرشحة.",
   "workflowRunId": 49583832326,
-  "workflowUrl": "https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49583569860",
+  "workflowUrl": "https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49583832326",
   "tests": [
     {
       "name": "الفردي: قبول منتج سليم",
