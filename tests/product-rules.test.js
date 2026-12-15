@@ -717,6 +717,6 @@ test("يحتفظ فحص CSV بنتيجة حد 100 منتج بعد مشاركة �
 
 test("includes the external written-message parser in the commercial review package", () => {
   const workflow = fs.readFileSync(".github/workflows/release-candidate.yml", "utf8");
-  assert.match(workflow, /node --check natural-language-parser\\.js/);
-  assert.match(workflow, /cp index\\.html natural-language-parser\\.js/);
+  assert.match(workflow, /node --check natural-language-parser\.js/);
+  assert.match(workflow, /cp index\.html natural-language-parser\.js/);
 });
