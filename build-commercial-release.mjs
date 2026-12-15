@@ -9,11 +9,11 @@ fs.mkdirSync(outputDir, { recursive: true });
 const html = fs.readFileSync("index.html", "utf8");
 const parser = fs.readFileSync("natural-language-parser.js", "utf8");
 const quality = fs.readFileSync("quality-report.js", "utf8");
-const inlinePattern = /<script>([\\s\\S]*?)<\\/script>\\s*<script src="\\.\\/natural-language-parser\\.js[^"]*"><\\/script>\\s*<script src="\\.\\/quality-report\\.js"><\\/script>/;
+const inlinePattern = /<script>([\s\S]*?)<\/script>\s*<script src="\.\/natural-language-parser\.js[^"]*"><\/script>\s*<script src="\.\/quality-report\.js"><\/script>/;
 const match = html.match(inlinePattern);
 if (!match) throw new Error("Could not locate the expected application/parser/quality script sequence.");
 
-const bundleSource = [parser, quality, match[1]].join("\\n;\\n");
+const bundleSource = [parser, quality, match[1]].join("\n;\n");
 const sourcePath = path.join(outputDir, ".ptd-release-source.js");
 const bundlePath = path.join(outputDir, "app.bundle.js");
 const outputHtml = html.replace(match[0], '<script src="./app.bundle.js" defer></script>');
