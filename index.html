@@ -114,7 +114,7 @@ Product B,900,900 Saudi riyals,متوفر,https://example.com/b.jpg,SAR</pre>
 
 <section id="naturalLanguageBulkSection">
 <h2>✍️ فحص عدة منتجات من رسالة كتابية</h2>
-<p>الصق رسالة عادية بالعربية تتضمن بيانات المنتجات. افصل بين المنتجات بسطر يحتوي على ---، أو ابدأ كل منتج بعنوان مستقل مثل «المنتج الأول:».</p>
+<p>استخدم القالب الموحد أدناه لكل منتج، وابدأ بعنوان مستقل مثل «المنتج الأول :». افصل المنتجات بسطر يحتوي على --- . اكتب العملة في حقل مستقل.</p>
 <label for="messageDefaultCurrency">العملة الافتراضية للمنتجات (اختياري)</label>
 <select id="messageDefaultCurrency">
 <option value="">لم تُحدد العملة</option>
@@ -126,21 +126,38 @@ Product B,900,900 Saudi riyals,متوفر,https://example.com/b.jpg,SAR</pre>
 <option value="CNY">اليوان الصيني (CNY)</option>
 </select>
 <label for="naturalLanguagePaste">رسالة المنتجات</label>
-<textarea id="naturalLanguagePaste" dir="auto" style="direction:rtl;text-align:right;min-height:230px" placeholder="المنتج الأول:
-اسم المنتج: قميص قطني
-السعر: 250
-العملة: USD
-الوصف: قميص قطني مريح مناسب للاستخدام اليومي.
-حالة التوفر: متوفر
-رابط الصورة: https://example.com/shirt.jpg
+<textarea id="naturalLanguagePaste" dir="auto" style="direction:rtl;text-align:right;min-height:230px" placeholder="المنتج الأول :
+
+اسم المنتج : قميص قطني
+
+السعر : 250
+
+العملة : USD
+
+الوصف : قميص قطني مريح مناسب للاستخدام اليومي.
+
+حالة التوفر : متوفر
+
+رابط الصورة :
+https://example.com/shirt.jpg
+
 ---
-المنتج الثاني:
-اسم المنتج: حذاء رياضي
-السعر: 500
-الوصف: حذاء رياضي خفيف ومناسب للمشي اليومي.
-حالة التوفر: غير متوفر
-رابط الصورة: https://example.com/shoes.jpg"></textarea>
-<p class="small">الحقول: اسم المنتج، السعر، الوصف، حالة التوفر، ورابط الصورة. العملة اختيارية؛ إذا لم تكتبها للمنتج فستُستخدم العملة الافتراضية. يمكن فحص حتى 100 منتج.</p>
+
+المنتج الثاني :
+
+اسم المنتج : حذاء رياضي
+
+السعر : 500
+
+العملة : SAR
+
+الوصف : حذاء رياضي خفيف ومناسب للمشي اليومي.
+
+حالة التوفر : غير متوفر
+
+رابط الصورة :
+https://example.com/shoes.jpg"></textarea>
+<p class="small">الحقول: اسم المنتج، السعر، العملة، الوصف، حالة التوفر، ورابط الصورة. اترك قيمة الحقل فارغة إذا كانت غير متوفرة كي يكتشفها الفحص. يمكن فحص حتى 100 منتج.</p>
 <button type="button" onclick="checkNaturalLanguageBulk()">افحص المنتجات المكتوبة</button>
 <button type="button" onclick="diagnoseLastNaturalLanguageMessage()">تشخيص آخر رسالة</button>
 <p class="small">يعرض التشخيص ما وصل فعلياً إلى المحلل، وعدد المنتجات والحقول المستخرجة والمحارف غير القياسية وإصدار ملف المحلل.</p>
@@ -724,7 +741,7 @@ function diagnoseLastNaturalLanguageMessage(){
     : "لم تُكتشف محارف من القائمة المستهدفة.";
   const lines=raw.replace(/\r\n?/g,"\n").split("\n");
   const cleanLeading=line=>line.replace(/^[\s\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u00A0]+/u,"");
-  const titlePattern=/^(?:(?:\*{1,2})\s*)?(?:[0-9٠-٩۰-۹]{1,3}\s*[.)、]\s*\S|(?:Product|Item)\s*#?\s*[0-9٠-٩۰-۹]{1,3}\s*[:：.)-]\s*\S|(?:المنتج|منتج)\s+(?:(?:رقم)\s*)?[\p{L}\d٠-٩۰-۹]+\s*[:：-])/iu;
+  const titlePattern=/^(?:(?:\*{1,2})\s*)?(?:[0-9٠-٩۰-۹]{1,3}\s*[.)、]\s*\S|(?:Product|Item)\s*#?\s*[0-9٠-٩۰-۹]{1,3}\s*[:：.)-]\s*\S|(?:المنتج|منتج)\s+(?:(?:رقم)\s*)?[\p{L}\d٠-٩۰-۹]+(?:[ \t]+[\p{L}\d٠-٩۰-۹]+)*\s*[:：-])/iu
   const titleLines=lines.filter(line=>typeof isNaturalLanguageProductHeading==="function" ? isNaturalLanguageProductHeading(line) : titlePattern.test(cleanLeading(line))).length;
   const labelGroups={
     "الأسماء": ["اسم المنتج","الاسم","اسم"],
@@ -809,7 +826,7 @@ function downloadCSVReport(){
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 </script>
-<script src="./natural-language-parser.js?v=20261215-written-message-heading-fix-5"></script>
+<script src="./natural-language-parser.js?v=20261215-arabic-ordinal-template-1"></script>
 <script src="./quality-report.js"></script>
 </body>
 </html>
