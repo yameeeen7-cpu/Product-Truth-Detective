@@ -515,7 +515,7 @@ async function checkSingle(){
   showResult(output,"<p>جارٍ فحص البيانات والتحقق من تحميل الصورة فعلياً…</p>");
   const imageCheck=await inspectImageUrl(product.image);
   if(imageCheck.status!=="loaded") result.warnings.push("فحص تحميل الصورة: "+imageCheck.message);
-  let html=`<b>عدد المشكلات: ${result.errors.length} | التنبيهات: ${result.warnings.length+contradictions.length} | التناقضات: ${contradictions.length}</b>`;
+  let html=`<b>عدد المشكلات: ${result.errors.length} | التنبيهات: ${result.warnings.length+contradictions.length} | التناقضات السياقية: ${contradictions.length}</b>`;
   if(imageCheck.status==="loaded"){
     html+='<p class="good">✓ تم تحميل الصورة فعلياً ('+imageCheck.width+'×'+imageCheck.height+').</p>';
     html+='<img src="'+escapeHTML(product.image)+'" alt="معاينة صورة المنتج" loading="lazy" style="display:block;max-width:180px;max-height:180px;object-fit:contain;border-radius:10px;margin:10px 0">';
