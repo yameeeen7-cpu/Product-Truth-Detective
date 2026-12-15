@@ -562,19 +562,28 @@ function analyzeNaturalLanguageText(raw,defaultCurrency){
   const blocks=splitNaturalLanguageProducts(raw);
   if(!blocks.length) throw new Error("لم أتمكن من العثور على بيانات منتجات. استخدم تسميات الحقول الموضحة في المثال.");
   if(blocks.length>100) throw new Error("الرسالة تحتوي على "+blocks.length+" منتجاً. الحد الأقصى هو 100 منتج.");
-  const supported=["USD","EUR","SAR","KWD","RUB","CNY"];
-  let totalErrors=0,totalWarnings=0,good=0;
-  const items=blocks.map((lines,index)=>{
-    const product=parseNaturalLanguageProduct(lines,defaultCurrency);
-    const validation=validateProduct(product);
-    if(product.currency&&!supported.includes(product.currency)) validation.errors.push("رمز العملة غير مدعوم؛ استخدم USD أو EUR أو SAR أو KWD أو RUB أو CNY.");
-    const contradictions=[...detectContradictions(product),...detectPriceContradictions(product)];
-    totalErrors+=validation.errors.length; totalWarnings+=validation.warnings.length+contradictions.length;
-    if(!validation.errors.length&&!validation.warnings.length&&!contradictions.length) good++;
-    return {row:index+1,product,validation,contradictions};
-  });
-  const reportRows=items.map(item=>({row:item.row,name:item.product.name,price:item.product.price,currency:item.product.currency,status:getProductReviewStatus(item.validation,item.contradictions),errors:item.validation.errors.join(" | "),warnings:item.validation.warnings.join(" | "),contradictions:item.contradictions.map(x=>x.message+" الدليل: "+x.evidence+" (الثقة: "+x.confidence+")").join(" | ")}));
-  return {items,reportRows,totalErrors,totalWarnings,good,productCount:blocks.length};
+
+  const products=blocks.map(block=>parseNaturalLanguageProduct(block,defaultCurrency));
+  const headings=String(raw ?? "").replace(/\r\n?/g,"\n").split("\n").filter(isNaturalLanguageProductHeading).length;
+  if(headings>1 && blocks.length!==headings){
+    throw new Error("تعذر تقسيم الرسالة بدقة: تم العثور على "+headings+" عنوان منتج، لكن المحلل أنشأ "+blocks.length+" كتلة. لم يتم إصدار تقرير نجاح.");
+  }
+
+  const csvCell=value=>'"'+String(value ?? "").replace(/"/g,'""')+'"';
+  const csvRows=[
+    ["name","price","description","availability","image","currency"],
+    ...products.map(product=>[
+      product.name,product.price,product.description,product.availability,product.image,product.currency
+    ])
+  ];
+  const csvText=csvRows.map(row=>row.map(csvCell).join(",")).join("\n");
+
+  // Both input paths now use the exact same validation, contradiction,
+  // currency, counting, and report engine.
+  const shared=analyzeCSVText(csvText,defaultCurrency);
+  const items=shared.items.map((item,index)=>({...item,row:index+1}));
+  const reportRows=shared.reportRows.map((item,index)=>({...item,row:index+1}));
+  return {...shared,items,reportRows,productCount:products.length};
 }
 function checkNaturalLanguageBulk(){
   const output=document.getElementById("naturalLanguageResult"),downloadButton=document.getElementById("downloadNaturalLanguageReport");
@@ -694,7 +703,7 @@ function downloadCSVReport(){
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 </script>
-<script src="./natural-language-parser.js?v=20261215-strict-price-fix-1"></script>
+<script src="./natural-language-parser.js?v=20261215-markdown-100-shared-engine-2"></script>
 <script src="./quality-report.js"></script>
 </body>
 </html>
