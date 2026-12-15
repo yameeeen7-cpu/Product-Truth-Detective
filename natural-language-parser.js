@@ -17,11 +17,11 @@ function parseNaturalLanguageProduct(lines,defaultCurrency){
   const nextKey="(?=(?:[\\n،,;؛]\\s*)(?:"+keyAlt+")\\s*[:：]?|$)";
   const extract=(labels)=>{
     const alt=labels.sort((a,b)=>b.length-a.length).join("|");
-    const re=new RegExp("(?:^|[\\n،,;؛]\\\\s*)(?:"+alt+")\\\\s*[:：]?\\\\s*([\\\\s\\\\S]*?)"+nextKey,"iu");
+    const re=new RegExp("(?:^|[\\n،,;؛]\\s*)(?:"+alt+")\\s*[:：]?\\s*([\\s\\S]*?)"+nextKey,"iu");
     const match=raw.match(re);
-    return match?match[1].trim().replace(/^[،,;؛\\s]+|[،,;؛\\s]+$/g,""):"";
+    return match?match[1].trim().replace(/^[،,;؛\s]+|[،,;؛\s]+$/g,""):"";
   };
-  const heading=raw.match(/^\\s*(?:المنتج|منتج)\\s+(?:(?:رقم)\\s*)?[\\p{L}\\d٠-٩۰-۹]+\\s*[:：-]\\s*([^\\n،,;؛]*)/iu);
+  const heading=raw.match(/^\s*(?:المنتج|منتج)\s+(?:(?:رقم)\s*)?[\p{L}\d٠-٩۰-۹]+\s*[:：-]\s*([^\n،,;؛]*)/iu);
   let name=extract(["اسم المنتج","الاسم","اسم"]);
   if(!name&&heading) name=heading[1].trim();
   const rawPrice=extract(["السعر","الثمن"]);
@@ -29,18 +29,18 @@ function parseNaturalLanguageProduct(lines,defaultCurrency){
     const ar="٠١٢٣٤٥٦٧٨٩",fa="۰۱۲۳۴۵۶۷۸۹";
     return String(ar.includes(ch)?ar.indexOf(ch):fa.indexOf(ch));
   });
-  const priceMatch=digits.match(/[+-]?\\d[\\d,]*(?:\\.\\d+)?/);
+  const priceMatch=digits.match(/[+-]?\d[\d,]*(?:\.\d+)?/);
   const price=priceMatch?priceMatch[0].replace(/,/g,""):rawPrice;
   let currency=extract(["العملة","عملة السعر"]).toUpperCase();
   const currencyMap={"الدولار الأمريكي":"USD","دولار أمريكي":"USD","الدولار الامريكي":"USD","دولار امريكي":"USD","اليورو":"EUR","يورو":"EUR","الريال السعودي":"SAR","ريال سعودي":"SAR","الدينار الكويتي":"KWD","دينار كويتي":"KWD","الروبل الروسي":"RUB","روبل روسي":"RUB","اليوان الصيني":"CNY","يوان صيني":"CNY"};
-  if(currency) currency=currencyMap[currency.toLowerCase()]||currency.match(/\\b(?:USD|EUR|SAR|KWD|RUB|CNY)\\b/i)?.[0]?.toUpperCase()||currency;
+  if(currency) currency=currencyMap[currency.toLowerCase()]||currency.match(/\b(?:USD|EUR|SAR|KWD|RUB|CNY)\b/i)?.[0]?.toUpperCase()||currency;
   else currency=String(defaultCurrency||"").trim().toUpperCase();
   const description=extract(["وصف المنتج","الوصف","وصف"]);
   const rawAvailability=extract(["حالة التوفر","التوفر","الحالة"]).toLowerCase();
   let availability="";
-  if(/غير\\s*(?:متوفر|متاح)|نفد(?:ت)?\\s*(?:المخزون|الكمية)|out of stock|sold out|unavailable/.test(rawAvailability)) availability="غير متوفر";
+  if(/غير\s*(?:متوفر|متاح)|نفد(?:ت)?\s*(?:المخزون|الكمية)|out of stock|sold out|unavailable/.test(rawAvailability)) availability="غير متوفر";
   else if(/متوفر|متاحة|متاح|available|in stock/.test(rawAvailability)) availability="متوفر";
   const rawImage=extract(["رابط صورة المنتج","رابط الصورة","الصورة"]);
-  const image=rawImage.match(/https?:\\/\\/[^\\s"'<>،,;؛]+/i)?.[0]||rawImage;
+  const image=rawImage.match(/https?:\/\/[^\s"'<>،,;؛]+/i)?.[0]||rawImage;
   return {name,price,currency,description,availability,image};
 }
