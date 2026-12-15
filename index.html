@@ -436,6 +436,35 @@ function getProductReviewStatus(result,contradictions){
     : "يحتاج إلى مراجعة";
 }
 
+function buildReviewSuggestions(validation,contradictions,imageCheck){
+  const suggestions=[];
+  const findings=[...(validation.errors||[]),...(validation.warnings||[])];
+  const add=message=>{if(message && !suggestions.includes(message)) suggestions.push(message);};
+  findings.forEach(message=>{
+    if(message.includes("اسم المنتج")) add("أدخل اسماً واضحاً ومميزاً للمنتج.");
+    if(message.includes("السعر")) add("راجع السعر في مصدره الأصلي، وتأكد من أنه رقم موجب وبالعملة الصحيحة.");
+    if(message.includes("وصف المنتج فارغ")) add("أضف وصفاً يوضح الاستخدام والخصائص الأساسية للمنتج.");
+    if(message.includes("وصف المنتج قصير")) add("وسّع الوصف بإضافة الخامة أو المقاس أو الأبعاد أو الفوائد أو محتويات العبوة بحسب طبيعة المنتج.");
+    if(message.includes("حالة التوفر")) add("اختر حالة توفر معتمدة: «متوفر» أو «غير متوفر»، ثم طابقها مع المخزون الفعلي.");
+    if(message.includes("رابط صورة المنتج")) add("أدخل رابط صورة مباشر يبدأ بـ https:// أو http:// وتأكد من أنه يشير إلى ملف صورة.");
+    if(message.includes("تحميل الصورة") || message.includes("مهلة تحميل الصورة") || message.includes("تعذر تحميل الصورة")) add("افتح رابط الصورة يدوياً وتحقق من إتاحته للعامة، ثم جرّب رابطاً مباشراً آخر إذا استمر الفشل.");
+    if(message.includes("أبعاد الصورة")) add("استبدل الصورة بنسخة أوضح لا يقل عرضها وارتفاعها عن 300 بكسل.");
+    if(message.includes("نسبة أبعاد الصورة")) add("راجع قصّ الصورة وتأكد من أنها صورة المنتج وليست شعاراً أو بانر.");
+  });
+  (contradictions||[]).forEach(item=>{
+    const message=String(item.message||"");
+    if(message.includes("عملة السعر") || message.includes("السعر المذكور")) add("قارن السعر والعملة في الوصف مع السعر والعملة المسجلين، وحدّث أحدهما بعد التحقق من المصدر.");
+    else add("راجع حالة المخزون الفعلية وتاريخ الوصف والخيارات أو المقاسات المختلفة، ثم وحّد صياغة الوصف مع حالة التوفر.");
+  });
+  if(imageCheck && imageCheck.status==="timeout") add("أعد فحص الصورة لاحقاً؛ قد يكون الخادم بطيئاً أو يمنع التحميل من مواقع خارجية.");
+  return suggestions;
+}
+
+function renderReviewSuggestions(suggestions){
+  if(!suggestions || !suggestions.length) return "";
+  return '<div class="result"><b>اقتراحات للمراجعة والإصلاح</b><ul>'+suggestions.map(item=>'<li>'+escapeHTML(item)+'</li>').join("")+'</ul><p class="small">اقتراحات إرشادية فقط؛ لن يتم تعديل بيانات المنتج تلقائياً.</p></div>';
+}
+
 let csvReportRows=[];
 let lastNaturalLanguageRaw="";
 
@@ -565,6 +594,7 @@ async function checkSingle(){
     result.warnings.forEach(x=>html+=`<p class="warn">⚠️ ${escapeHTML(x)}</p>`);
     contradictions.forEach(x=>html+=`<div class="result"><p class="warn">⚠️ ${escapeHTML(x.message)}</p><p>الدليل من الوصف: <b>${escapeHTML(x.evidence)}</b></p><p>درجة الثقة: <b>${escapeHTML(x.confidence)}</b></p><p class="small">هذا تنبيه للمراجعة وليس حكماً نهائياً؛ لم يتم تعديل بيانات المنتج.</p></div>`);
   }
+  html+=renderReviewSuggestions(buildReviewSuggestions(result,contradictions,imageCheck));
   showResult(output,html);
 }
 
@@ -694,6 +724,10 @@ async function runCSVAnalysis(csvText){
     showResult(output,"<p>تم تحليل بيانات المنتجات. جارٍ اختبار تحميل الصور من مصادرها الفعلية…</p>");
     const imageResults=await inspectProductImages(analysis.items.map(item=>item.product),output);
     appendImageCheckToAnalysis(analysis,imageResults);
+    analysis.items.forEach((item,index)=>{
+      item.suggestions=buildReviewSuggestions(item.validation,item.contradictions,item.imageCheck);
+      analysis.reportRows[index].suggestions=item.suggestions.join(" | ");
+    });
     csvReportRows=analysis.reportRows;
     let details="";
     analysis.items.forEach(item=>{
@@ -704,6 +738,7 @@ async function runCSVAnalysis(csvText){
         if(item.imageCheck && item.imageCheck.status==="loaded") details+='<p class="good">✓ الصورة محمّلة فعلياً ('+item.imageCheck.width+'×'+item.imageCheck.height+').</p>';
         else if(item.imageCheck) details+='<p class="warn">فحص الصورة: '+escapeHTML(item.imageCheck.message)+'</p>';
         item.contradictions.forEach(x=>details+='<div class="result"><p class="warn">⚠️ '+escapeHTML(x.message)+'</p><p>الدليل: <b>'+escapeHTML(x.evidence)+'</b></p><p>درجة الثقة: <b>'+escapeHTML(x.confidence)+'</b></p><p class="small">تنبيه للمراجعة فقط؛ لا يحدث أي تعديل تلقائي.</p></div>');
+        details+=renderReviewSuggestions(item.suggestions);
         details+="</div>";
       }
     });
@@ -783,6 +818,10 @@ async function checkNaturalLanguageBulk(){
     showResult(output,"<p>تم تحليل الرسالة. جارٍ اختبار تحميل صور المنتجات فعلياً…</p>");
     const imageResults=await inspectProductImages(analysis.items.map(item=>item.product),output);
     appendImageCheckToAnalysis(analysis,imageResults);
+    analysis.items.forEach((item,index)=>{
+      item.suggestions=buildReviewSuggestions(item.validation,item.contradictions,item.imageCheck);
+      analysis.reportRows[index].suggestions=item.suggestions.join(" | ");
+    });
     csvReportRows=analysis.reportRows; let details="";
     analysis.items.forEach(item=>{
       if(item.validation.errors.length||item.validation.warnings.length||item.contradictions.length){
@@ -792,6 +831,7 @@ async function checkNaturalLanguageBulk(){
         if(item.imageCheck && item.imageCheck.status==="loaded") details+='<p class="good">✓ الصورة محمّلة فعلياً ('+item.imageCheck.width+'×'+item.imageCheck.height+').</p>';
         else if(item.imageCheck) details+='<p class="warn">فحص الصورة: '+escapeHTML(item.imageCheck.message)+'</p>';
         item.contradictions.forEach(x=>details+='<div class="result"><p class="warn">⚠️ '+escapeHTML(x.message)+'</p><p>الدليل: <b>'+escapeHTML(x.evidence)+'</b></p><p>درجة الثقة: <b>'+escapeHTML(x.confidence)+'</b></p><p class="small">تنبيه للمراجعة فقط؛ لا يحدث أي تعديل تلقائي.</p></div>');
+        details+=renderReviewSuggestions(item.suggestions);
         details+="</div>";
       }
     });
@@ -889,9 +929,9 @@ function diagnoseLastNaturalLanguageMessage(){
 
 function downloadCSVReport(){
   if(!csvReportRows.length) return;
-  const headers=["رقم السطر","اسم المنتج","السعر","العملة","الحالة","المشكلات","التنبيهات","فحص تحميل الصورة","التناقضات السياقية والأدلة"];
+  const headers=["رقم السطر","اسم المنتج","السعر","العملة","الحالة","المشكلات","التنبيهات","فحص تحميل الصورة","التناقضات السياقية والأدلة","اقتراحات المراجعة"];
   const rows=csvReportRows.map(item=>[
-    item.row,item.name,item.price,item.currency,item.status,item.errors,item.warnings,item.imageCheck||"",item.contradictions
+    item.row,item.name,item.price,item.currency,item.status,item.errors,item.warnings,item.imageCheck||"",item.contradictions,item.suggestions||""
   ]);
   const csv="\uFEFF"+[headers,...rows].map(row=>row.map(csvEscape).join(",")).join("\r\n");
   const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
