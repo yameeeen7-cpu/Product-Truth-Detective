@@ -24,10 +24,6 @@ Run this checklist on the published application after the final candidate is dep
 ## CSV validation
 
 - [ ] Import a valid file with the five required columns.
-- [ ] Paste valid CSV text with the header row and confirm the same analysis is used.
-- [ ] Paste exactly 100 products and confirm the report includes 100 rows.
-- [ ] Paste 101 products and confirm rejection with no downloadable report.
-- [ ] Paste empty text and confirm a clear message with no stale report.
 - [ ] Import a file with the optional currency column.
 - [ ] Confirm row currency takes precedence over the selected default currency.
 - [ ] Test a file with exactly 100 product rows.
@@ -42,6 +38,8 @@ Run this checklist on the published application after the final candidate is dep
 - [ ] Confirm malformed CSV does not produce a downloadable stale report.
 
 ## Written-message batch review
+
+- [ ] Confirm the text box accepts pasted structured product messages (not raw CSV import) and that its instructions are visible.
 
 - [ ] Paste a 12-product Arabic message using headings such as `المنتج T003` and a separate `الاسم:` field; confirm exactly 12 products and 12 report rows, with no blank phantom rows.
 - [ ] Confirm `اسم المنتج:` and `الاسم:` are parsed as fields, not new product headings.
