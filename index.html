@@ -804,7 +804,7 @@ function analyzeNaturalLanguageText(raw,defaultCurrency){
   }));
   return {...shared,items,reportRows,totalWarnings,good,productCount:products.length};
 }
-function checkNaturalLanguageBulk(){
+async function checkNaturalLanguageBulk(){
   const output=document.getElementById("naturalLanguageResult"),downloadButton=document.getElementById("downloadNaturalLanguageReport");
   const diagnosticOutput=document.getElementById("naturalLanguageDiagnosticResult");
   downloadButton.hidden=true; csvReportRows=[];
