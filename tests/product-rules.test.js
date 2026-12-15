@@ -195,6 +195,30 @@ test("لا يعتبر النفي المؤنث دليلاً على التوفر",
 });
 
 
+test("لا يصنف «لم تعد غير متوفرة» كتعارض في الرسائل المكتوبة", () => {
+  const findings = sandbox.detectNaturalLanguageAvailabilityContradictions({
+    availability: "متوفر",
+    description: "لم تعد النظارة غير متوفرة، فقد أصبحت متوفرة الآن."
+  });
+  assert.equal(findings.length, 0);
+});
+
+test("لا يصنف عدم التوفر السابق مع توفر حالي كتعارض", () => {
+  const findings = sandbox.detectNaturalLanguageAvailabilityContradictions({
+    availability: "متوفر",
+    description: "كانت المحفظة غير متوفرة سابقاً، لكنها متوفرة الآن ويمكن طلبها."
+  });
+  assert.equal(findings.length, 0);
+});
+
+test("يتعرف على متاحاً للشراء بعد وصول دفعة جديدة", () => {
+  const findings = sandbox.detectNaturalLanguageAvailabilityContradictions({
+    availability: "متوفر",
+    description: "نفدت الكمية السابقة، لكن وصلت دفعة جديدة وأعيد توفير المنتج وأصبح متاحاً للشراء."
+  });
+  assert.equal(findings.length, 0);
+});
+
 test("يكتشف اختلاف مبلغ السعر المذكور في الوصف عن السعر المسجل", () => {
   const findings = sandbox.detectPriceContradictions({
     price: "2500", currency: "USD",
