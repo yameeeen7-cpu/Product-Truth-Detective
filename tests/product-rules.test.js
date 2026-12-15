@@ -7,7 +7,17 @@ const html = fs.readFileSync("index.html", "utf8");
 const selfTestSource = fs.readFileSync("self-test.js", "utf8");
 const match = html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(match, "يجب أن يحتوي index.html على كود JavaScript");
-const sandbox = { URL };
+class MockImage {
+  set src(value) {
+    this._src=value;
+    if(value.includes("load-ok")){
+      queueMicrotask(()=>{this.naturalWidth=640;this.naturalHeight=480;if(this.onload)this.onload();});
+    }else if(value.includes("load-fail")){
+      queueMicrotask(()=>{if(this.onerror)this.onerror();});
+    }
+  }
+}
+const sandbox = { URL, Image: MockImage, setTimeout, clearTimeout };
 vm.runInNewContext(match[1], sandbox);
 vm.runInNewContext(fs.readFileSync("natural-language-parser.js", "utf8"), sandbox);
 
@@ -765,4 +775,38 @@ test("includes the external written-message parser in the commercial review pack
   const workflow = fs.readFileSync(".github/workflows/release-candidate.yml", "utf8");
   assert.match(workflow, /node --check natural-language-parser\.js/);
   assert.match(workflow, /cp index\.html natural-language-parser\.js/);
+});
+
+test("يفحص تحميل الصورة الفعلي ويعيد أبعادها", async () => {
+  const result = await sandbox.inspectImageUrl("https://example.com/load-ok.jpg", 100);
+  assert.equal(result.status, "loaded");
+  assert.equal(result.width, 640);
+  assert.equal(result.height, 480);
+});
+
+test("يرصد تعذر تحميل الصورة من المتصفح", async () => {
+  const result = await sandbox.inspectImageUrl("https://example.com/load-fail.jpg", 100);
+  assert.equal(result.status, "failed");
+});
+
+test("ينهي فحص الصورة عند انتهاء المهلة", async () => {
+  const result = await sandbox.inspectImageUrl("https://example.com/no-response.jpg", 10);
+  assert.equal(result.status, "timeout");
+});
+
+test("يرفض صيغة رابط الصورة غير الصالحة قبل محاولة التحميل", async () => {
+  const result = await sandbox.inspectImageUrl("javascript:alert(1)", 100);
+  assert.equal(result.status, "invalid");
+});
+
+test("يضيف فشل تحميل الصورة إلى تحذيرات التقرير الجماعي", () => {
+  const analysis = sandbox.analyzeCSVText(
+    "name,price,description,availability,image\\nA,250,Premium cotton shirt with durable fabric,متوفر,https://example.com/a.jpg",
+    ""
+  );
+  sandbox.appendImageCheckToAnalysis(analysis, [{status:"failed",message:"تعذر التحميل"}]);
+  assert.equal(analysis.good, 0);
+  assert.equal(analysis.totalWarnings, 1);
+  assert.match(analysis.reportRows[0].warnings, /فحص تحميل الصورة/);
+  assert.equal(analysis.reportRows[0].imageCheck, "تعذر التحميل");
 });
