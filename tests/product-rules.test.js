@@ -451,8 +451,11 @@ test("strips a UTF-8 BOM before validating CSV headers", async () => {
 test("يستخدم الفحص الجماعي ومحرك الاختبار الذاتي محلل CSV مشتركاً", () => {
   assert.ok(html.includes("function analyzeCSVText("));
   assert.ok(html.includes("runCSVAnalysis(await file.text())"));
-  assert.ok(html.includes("function checkPastedCSV()"));
-  assert.ok(html.includes("runCSVAnalysis(csvText)"));
+  assert.ok(html.includes("function checkCSV()"));
+  assert.ok(html.includes("runCSVAnalysis(await file.text())"));
+  assert.doesNotMatch(html, /csvPaste|checkPastedCSV/);
+  assert.match(html, /id="naturalLanguagePaste"/);
+  assert.match(html, /checkNaturalLanguageBulk\(\)/);
   const helper = fs.readFileSync("self-test.js", "utf8");
   assert.ok(helper.includes("return analyzeCSVText(csvText, defaultCurrency).items"));
 });
@@ -511,50 +514,6 @@ test("contains a bundled quality report viewer without local or server storage",
   assert.doesNotMatch(report, /localStorage|indexedDB|fetch\s*\(/);
 });
 
-
-function createPastedCsvUiHarness(csvText, defaultCurrency = "") {
-  const elements = {
-    csvPaste: { value: csvText },
-    csvResult: { hidden: true, innerHTML: "" },
-    downloadReport: { hidden: false },
-    csvDefaultCurrency: { value: defaultCurrency }
-  };
-  const context = {
-    URL,
-    document: {
-      getElementById: id => elements[id]
-    }
-  };
-  vm.runInNewContext(match[1], context);
-  return { context, elements };
-}
-
-test("يفحص 100 منتج عند لصق بيانات CSV ويجهز التقرير", () => {
-  const header = "name,price,description,availability,image,currency";
-  const rows = Array.from({ length: 100 }, (_, i) => makeCsvProductRow(`Pasted product ${i + 1}`).join(","));
-  const harness = createPastedCsvUiHarness([header, ...rows].join("\n"));
-  harness.context.checkPastedCSV();
-  assert.match(harness.elements.csvResult.innerHTML, /عدد المنتجات: 100/);
-  assert.equal(harness.elements.downloadReport.hidden, false);
-  assert.equal(vm.runInNewContext("csvReportRows", harness.context).length, 100);
-});
-
-test("يرفض لصق 101 منتج ولا يتيح تنزيل تقرير", () => {
-  const header = "name,price,description,availability,image,currency";
-  const rows = Array.from({ length: 101 }, (_, i) => makeCsvProductRow(`Pasted product ${i + 1}`).join(","));
-  const harness = createPastedCsvUiHarness([header, ...rows].join("\n"));
-  harness.context.checkPastedCSV();
-  assert.match(harness.elements.csvResult.innerHTML, /الحد الأقصى هو 100/);
-  assert.equal(harness.elements.downloadReport.hidden, true);
-  assert.equal(vm.runInNewContext("csvReportRows", harness.context).length, 0);
-});
-
-test("يعرض رسالة مفهومة عند محاولة فحص لصق فارغ", () => {
-  const harness = createPastedCsvUiHarness("   ");
-  harness.context.checkPastedCSV();
-  assert.match(harness.elements.csvResult.innerHTML, /يرجى لصق بيانات CSV أولاً/);
-  assert.equal(harness.elements.downloadReport.hidden, true);
-});
 
 
 test("يخفي التقرير السابق عند عدم اختيار ملف CSV", async () => {
