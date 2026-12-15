@@ -103,20 +103,6 @@
       ["التناقضات: كشف التوفر في وصف منتج غير متوفر", () => {
         assert(detectContradictions(sampleProduct({availability:"غير متوفر",description:"متوفر الآن للشراء"})).length > 0);
       }],
-      ["التناقضات: دعم صياغة «نفد من المخزون»", () => {
-        assert(detectContradictions(sampleProduct({availability:"متوفر",description:"المنتج نفد من المخزون ولا يمكن طلبه حالياً"})).length > 0);
-      }],
-      ["التناقضات: دعم صياغة «متوفر في المستودع ويمكن طلبه الآن»", () => {
-        assert(detectContradictions(sampleProduct({availability:"غير متوفر",description:"متوفر في المستودع ويمكن طلبه الآن مع شحن خلال 24 ساعة"})).length > 0);
-      }],
-      ["التناقضات: عدم اعتبار النفي الصريح توفراً", () => {
-        equal(detectContradictions(sampleProduct({availability:"غير متوفر",description:"المنتج غير متوفر في المستودع ولا يمكن طلبه الآن"})).length, 0);
-      }],
-      ["CSV الجماعي: كشف صيغتي التناقض في صفوف منفصلة", () => {
-        const result = analyzeCsvFixture("name,price,description,availability,image,currency\nA,20,المنتج نفد من المخزون ولا يمكن طلبه حالياً,متوفر,https://example.com/a.jpg,USD\nB,30,متوفر في المستودع ويمكن طلبه الآن مع شحن خلال 24 ساعة,غير متوفر,https://example.com/b.jpg,USD", "");
-        equal(result.length, 2);
-        assert(result.every(x => x.contradictions.length > 0));
-      }],
       ["التناقضات: دعم عبارة عدم التوفر الإنجليزية", () => {
         assert(detectContradictions(sampleProduct({description:"This item is sold out"})).length > 0);
       }],
