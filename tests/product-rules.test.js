@@ -839,7 +839,7 @@ test("لا يكرر تحذير تحميل الصورة عندما يكون را�
   const csv = [
     "name,price,description,availability,image",
     "A,250,Premium cotton shirt with durable fabric,متوفر,javascript:alert(1)"
-  ].join("\\n");
+  ].join("\n");
   const analysis = sandbox.analyzeCSVText(csv, "");
   sandbox.appendImageCheckToAnalysis(analysis, [{status:"invalid",message:"صيغة الرابط غير صالحة."}]);
   assert.equal(analysis.totalErrors, 1);
