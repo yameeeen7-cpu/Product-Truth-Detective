@@ -499,7 +499,7 @@ test("contains a bundled quality report viewer without local or server storage",
   assert.match(report, /PRODUCT_QUALITY_REPORT/);
   assert.match(report, /"status": "passed"/);
   assert.match(report, /"internalTestsPassed": 36/);
-  assert.match(report, /"workflowRunId": 49472017088/);
+  assert.match(report, /"workflowRunId": 49473613051/);
   assert.doesNotMatch(report, /"status": "pending"/);
   assert.match(report, /showQualityReport/);
   assert.doesNotMatch(report, /localStorage|indexedDB|fetch\s*\(/);
