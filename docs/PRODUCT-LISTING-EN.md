@@ -9,7 +9,7 @@ Product Truth Detective helps e-commerce operators review product records, catch
 ## Key features
 
 - Validate one product record at a time.
-- Review CSV files containing up to 100 product rows per run.
+- Review CSV files containing up to 100 product rows per run, either by file upload or direct CSV text paste.
 - Check required product name, price, description, availability, and image URL fields.
 - Flag negative prices and warn about zero prices or very short descriptions.
 - Detect selected Arabic and English availability/description contradictions using explicit phrase rules.
@@ -20,7 +20,7 @@ Product Truth Detective helps e-commerce operators review product records, catch
 ## How it works
 
 1. Open the supplied HTML application in a current browser.
-2. Enter one product record or select a CSV file.
+2. Enter one product record, upload a CSV file, or paste CSV text.
 3. Review validation messages and detected inconsistencies.
 4. Export the CSV report when reviewing a batch.
 
@@ -35,7 +35,7 @@ The final downloadable package must be defined before this listing is published.
 - A current desktop or mobile browser with JavaScript enabled.
 - CSV input files use the required column names: `name, price, description, availability, image`.
 - Optional `currency` column supports USD, EUR, SAR, KWD, RUB, and CNY.
-- Maximum 100 product rows per CSV run.
+- Maximum 100 product rows per CSV run, whether uploaded or pasted.
 
 ## Important limitations
 
