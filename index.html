@@ -276,7 +276,7 @@ async function checkCSV(){
 
     if(missing.length){
       showResult(output,
-        `<p class="bad">أعمدة مطلوبة غير موجودة: ${missing.join(", ")}</p>`);
+        `<p class="bad">أعمدة مطلوبة غير موجودة: ${escapeHTML(missing.join(", "))}</p>`);
       return;
     }
 
