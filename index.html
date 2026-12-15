@@ -16,6 +16,8 @@ button:hover{background:#105487}
 .result{background:#f1f5f9;padding:12px;border-radius:8px;margin-top:12px;overflow-wrap:anywhere}
 .good{color:#087b38}.bad{color:#c62828}.warn{color:#a56800}
 .small{color:#555;font-size:14px}
+.csv-help{background:#f4f8fc;border:1px solid #d7e2ee;border-radius:9px;padding:12px;margin:12px 0}
+.csv-example{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9eff6;padding:12px;border-radius:7px;font-size:13px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -55,11 +57,18 @@ button:hover{background:#105487}
 
 <section>
 <h2>📁 فحص عدة منتجات من CSV</h2>
-<p>ارفع ملف CSV يحتوي على الأعمدة التالية:</p>
+<div class="csv-help">
+<p><b>الأعمدة المطلوبة في ملف CSV:</b></p>
 <p dir="ltr"><b>name, price, description, availability, image</b></p>
-<p>عمود العملة <b dir="ltr">currency</b> اختياري، ويمكن إضافته لتحديد عملة كل منتج.</p>
-<p class="small">العملات المدعومة: USD (الدولار الأمريكي)، EUR (اليورو)، SAR (الريال السعودي)، KWD (الدينار الكويتي)، RUB (الروبل الروسي)، CNY (اليوان الصيني).</p>
-<p class="small">إذا لم تضف عمود currency فسيظل الملف متوافقاً، ولن يفترض النظام عملة للمنتجات.</p>
+<p><b>إضافة العملة لكل منتج (اختياري):</b> أضف عموداً سادساً باسم <b dir="ltr">currency</b>، ثم اكتب رمز العملة المناسب في صف كل منتج. لا توجد قائمة اختيار للعملة في الفحص الجماعي؛ تحديد العملة يتم من داخل ملف CSV نفسه.</p>
+<p><b>رموز العملات المقبولة:</b></p>
+<p dir="ltr"><b>USD</b> — الدولار الأمريكي<br><b>EUR</b> — اليورو<br><b>SAR</b> — الريال السعودي<br><b>KWD</b> — الدينار الكويتي<br><b>RUB</b> — الروبل الروسي<br><b>CNY</b> — اليوان الصيني</p>
+<p><b>مثال على رأس الملف وصفّين من المنتجات:</b></p>
+<pre class="csv-example" dir="ltr">name,price,description,availability,image,currency
+Product A,250,250 US dollars,متوفر,https://example.com/a.jpg,USD
+Product B,900,900 Saudi riyals,متوفر,https://example.com/b.jpg,SAR</pre>
+<p class="small">يمكنك ترك العملة فارغة أو حذف عمود currency بالكامل إذا لم ترغب في تحديدها. الملفات القديمة ذات الأعمدة الخمسة تظل مدعومة، ولن يفترض النظام عملة تلقائياً.</p>
+</div>
 <p class="small">يمكن فحص حتى 100 منتج في الملف الواحد.</p>
 <input type="file" id="csvFile" accept=".csv,text/csv">
 <button onclick="checkCSV()">افحص ملف المنتجات</button>
