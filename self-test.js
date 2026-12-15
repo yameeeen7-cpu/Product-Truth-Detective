@@ -113,7 +113,7 @@
         equal(detectContradictions(sampleProduct({availability:"غير متوفر",description:"المنتج غير متوفر في المستودع ولا يمكن طلبه الآن"})).length, 0);
       }],
       ["CSV الجماعي: كشف صيغتي التناقض في صفوف منفصلة", () => {
-        const result = analyzeCsvFixture("name,price,description,availability,image,currency\\nA,20,المنتج نفد من المخزون ولا يمكن طلبه حالياً,متوفر,https://example.com/a.jpg,USD\\nB,30,متوفر في المستودع ويمكن طلبه الآن مع شحن خلال 24 ساعة,غير متوفر,https://example.com/b.jpg,USD", "");
+        const result = analyzeCsvFixture("name,price,description,availability,image,currency\nA,20,المنتج نفد من المخزون ولا يمكن طلبه حالياً,متوفر,https://example.com/a.jpg,USD\nB,30,متوفر في المستودع ويمكن طلبه الآن مع شحن خلال 24 ساعة,غير متوفر,https://example.com/b.jpg,USD", "");
         equal(result.length, 2);
         assert(result.every(x => x.contradictions.length > 0));
       }],
