@@ -221,7 +221,7 @@ function detectContradictions(p){
         // A past stockout is not a current contradiction when current availability is explicit.
         const historicalUnavailable=kind==="unavailable"
           && /^(?:سابقا|السابق|السابقة|في الماضي|من قبل)/.test(after.trim())
-          && /(?:متوفر|متوفرة|متاح|متاحة)\\s+(?:حاليا|الان|في الوقت الحالي|للشراء)|(?:يمكن|يستطيع).{0,28}(?:شراء|طلب)/.test(description);
+          && /(?:متوفر|متوفرة|متاح|متاحة)\s+(?:حاليا|الان|في الوقت الحالي|للشراء)|(?:يمكن|يستطيع).{0,28}(?:شراء|طلب)/.test(description);
         if(historicalUnavailable) continue;
 
         const variantScoped=kind==="unavailable"
@@ -709,7 +709,7 @@ function downloadCSVReport(){
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 </script>
-<script src="./natural-language-parser.js?v=20261215-flexible-message-parser-3"></script>
+<script src="./natural-language-parser.js?v=20261215-contextual-availability-fix-4"></script>
 <script src="./quality-report.js"></script>
 </body>
 </html>
