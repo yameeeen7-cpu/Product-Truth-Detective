@@ -14,6 +14,10 @@ class MockImage {
       queueMicrotask(()=>{this.naturalWidth=640;this.naturalHeight=480;if(this.onload)this.onload();});
     }else if(value.includes("load-fail")){
       queueMicrotask(()=>{if(this.onerror)this.onerror();});
+    }else if(!value.includes("no-response")){
+      this.naturalWidth=640;
+      this.naturalHeight=480;
+      queueMicrotask(()=>{if(this.onload)this.onload();});
     }
   }
 }
@@ -446,14 +450,6 @@ test("reports a product as requiring review when it has errors or warnings", () 
   );
 });
 
-
-class MockImage {
-  set src(value) {
-    this.naturalWidth=640;
-    this.naturalHeight=480;
-    queueMicrotask(()=>this.onload && this.onload());
-  }
-}
 
 function createCsvUiHarness(csvText, defaultCurrency = "") {
   const elements = {
