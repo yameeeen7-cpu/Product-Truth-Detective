@@ -27,38 +27,8 @@
   }
 
   function analyzeCsvFixture(csvText, defaultCurrency) {
-    const rows = parseCSV(csvText.replace(/^\uFEFF/, ""));
-    if (rows.length < 2) throw new Error("الملف لا يحتوي على منتجات.");
-    const headers = rows[0].map(h => h.trim().toLowerCase());
-    const required = ["name", "price", "description", "availability", "image"];
-    if (headers.some(h => !h)) throw new Error("اسم عمود فارغ.");
-    if (headers.filter((h, i) => headers.indexOf(h) !== i).length) {
-      throw new Error("توجد أعمدة مكررة.");
-    }
-    const missing = required.filter(h => !headers.includes(h));
-    if (missing.length) throw new Error("أعمدة مطلوبة غير موجودة.");
-    const products = rows.slice(1);
-    if (products.length > 100) throw new Error("تجاوز الحد الأقصى.");
-    const invalid = products.findIndex(row => row.length !== headers.length);
-    if (invalid !== -1) throw new Error("عدد الحقول غير متطابق.");
-    const supported = ["USD", "EUR", "SAR", "KWD", "RUB", "CNY"];
-    return products.map(row => {
-      const product = {};
-      required.forEach(key => product[key] = row[headers.indexOf(key)] ?? "");
-      const rowCurrency = headers.includes("currency")
-        ? (row[headers.indexOf("currency")] || "").trim().toUpperCase()
-        : "";
-      product.currency = rowCurrency || (defaultCurrency || "");
-      const validation = validateProduct(product);
-      if (rowCurrency && !supported.includes(rowCurrency)) {
-        validation.errors.push("رمز العملة غير مدعوم.");
-      }
-      const contradictions = [
-        ...detectContradictions(product),
-        ...detectPriceContradictions(product)
-      ];
-      return { product, validation, contradictions };
-    });
+    if (typeof analyzeCSVText !== "function") throw new Error("محرك تحليل CSV المشترك غير متاح.");
+    return analyzeCSVText(csvText, defaultCurrency).items;
   }
 
   function buildCsvRows(count, headers) {
@@ -79,10 +49,10 @@
     if (!output || !downloadButton || !runButton) return;
 
     runButton.disabled = true;
-    runButton.textContent = "جارٍ تشغيل الاختبارات…";
+    runButton.textContent = "جارٍ تشغيل الفحص الشامل…";
     downloadButton.hidden = true;
     output.hidden = false;
-    output.textContent = "يتم الآن تشغيل اختبارات الفحص الفردي والجماعي…";
+    output.textContent = "يتم الآن فحص جميع وحدات المنتج، بما فيها مسار CSV المستخدم في التطبيق…";
 
     const tests = [
       ["الفردي: قبول منتج سليم", () => {
@@ -236,8 +206,10 @@
     const failed = results.length - passed;
     const now = new Date();
     const date = now.toLocaleString("ar");
+    const utcDate = now.toISOString();
     let report = '<h3>نتائج الاختبار الذاتي</h3>';
-    report += '<p><b>تاريخ التشغيل:</b> ' + escapeHTML(date) + '</p>';
+    report += '<p><b>تاريخ التشغيل حسب ساعة الجهاز:</b> ' + escapeHTML(date) + '</p>';
+    report += '<p><b>وقت UTC المسجل من الجهاز:</b> ' + escapeHTML(utcDate) + '</p>';
     report += '<p><b>إجمالي الاختبارات:</b> ' + results.length +
       ' | <span class="good">الناجحة: ' + passed + '</span> | ' +
       '<span class="bad">الفاشلة: ' + failed + '</span></p>';
@@ -256,7 +228,7 @@
     output.innerHTML = report;
     downloadButton.hidden = false;
     runButton.disabled = false;
-    runButton.textContent = "إعادة تشغيل جميع الاختبارات";
+    runButton.textContent = "إعادة تشغيل الفحص الشامل";
   }
 
   function downloadSelfTestReport() {
@@ -265,7 +237,7 @@
     const failed = lastSelfTestResults.length - passed;
     const lines = [
       "Product Truth Detective - Self Test Report",
-      "تاريخ التشغيل: " + new Date().toISOString(),
+      "تاريخ التشغيل حسب ساعة الجهاز (UTC): " + new Date().toISOString(),
       "إجمالي الاختبارات: " + lastSelfTestResults.length,
       "الناجحة: " + passed,
       "الفاشلة: " + failed,
@@ -275,7 +247,7 @@
     lastSelfTestResults.forEach((x, i) => {
       lines.push((i + 1) + ". [" + x.status + "] " + x.name + (x.error ? " — " + x.error : ""));
     });
-    lines.push("", "تنبيه: نتائج الاختبارات الداخلية لا تثبت وحدها سبب شكوى مشتري بعينه ولا تحسم استحقاق الاسترداد.");
+    lines.push("", "تنبيه زمني وأمني: التاريخ مأخوذ من ساعة جهاز التشغيل وليس من خادم مستقل. هذا الملف تقرير تشخيصي محلي وليس شهادة موقعة رقمياً أو ختم وقت موثوقاً، ويمكن تعديل ملف التقرير خارج التطبيق.", "نتائج الاختبارات الداخلية لا تثبت وحدها سبب شكوى مشتري بعينه ولا تحسم استحقاق الاسترداد.");
     const blob = new Blob(["\uFEFF" + lines.join("\r\n")], {type:"text/plain;charset=utf-8"});
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
