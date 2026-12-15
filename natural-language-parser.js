@@ -1,4 +1,4 @@
-var PTD_NATURAL_LANGUAGE_PARSER_VERSION = "2026.12.15-contextual-availability-fix-4";
+var PTD_NATURAL_LANGUAGE_PARSER_VERSION = "2026.12.15-written-message-heading-fix-5";
 
 function cleanNaturalLanguageHeading(line){
   return String(line ?? "")
@@ -17,7 +17,11 @@ function naturalLanguageHeadingName(line){
 }
 
 function isNaturalLanguageProductHeading(line){
-  return naturalLanguageHeadingName(line)!==null;
+  const cleaned=cleanNaturalLanguageHeading(line);
+  // A product-name field is data inside the current product, not a new heading.
+  // Keep naturalLanguageHeadingName() available to parse the field value itself.
+  if(/^(?:[0-9٠-٩۰-۹]{1,3}\\s*[.)、-]\\s*)?(?:اسم المنتج|الاسم|اسم)\\s*[:：]/iu.test(cleaned)) return false;
+  return naturalLanguageHeadingName(cleaned)!==null;
 }
 
 function splitNaturalLanguageProducts(raw){
