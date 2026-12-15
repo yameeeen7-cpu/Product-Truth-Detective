@@ -172,6 +172,15 @@ test("يكتشف نفاد جميع الكميات وتعذر الشحن في و�
   assert.equal(findings.length, 1);
 });
 
+
+test("يكتشف وصف المنتج المتاح للطلب الآن عند تعارض حالة التوفر", () => {
+  const findings = sandbox.detectContradictions({
+    availability: "غير متوفر",
+    description: "المنتج متاح للطلب الآن."
+  });
+  assert.equal(findings.length, 1);
+});
+
 test("يكتشف توفر المخزون وإمكانية إتمام الشراء", () => {
   const findings = sandbox.detectContradictions({
     availability: "غير متوفر",
