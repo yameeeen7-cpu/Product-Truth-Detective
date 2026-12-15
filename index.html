@@ -17,6 +17,8 @@ h2{color:var(--navy);font-size:21px;margin:0 0 20px;padding-bottom:12px;border-b
 h3{color:var(--navy)}
 label{display:block;font-weight:700;color:#34445a;margin:15px 0 5px}
 input,select,button{width:100%;padding:13px 14px;margin:5px 0;border:1px solid #d5deea;border-radius:10px;font-size:16px;min-height:48px}
+textarea{width:100%;min-height:190px;padding:13px 14px;margin:5px 0;border:1px solid #d5deea;border-radius:10px;font:14px/1.7 ui-monospace,Consolas,monospace;direction:ltr;text-align:left;resize:vertical;background:#fbfcfe;color:var(--ink)}
+textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #1769aa1c;background:#fff}
 input,select{background:#fbfcfe;color:var(--ink);transition:border-color .18s,box-shadow .18s}
 input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #1769aa1c;background:#fff}
 input::placeholder{color:#9aa7b7}
@@ -101,9 +103,14 @@ Product B,900,900 Saudi riyals,متوفر,https://example.com/b.jpg,SAR</pre>
 <option value="CNY">اليوان الصيني (CNY)</option>
 </select>
 <p class="small">يمكن فحص حتى 100 منتج في الملف الواحد.</p>
-<label for="csvFile">اختر ملف المنتجات (CSV)</label>
+<label for="csvFile">الخيار الأول: رفع ملف المنتجات (CSV)</label>
 <input type="file" id="csvFile" accept=".csv,text/csv">
-<button onclick="checkCSV()">افحص ملف المنتجات</button>
+<button type="button" onclick="checkCSV()">افحص ملف المنتجات</button>
+<div class="small" style="text-align:center;margin:14px 0;font-weight:bold">أو</div>
+<label for="csvPaste">الخيار الثاني: لصق بيانات CSV مباشرة</label>
+<p class="small">انسخ البيانات مع صف العناوين، ثم الصقها هنا. يجب أن تتضمن الأعمدة: name, price, description, availability, image. ويمكن إضافة currency اختيارياً.</p>
+<textarea id="csvPaste" placeholder="name,price,description,availability,image\nقميص قطني,250,وصف تفصيلي مناسب للمنتج متوفر للشراء والاستخدام اليومي,متوفر,https://example.com/image.jpg" spellcheck="false" autocomplete="off"></textarea>
+<button type="button" onclick="checkPastedCSV()">افحص البيانات الملصقة</button>
 <div id="csvResult" class="result" hidden></div>
 <button id="downloadReport" type="button" onclick="downloadCSVReport()" hidden>⬇️ تحميل تقرير الفحص CSV</button>
 </section>
@@ -415,8 +422,6 @@ async function checkCSV(){
   const fileInput=document.getElementById("csvFile");
   const output=document.getElementById("csvResult");
   const downloadButton=document.getElementById("downloadReport");
-  downloadButton.hidden=true;
-  csvReportRows=[];
   const file=fileInput.files[0];
   if(!file){
     showResult(output,'<p class="bad">يرجى اختيار ملف CSV أولاً.</p>');
@@ -426,8 +431,27 @@ async function checkCSV(){
     showResult(output,'<p class="bad">يرجى اختيار ملف بصيغة CSV.</p>');
     return;
   }
+  await runCSVAnalysis(await file.text());
+}
+
+function checkPastedCSV(){
+  const csvText=document.getElementById("csvPaste").value;
+  if(!csvText.trim()){
+    showResult(document.getElementById("csvResult"),'<p class="bad">يرجى لصق بيانات CSV أولاً.</p>');
+    document.getElementById("downloadReport").hidden=true;
+    csvReportRows=[];
+    return;
+  }
+  runCSVAnalysis(csvText);
+}
+
+function runCSVAnalysis(csvText){
+  const output=document.getElementById("csvResult");
+  const downloadButton=document.getElementById("downloadReport");
+  downloadButton.hidden=true;
+  csvReportRows=[];
   try{
-    const analysis=analyzeCSVText(await file.text(),document.getElementById("csvDefaultCurrency").value);
+    const analysis=analyzeCSVText(csvText,document.getElementById("csvDefaultCurrency").value);
     csvReportRows=analysis.reportRows;
     let details="";
     analysis.items.forEach(item=>{
@@ -444,7 +468,7 @@ async function checkCSV(){
     showResult(output,html);
     downloadButton.hidden=false;
   }catch(error){
-    showResult(output,'<p class="bad">'+escapeHTML(error.message || "تعذر قراءة الملف. تحقق من صيغة CSV وحاول مرة أخرى.")+'</p>');
+    showResult(output,'<p class="bad">'+escapeHTML(error.message || "تعذر قراءة بيانات CSV. تحقق من التنسيق وحاول مرة أخرى.")+'</p>');
   }
 }
 
