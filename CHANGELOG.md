@@ -9,8 +9,7 @@ All notable project changes will be documented here.
 - Corrected historical/feminine availability phrase handling and added a 12-case written-message regression suite.
 - Added UI-level single-product regression coverage without changing single-product behavior.
 
-- Added direct CSV text paste as an alternative to file upload, using the same validation engine and 100-product limit.
-- Added regression tests for 100/101 pasted products, empty pasted input, and stale report prevention after invalid file selection.
+- The current CSV interface uses file upload; structured product text can be pasted in the separate written-message review area (up to 100 products).
 
 - Unified CSV batch validation into a shared analysis function used by both the live CSV workflow and in-app self-tests.
 - Renamed the in-app suite entry point to a comprehensive product check and expanded report timestamps with explicit local-clock disclosure.
