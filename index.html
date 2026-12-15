@@ -180,7 +180,7 @@ function detectPriceContradictions(p){
     CNY:["CNY","Chinese yuan","yuan","يوان صيني","اليوان الصيني","元","¥"]
   };
   const matches=[];
-  const escapeRegex=value=>value.replace(/[.*+?^${}()|[]\\]/g,"\\function getProductReviewStatus(result,contradictions){");
+  const escapeRegex=value=>value.split("").map(ch=>"\\^$.*+?()[]{}|".includes(ch) ? "\\"+ch : ch).join("");
 
   for(const code of supported){
     for(const token of aliases[code]){
