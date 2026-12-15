@@ -371,7 +371,7 @@ function detectPriceContradictions(p){
     CNY:["CNY","Chinese yuan","yuan","يوان صيني","اليوان الصيني","元"],
     EGP:["EGP","Egyptian pounds","Egyptian pound","جنيه مصري","الجنيه المصري","جنيه مصرى","ج.م"],
     GBP:["GBP","British pounds","British pound","pound sterling","pounds sterling","جنيه استرليني","الجنيه الاسترليني","£"],
-    AED:["AED","UAE dirhams","UAE dirham","درهم اماراتي","الدرهم الاماراتي","د.إ"]
+    AED:["AED","UAE dirhams","UAE dirham","درهم اماراتي","درهم إماراتي","الدرهم الاماراتي","الدرهم الإماراتي","د.إ"]
   };
   const matches=[];
   const escapeRegex=value=>value.split("").map(ch=>"\\^$.*+?()[]{}|".includes(ch) ? "\\"+ch : ch).join("");
