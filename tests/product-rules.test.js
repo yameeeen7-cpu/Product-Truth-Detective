@@ -834,3 +834,14 @@ test("يتضمن ملف CSV التجريبي صوراً محلية فعلية ض
     assert.match(svg, /<svg[^>]+width="600"[^>]+height="600"/);
   }
 });
+
+test("لا يكرر تحذير تحميل الصورة عندما يكون رابطها غير صالح أصلاً", () => {
+  const csv = [
+    "name,price,description,availability,image",
+    "A,250,Premium cotton shirt with durable fabric,متوفر,javascript:alert(1)"
+  ].join("\n");
+  const analysis = sandbox.analyzeCSVText(csv, "");
+  sandbox.appendImageCheckToAnalysis(analysis, [{status:"invalid",message:"صيغة الرابط غير صالحة."}]);
+  assert.equal(analysis.totalErrors, 1);
+  assert.equal(analysis.totalWarnings, 0);
+});
