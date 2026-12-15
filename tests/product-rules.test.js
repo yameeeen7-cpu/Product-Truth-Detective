@@ -790,7 +790,9 @@ test("يحتفظ فحص CSV بنتيجة حد 500 منتج بعد مشاركة �
 test("includes the external written-message parser in the commercial review package", () => {
   const workflow = fs.readFileSync(".github/workflows/release-candidate.yml", "utf8");
   assert.match(workflow, /node --check natural-language-parser\.js/);
-  assert.match(workflow, /cp index\.html natural-language-parser\.js/);
+  assert.match(workflow, /node build-commercial-release\.mjs/);
+  assert.match(workflow, /cp README\.md CHANGELOG\.md ownership\.html LICENSE-COMMERCIAL\.md/);
+  assert.doesNotMatch(workflow, /cp index\.html natural-language-parser\.js/);
 });
 
 test("يفحص تحميل الصورة الفعلي ويعيد أبعادها", async () => {
