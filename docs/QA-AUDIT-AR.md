@@ -8,8 +8,8 @@
 - رأس النسخة: `61c2e1fbe2539914ca7acba599fe36a65cb98e87`
 - إصدار محلل الرسائل: `2026.12.15-written-message-heading-fix-5`
 - طلبا الإصلاح #24 (تقسيم كتل الرسائل) و#25 (التوفر التاريخي) دُمجا في `main`.
-- تشغيل اختبارات قواعد المنتج على النسخة الحالية: [Run #? — 75/75](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49637341936) — ناجح.
-- نشر GitHub Pages للنسخة الحالية: [Run #?](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49637340040) — ناجح.
+- تشغيل اختبارات قواعد المنتج على النسخة الحالية: [Run #149 — 75/75](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49637341936) — ناجح.
+- نشر GitHub Pages للنسخة الحالية: [Run #87](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49637340040) — ناجح.
 
 ## النتائج الآلية المثبتة
 - اختبارات قواعد المنتج: **75 ناجحة، 0 فاشلة** على النسخة الحالية.
