@@ -2,7 +2,7 @@
 
 All notable project changes will be documented here.
 
-## Unreleased
+## Unreleased\n\n- Documented the commercial delivery model: the core browser product requires no buyer-purchased server, payment gateway, or API subscription; optional hosting, integrations, payment processing, and custom development require a separate request and prior approval. Updated the bilingual sales copy, README, seller checklist, and commercial license without waiving mandatory consumer rights.
 
 - Added live browser-side image loading checks to single-product, CSV, and written-message workflows.
 - Added image load timeout and failure reporting, pixel-dimension display, low-resolution and unusual-aspect-ratio warnings, and image status in exported CSV reports.
