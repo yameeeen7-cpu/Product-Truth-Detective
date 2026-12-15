@@ -14,6 +14,7 @@ Product Truth Detective helps store owners and e-commerce teams review product r
 - Review CSV files containing up to 100 products by uploading a file.
 - Review up to 100 products from a structured Arabic written message with product headings and labeled fields.
 - Check required fields: name, price, description, availability, and image URL.
+- Attempt to load each product image directly in the browser, report its pixel dimensions, and flag failed loads, timeouts, low resolution, and unusual aspect ratios in single and batch workflows.
 - Optionally compare a product price and its description using USD, EUR, SAR, KWD, RUB, and CNY. Currency checks run only when a supported currency is explicitly selected or provided in the optional CSV `currency` column.
 - Detect selected availability/description contradictions in Arabic and English using explicit phrase-matching rules.
 - Parse quoted CSV fields, escaped quotes, commas inside quoted fields, and embedded newlines.
@@ -23,7 +24,7 @@ Product Truth Detective helps store owners and e-commerce teams review product r
 
 ## Important scope and limitations
 
-The contradiction detector currently uses defined phrase rules. It is not a general-purpose semantic AI system and may miss wording it does not recognize or flag context that requires human interpretation. Image URLs are validated for URL format; the application does not certify image ownership, image accuracy, or remote image availability. The current GitHub Pages build is a public client-side web application, not an authenticated paid SaaS service.
+The contradiction detector currently uses defined phrase rules. It is not a general-purpose semantic AI system and may miss wording it does not recognize or flag context that requires human interpretation. Product image URLs are validated and then loaded by the user’s browser. The app reports load results and dimensions, and flags low-resolution or unusual-aspect images. Remote host restrictions and network policies can affect loading; a successful load does not prove the image matches the product or that the user owns its rights. General web-page HTTP status checks are not part of this browser-only build. The current GitHub Pages build is a public client-side web application, not an authenticated paid SaaS service.
 
 ## Documentation
 
@@ -58,7 +59,7 @@ Product Truth Detective أداة لمراجعة جودة بيانات المنت
 
 - فحص بيانات منتج واحد، أو رفع ملف CSV حتى 100 منتج.
 - فحص حتى 100 منتج من رسالة عربية مكتوبة ومنظمة بعناوين مستقلة وتسميات حقول واضحة.
-- التحقق من الاسم والسعر والوصف وحالة التوفر ورابط الصورة.
+- التحقق من الاسم والسعر والوصف وحالة التوفر ورابط الصورة، مع محاولة تحميل الصورة فعلياً وقياس أبعادها.
 - مقارنة السعر والعملة المذكورين في الوصف اختيارياً باستخدام USD وEUR وSAR وKWD وRUB وCNY. لا يفترض النظام عملة تلقائياً، ويظل عمود `currency` اختيارياً في ملفات CSV للحفاظ على توافق الملفات القديمة.
 - كشف بعض التناقضات بين حالة التوفر وعبارات الوصف بالعربية والإنجليزية وفق قواعد وعبارات محددة.
 - قراءة حقول CSV المحاطة بعلامات اقتباس، والفواصل داخل الحقول، وعلامات الاقتباس المكررة، والأسطر الجديدة داخل الحقول.
@@ -68,7 +69,7 @@ Product Truth Detective أداة لمراجعة جودة بيانات المنت
 
 ### حدود النسخة الحالية
 
-يعتمد محلل الرسائل المكتوبة وكشف التناقضات على قواعد وصيغ وعبارات محددة، وليس على فهم دلالي شامل أو ذكاء اصطناعي عام. كما أن التحقق من رابط الصورة لا يثبت ملكية الصورة أو دقتها أو إمكانية الوصول إليها. التطبيق الحالي منشور كواجهة عامة على GitHub Pages، ولا يتضمن حتى الآن نظام حسابات أو اشتراكات أو تحصيل مدفوعات.
+يعتمد محلل الرسائل المكتوبة وكشف التناقضات على قواعد وصيغ وعبارات محددة، وليس على فهم دلالي شامل أو ذكاء اصطناعي عام. يختبر التطبيق تحميل صور المنتجات داخل المتصفح ويعرض أبعادها، وينبه إلى الصور منخفضة الدقة أو غير المعتادة في النسبة. قد تؤثر قيود الخادم أو الشبكة في التحميل، ولا يثبت نجاحه تطابق الصورة مع المنتج أو ملكيتها. لا يشمل هذا الإصدار فحص حالة HTTP العام لكل صفحة ويب. التطبيق الحالي منشور كواجهة عامة على GitHub Pages، ولا يتضمن حتى الآن نظام حسابات أو اشتراكات أو تحصيل مدفوعات.
 
 ### الملكية الفكرية
 

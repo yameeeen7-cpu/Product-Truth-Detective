@@ -4,6 +4,10 @@ All notable project changes will be documented here.
 
 ## Unreleased
 
+- Added live browser-side image loading checks to single-product, CSV, and written-message workflows.
+- Added image load timeout and failure reporting, pixel-dimension display, low-resolution and unusual-aspect-ratio warnings, and image status in exported CSV reports.
+- Added regression coverage for image load success, failure, timeout, invalid URLs, low-resolution warnings, and batch report integration.
+
 - Added structured Arabic written-message review for up to 100 products.
 - Fixed phantom empty product blocks caused by treating `اسم المنتج:` and `الاسم:` field labels as new product headings.
 - Corrected historical/feminine availability phrase handling and added a 12-case written-message regression suite.

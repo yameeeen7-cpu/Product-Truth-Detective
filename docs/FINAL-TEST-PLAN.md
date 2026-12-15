@@ -15,7 +15,9 @@ Run this checklist on the published application after the final candidate is dep
 - [ ] Submit a fully valid product and confirm no errors are shown.
 - [ ] Submit each required field empty and confirm a useful validation error.
 - [ ] Test a negative price, zero price, and non-numeric price.
-- [ ] Test valid HTTP and HTTPS image URLs.
+- [ ] Confirm a valid image URL loads and the result shows its pixel dimensions and preview.
+- [ ] Confirm broken image URLs and timeouts are reported clearly.
+- [ ] Confirm low-resolution images and unusual aspect ratios produce quality warnings.
 - [ ] Test invalid URLs and non-HTTP(S) schemes.
 - [ ] Test availability values other than the two supported Arabic values.
 - [ ] Test Arabic and English availability contradictions.
@@ -34,6 +36,8 @@ Run this checklist on the published application after the final candidate is dep
 - [ ] Test inconsistent row column counts.
 - [ ] Test quoted commas, escaped quotes, and embedded newlines.
 - [ ] Test a file with a UTF-8 BOM.
+- [ ] Confirm CSV review checks each product image and includes image status in the exported report.
+- [ ] Confirm the included sample CSV loads the bundled sample image assets.
 - [ ] Test an unsupported currency code.
 - [ ] Confirm malformed CSV does not produce a downloadable stale report.
 
