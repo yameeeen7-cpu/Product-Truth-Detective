@@ -57,6 +57,9 @@ button:hover{background:#105487}
 <h2>📁 فحص عدة منتجات من CSV</h2>
 <p>ارفع ملف CSV يحتوي على الأعمدة التالية:</p>
 <p dir="ltr"><b>name, price, description, availability, image</b></p>
+<p>عمود العملة <b dir="ltr">currency</b> اختياري، ويمكن إضافته لتحديد عملة كل منتج.</p>
+<p class="small">العملات المدعومة: USD (الدولار الأمريكي)، EUR (اليورو)، SAR (الريال السعودي)، KWD (الدينار الكويتي)، RUB (الروبل الروسي)، CNY (اليوان الصيني).</p>
+<p class="small">إذا لم تضف عمود currency فسيظل الملف متوافقاً، ولن يفترض النظام عملة للمنتجات.</p>
 <p class="small">يمكن فحص حتى 100 منتج في الملف الواحد.</p>
 <input type="file" id="csvFile" accept=".csv,text/csv">
 <button onclick="checkCSV()">افحص ملف المنتجات</button>
