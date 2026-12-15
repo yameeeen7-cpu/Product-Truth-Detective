@@ -191,6 +191,39 @@
       }],
       ["الأمان: تهريب رموز HTML", () => {
         equal(escapeHTML('<script>"x"</script>'), "&lt;script&gt;&quot;x&quot;&lt;/script&gt;");
+      }],
+      ["اقتراحات المراجعة: اقتراح استكمال اسم المنتج", () => {
+        const r = buildReviewSuggestions(validateProduct(sampleProduct({name:""})), [], null);
+        assert(r.some(x => x.includes("اسماً واضحاً")));
+      }],
+      ["اقتراحات المراجعة: اقتراح تحسين الوصف القصير", () => {
+        const r = buildReviewSuggestions(validateProduct(sampleProduct({description:"قصير"})), [], null);
+        assert(r.some(x => x.includes("وسّع الوصف")));
+      }],
+      ["اقتراحات المراجعة: اقتراح مطابقة السعر والعملة", () => {
+        const p = sampleProduct({price:"250",currency:"USD",description:"Price 300 USD"});
+        const r = buildReviewSuggestions(validateProduct(p), detectPriceContradictions(p), null);
+        assert(r.some(x => x.includes("قارن السعر والعملة")));
+      }],
+      ["اقتراحات المراجعة: اقتراح مراجعة حالة المخزون", () => {
+        const p = sampleProduct({availability:"متوفر",description:"This item is sold out"});
+        const r = buildReviewSuggestions(validateProduct(p), detectContradictions(p), null);
+        assert(r.some(x => x.includes("راجع حالة المخزون")));
+      }],
+      ["اقتراحات المراجعة: اقتراح تحسين دقة الصورة", () => {
+        const p = sampleProduct();
+        const r = buildReviewSuggestions(validateProduct(p), [], {status:"loaded",qualityWarnings:["أبعاد الصورة أقل من 300×300 بكسل"]});
+        assert(r.some(x => x.includes("استبدل الصورة")));
+      }],
+      ["اقتراحات المراجعة: عدم اقتراح إصلاح عند خلو المنتج من الملاحظات", () => {
+        const p = sampleProduct();
+        equal(buildReviewSuggestions(validateProduct(p), [], {status:"loaded",qualityWarnings:[]}).length, 0);
+      }],
+      ["اقتراحات المراجعة: عرض تنبيه عدم التعديل وتهريب HTML", () => {
+        const html = renderReviewSuggestions(["<script>alert(1)</script>"]);
+        assert(html.includes("لن يتم تعديل بيانات المنتج تلقائياً"));
+        assert(!html.includes("<script>"));
+        assert(html.includes("&lt;script&gt;"));
       }]
     ];
 
