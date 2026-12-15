@@ -3,15 +3,15 @@
 window.PRODUCT_QUALITY_REPORT = {
   "status": "passed",
   "product": "Product Truth Detective",
-  "version": "إصدار التحقق الشامل وحزمة التسليم",
-  "testedCommit": "58602f61f97bf89a0720ce90aaaba14f09935244",
-  "testDateUTC": "2026-12-15T23:28:42Z",
+  "version": "خط أساس التحقق الآلي — قبل إضافة اقتراحات المراجعة",
+  "testedCommit": "8c721117e914e536fa7a8609bc84d2f1576999a7",
+  "testDateUTC": "2026-12-15T23:41:22Z",
   "internalTestsTotal": 37,
   "internalTestsPassed": 37,
   "internalTestsFailed": 0,
   "automationStatus": "ناجحة — اجتازت النسخة المختبرة 106 من 106 اختبارات آلية، دون اختبارات فاشلة. تتضمن المجموعة تشغيل الاختبارات الداخلية الـ37 كاملة، إلى جانب اختبارات CSV والرسائل المكتوبة وفحص الصور والتقارير والأمان.",
-  "workflowRunId": 49674082471,
-  "workflowUrl": "https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49674082471",
+  "workflowRunId": 49676179884,
+  "workflowUrl": "https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49676179884",
   "tests": [
     {
       "name": "الفردي: قبول منتج سليم",
@@ -162,6 +162,9 @@ window.PRODUCT_QUALITY_REPORT = {
       "status": "ناجح"
     }
   ],
+  "pendingVerification": [
+    "اقتراحات المراجعة والإصلاح المضافة حديثاً في الفحص الفردي وCSV والرسائل المكتوبة وعمود الاقتراحات في تقرير CSV؛ لم تدخل ضمن تشغيل 106/106 المشار إليه أعلاه."
+  ],
   "coverage": [
     "التحقق من بيانات المنتج الفردي",
     "كشف تناقضات التوفر والوصف",
@@ -202,6 +205,7 @@ window.showQualityReport = function () {
   html += '<p><b>الاختبارات الآلية:</b> ' + esc(report.automationStatus) + '</p>';
   html += '<p><b>نمط التشغيل:</b> تطبيق متصفح مستقل لفحص بيانات المنتجات، والتحقق من تحميل الصور، وإصدار تقارير مراجعة دون تعديل سجلات المتجر.</p>';
   if (report.workflowUrl) html += '<p><a href="' + esc(report.workflowUrl) + '" target="_blank" rel="noopener noreferrer">عرض سجل التحقق الآلي على GitHub</a></p>';
+  if (Array.isArray(report.pendingVerification) && report.pendingVerification.length) { html += '<h3>تغييرات تنتظر إعادة التحقق</h3><ul>'; report.pendingVerification.forEach(item => { html += '<li class="warn">' + esc(item) + '</li>'; }); html += '</ul>'; }
   html += '<h3>تفاصيل الاختبارات الداخلية</h3><ol>';
   report.tests.forEach(item => { html += '<li class="' + (item.status === "ناجح" ? "good" : "warn") + '">' + esc(item.name) + ' — ' + esc(item.status) + '</li>'; });
   html += '</ol><h3>نطاق التغطية</h3><ul>';
