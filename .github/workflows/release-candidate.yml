@@ -25,6 +25,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check self-test.js
+          node --check natural-language-parser.js
           node --check quality-report.js
 
       - name: Run automated product rules tests
@@ -36,7 +37,7 @@ jobs:
           set -euo pipefail
           rm -rf release-package
           mkdir -p release-package/Product-Truth-Detective/docs
-          cp index.html README.md CHANGELOG.md ownership.html quality-report.js release-package/Product-Truth-Detective/
+          cp index.html natural-language-parser.js README.md CHANGELOG.md ownership.html quality-report.js release-package/Product-Truth-Detective/
           cp docs/USER-GUIDE-AR.md docs/PRODUCT-LISTING-EN.md release-package/Product-Truth-Detective/docs/
           cp -r sample-data release-package/Product-Truth-Detective/
           cat > release-package/Product-Truth-Detective/RELEASE-STATUS.txt <<'EOF'
