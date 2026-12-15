@@ -532,7 +532,7 @@ function createPastedCsvUiHarness(csvText, defaultCurrency = "") {
 test("يفحص 100 منتج عند لصق بيانات CSV ويجهز التقرير", () => {
   const header = "name,price,description,availability,image,currency";
   const rows = Array.from({ length: 100 }, (_, i) => makeCsvProductRow(`Pasted product ${i + 1}`).join(","));
-  const harness = createPastedCsvUiHarness([header, ...rows].join("\\n"));
+  const harness = createPastedCsvUiHarness([header, ...rows].join("\n"));
   harness.context.checkPastedCSV();
   assert.match(harness.elements.csvResult.innerHTML, /عدد المنتجات: 100/);
   assert.equal(harness.elements.downloadReport.hidden, false);
@@ -542,7 +542,7 @@ test("يفحص 100 منتج عند لصق بيانات CSV ويجهز التقر
 test("يرفض لصق 101 منتج ولا يتيح تنزيل تقرير", () => {
   const header = "name,price,description,availability,image,currency";
   const rows = Array.from({ length: 101 }, (_, i) => makeCsvProductRow(`Pasted product ${i + 1}`).join(","));
-  const harness = createPastedCsvUiHarness([header, ...rows].join("\\n"));
+  const harness = createPastedCsvUiHarness([header, ...rows].join("\n"));
   harness.context.checkPastedCSV();
   assert.match(harness.elements.csvResult.innerHTML, /الحد الأقصى هو 100/);
   assert.equal(harness.elements.downloadReport.hidden, true);
