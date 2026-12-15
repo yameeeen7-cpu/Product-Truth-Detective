@@ -775,7 +775,17 @@ function diagnoseLastNaturalLanguageMessage(){
   if(titleLines>1 && blocks.length===1){
     html+='<p class="bad"><b>مؤشر مهم:</b> توجد عدة أسطر تشبه العناوين، لكن المحلل أنشأ كتلة واحدة فقط. افحص المحارف غير القياسية وإصدار المحلل.</p>';
   }else if(blocks.length>0 && countField("name")<blocks.length){
-    html+='<p class="warn"><b>مؤشر مهم:</b> عدد الأسماء المستخرجة أقل من عدد الكتل؛ الخلل قد يكون في استخراج العناوين أو تسميات الأسماء.</p>';
+    const nonEmptyNameLabels=lines.filter(line=>{
+      const cleaned=cleanLeading(line).trimStart();
+      const match=cleaned.match(/^(?:[0-9٠-٩۰-۹]{1,3}[.)、-][ \\t]*)?(?:اسم المنتج|الاسم|اسم)[ \\t]*[:：][ \\t]*(.*)$/u);
+      return Boolean(match && match[1].trim());
+    }).length;
+    const explicitlyBlankNameLabels=Math.max(0,labelCounts["الأسماء"]-nonEmptyNameLabels);
+    if(explicitlyBlankNameLabels>0 && nonEmptyNameLabels<=countField("name")){
+      html+='<p class="warn"><b>ملاحظة:</b> يوجد حقل اسم واحد أو أكثر مكتوب بتسمية واضحة لكنه فارغ في الرسالة. احتُفظ بالقيمة الفارغة عمداً ليكشفها فحص البيانات؛ وهذا لا يعني أن المحلل فقد الاسم أثناء الاستخراج.</p>';
+    }else{
+      html+='<p class="warn"><b>مؤشر مهم:</b> توجد منتجات بلا أسماء مستخرجة. راجع ما إذا كانت الأسماء مفقودة من الإدخال أو أن تنسيق العناوين وتسميات الأسماء يحتاج إلى مراجعة.</p>';
+    }
   }
   html+='<p class="small">هذا التقرير تشخيصي فقط؛ لا يغيّر بيانات المنتجات ولا ينفذ تحديثاً تلقائياً.</p>';
   showResult(output,html);
