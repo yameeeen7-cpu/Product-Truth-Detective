@@ -32,15 +32,15 @@ test("accepts inline natural-language fields and Arabic currency names",()=>{
  assert.equal(p.name,"حقيبة جلدية"); assert.equal(p.price,"750"); assert.equal(p.currency,"SAR"); assert.equal(p.description,"حقيبة جلدية عملية ذات مساحة واسعة"); assert.equal(p.availability,"متوفر");
 });
 
-test("counts 100 and 101 bold Markdown product headings",()=>{
- const raw=Array.from({length:100},(_,i)=>"**المنتج "+(i+1)+"**\nاسم المنتج: منتج "+(i+1)+"\nالسعر: 10\nالوصف: وصف تجريبي طويل للمنتج رقم "+(i+1)+"\nالحالة: متوفر\nالصورة: https://example.com/"+(i+1)+".jpg").join("\n\n");
- assert.equal(context.splitNaturalLanguageProducts(raw).length,100);
- assert.equal(context.splitNaturalLanguageProducts(raw+"\n\n**المنتج 101**\nاسم المنتج: منتج إضافي").length,101);
+test("counts 500 and 501 bold Markdown product headings",()=>{
+ const raw=Array.from({length:500},(_,i)=>"**المنتج "+(i+1)+"**\nاسم المنتج: منتج "+(i+1)+"\nالسعر: 10\nالوصف: وصف تجريبي طويل للمنتج رقم "+(i+1)+"\nالحالة: متوفر\nالصورة: https://example.com/"+(i+1)+".jpg").join("\n\n");
+ assert.equal(context.splitNaturalLanguageProducts(raw).length,500);
+ assert.equal(context.splitNaturalLanguageProducts(raw+"\n\n**المنتج 501**\nاسم المنتج: منتج إضافي").length,501);
 });
 
-test("supports the 100-product limit regardless of blank lines or divider separators",()=>{
- const products=Array.from({length:100},(_,i)=>"المنتج "+(i+1)+": منتج "+(i+1)+"\nالسعر: 10\nالوصف: وصف تجريبي طويل للمنتج رقم "+(i+1)+"\nالحالة: متوفر\nالصورة: https://example.com/"+(i+1)+".jpg");
- assert.equal(context.splitNaturalLanguageProducts(products.join("\n---\n")).length,100);
+test("supports the 500-product limit regardless of blank lines or divider separators",()=>{
+ const products=Array.from({length:500},(_,i)=>"المنتج "+(i+1)+": منتج "+(i+1)+"\nالسعر: 10\nالوصف: وصف تجريبي طويل للمنتج رقم "+(i+1)+"\nالحالة: متوفر\nالصورة: https://example.com/"+(i+1)+".jpg");
+ assert.equal(context.splitNaturalLanguageProducts(products.join("\n---\n")).length,500);
 });
 
 test("does not invent missing product fields",()=>{
