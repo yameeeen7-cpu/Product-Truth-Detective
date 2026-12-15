@@ -523,7 +523,7 @@ async function checkSingle(){
     html+='<p class="warn">⚠️ '+escapeHTML(imageCheck.message)+'</p>';
   }
   if(result.errors.length===0 && result.warnings.length===0 && contradictions.length===0){
-    html+='<p class="good">✅ اجتازت البيانات جميع الفحوصات، وتم تحميل الصورة بنجاح.</p>';
+    html+='<p class="good">✅ اجتازت البيانات جميع الفحوصات الأساسية، وتم تحميل الصورة بنجاح.</p>';
   }else{
     result.errors.forEach(x=>html+=`<p class="bad">❌ ${escapeHTML(x)}</p>`);
     result.warnings.forEach(x=>html+=`<p class="warn">⚠️ ${escapeHTML(x)}</p>`);
