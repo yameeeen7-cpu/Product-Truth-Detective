@@ -629,7 +629,7 @@ function diagnoseLastNaturalLanguageMessage(){
   const lines=raw.replace(/\r\n?/g,"\n").split("\n");
   const cleanLeading=line=>line.replace(/^[\s\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u00A0]+/u,"");
   const titlePattern=/^(?:(?:\*{1,2})\s*)?(?:[0-9٠-٩۰-۹]{1,3}\s*[.)、]\s*\S|(?:Product|Item)\s*#?\s*[0-9٠-٩۰-۹]{1,3}\s*[:：.)-]\s*\S|(?:المنتج|منتج)\s+(?:(?:رقم)\s*)?[\p{L}\d٠-٩۰-۹]+\s*[:：-])/iu;
-  const titleLines=lines.filter(line=>titlePattern.test(cleanLeading(line))).length;
+  const titleLines=lines.filter(line=>typeof isNaturalLanguageProductHeading==="function" ? isNaturalLanguageProductHeading(line) : titlePattern.test(cleanLeading(line))).length;
   const labelGroups={
     "الأسماء": ["اسم المنتج","الاسم","اسم"],
     "الأسعار": ["السعر","الثمن"],
@@ -657,7 +657,7 @@ function diagnoseLastNaturalLanguageMessage(){
     ? PTD_NATURAL_LANGUAGE_PARSER_VERSION
     : "غير معروف — علامة الإصدار غير موجودة في الملف المحمّل";
   const parserFunction=typeof splitNaturalLanguageProducts==="function" ? String(splitNaturalLanguageProducts) : "";
-  const parserHasNumberedHeading=parserFunction.includes("numberedHeading");
+  const parserHasNumberedHeading=parserFunction.includes("isNaturalLanguageProductHeading");
   const sample=products.slice(0,3).map((product,index)=>
     '<div class="result"><b>الكتلة '+(index+1)+'</b>'+
     '<p>الاسم: '+escapeHTML(product.name||"فارغ")+'</p>'+
@@ -667,7 +667,7 @@ function diagnoseLastNaturalLanguageMessage(){
   ).join("");
   let html='<h3>تقرير تشخيص الرسالة</h3>'+
     '<p><b>نسخة المحلل:</b> '+escapeHTML(parserVersion)+'</p>'+
-    '<p><b>علامة دعم العناوين الرقمية:</b> '+(parserHasNumberedHeading?'موجودة في الدالة المحمّلة':'غير موجودة أو الدالة غير متاحة')+'</p>'+
+    '<p><b>علامة دعم عناوين المنتجات:</b> '+(parserHasNumberedHeading?'موجودة في الدالة المحمّلة':'غير موجودة أو الدالة غير متاحة')+'</p>'+
     '<p><b>طول النص:</b> '+raw.length+' حرفاً | <b>عدد الأسطر:</b> '+lines.length+'</p>'+
     '<p><b>أسطر تشبه عناوين المنتجات:</b> '+titleLines+'</p>'+
     '<p><b>عدد الكتل التي أنشأها المحلل:</b> '+blocks.length+'</p>'+
@@ -703,7 +703,7 @@ function downloadCSVReport(){
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 </script>
-<script src="./natural-language-parser.js?v=20261215-markdown-100-shared-engine-3"></script>
+<script src="./natural-language-parser.js?v=20261215-markdown-100-shared-engine-4"></script>
 <script src="./quality-report.js"></script>
 </body>
 </html>
