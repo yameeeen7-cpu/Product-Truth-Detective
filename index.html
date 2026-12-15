@@ -106,11 +106,6 @@ Product B,900,900 Saudi riyals,متوفر,https://example.com/b.jpg,SAR</pre>
 <label for="csvFile">الخيار الأول: رفع ملف المنتجات (CSV)</label>
 <input type="file" id="csvFile" accept=".csv,text/csv">
 <button type="button" onclick="checkCSV()">افحص ملف المنتجات</button>
-<div class="small" style="text-align:center;margin:14px 0;font-weight:bold">أو</div>
-<label for="csvPaste">الخيار الثاني: لصق بيانات CSV مباشرة</label>
-<p class="small">انسخ البيانات مع صف العناوين، ثم الصقها هنا. يجب أن تتضمن الأعمدة: name, price, description, availability, image. ويمكن إضافة currency اختيارياً.</p>
-<textarea id="csvPaste" placeholder="name,price,description,availability,image\nقميص قطني,250,وصف تفصيلي مناسب للمنتج متوفر للشراء والاستخدام اليومي,متوفر,https://example.com/image.jpg" spellcheck="false" autocomplete="off"></textarea>
-<button type="button" onclick="checkPastedCSV()">افحص البيانات الملصقة</button>
 <div id="csvResult" class="result" hidden></div>
 <button id="downloadReport" type="button" onclick="downloadCSVReport()" hidden>⬇️ تحميل تقرير الفحص CSV</button>
 </section>
@@ -470,17 +465,6 @@ async function checkCSV(){
     return;
   }
   await runCSVAnalysis(await file.text());
-}
-
-function checkPastedCSV(){
-  const csvText=document.getElementById("csvPaste").value;
-  if(!csvText.trim()){
-    showResult(document.getElementById("csvResult"),'<p class="bad">يرجى لصق بيانات CSV أولاً.</p>');
-    document.getElementById("downloadReport").hidden=true;
-    csvReportRows=[];
-    return;
-  }
-  runCSVAnalysis(csvText);
 }
 
 function runCSVAnalysis(csvText){
