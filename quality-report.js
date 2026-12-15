@@ -3,15 +3,15 @@
 window.PRODUCT_QUALITY_REPORT = {
   "status": "passed",
   "product": "Product Truth Detective",
-  "version": "نسخة ما قبل الإصدار — اجتازت التحقق الآلي",
-  "testedCommit": "cae7b1ed656dbca43688cbc5dd62b7fc0cbc7f0c",
-  "testDateUTC": "2026-12-15T05:34:01Z",
+  "version": "نسخة الإصدار الحالية بعد التنظيف — اجتازت التحقق الآلي",
+  "testedCommit": "e0c175f5290ea7b689bf9fd280ba1078f981a6ab",
+  "testDateUTC": "2026-12-15T05:45:47Z",
   "internalTestsTotal": 36,
   "internalTestsPassed": 36,
   "internalTestsFailed": 0,
   "automationStatus": "ناجحة — اجتازت جميع اختبارات CI",
-  "workflowRunId": 49472017088,
-  "workflowUrl": "https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49472017088",
+  "workflowRunId": 49473613051,
+  "workflowUrl": "https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49473613051",
   "tests": [
     {
       "name": "الفردي: قبول منتج سليم",
