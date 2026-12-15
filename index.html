@@ -422,6 +422,8 @@ async function checkCSV(){
   const fileInput=document.getElementById("csvFile");
   const output=document.getElementById("csvResult");
   const downloadButton=document.getElementById("downloadReport");
+  downloadButton.hidden=true;
+  csvReportRows=[];
   const file=fileInput.files[0];
   if(!file){
     showResult(output,'<p class="bad">يرجى اختيار ملف CSV أولاً.</p>');
