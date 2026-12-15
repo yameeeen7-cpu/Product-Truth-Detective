@@ -165,42 +165,84 @@ Product B,900,900 Saudi riyals,متوفر,https://example.com/b.jpg,SAR</pre>
 
 <script>
 function detectContradictions(p){
-  const description=String(p.description ?? "").toLowerCase().replace(/[ـ\u064B-\u065F]/g,"").replace(/[\u200f\u200e]/g," ");
-  const unavailablePhrases=[
-    "غير متوفر للشراء","غير متاح للشراء","غير متوفر حاليا","غير متوفر حاليًا",
-    "غير متاح حاليا","غير متاح حاليًا","نفد المخزون","نفد من المخزون","نفدت من المخزون","نفد من المخزون حاليا","نفد من المخزون حاليًا","نفذت الكمية","لا يمكن طلبه الآن","لا يمكن طلبها الآن","لا يمكن طلبه حاليا","لا يمكن طلبه حاليًا","لا يمكن طلبها حاليا","لا يمكن طلبها حاليًا","غير متاح للطلب","غير متاحة للطلب",
-    "out of stock","sold out","unavailable","not available"
-  ];
-  const availablePhrases=[
-    "متوفر للشراء","متوفرة للشراء","متاح للشراء","متاحة للشراء",
-    "متوفر الآن","متوفرة الآن","متاح الآن","متاحة الآن",
-    "متوفر حاليا","متوفر حاليًا","متوفرة حاليا","متوفرة حاليًا",
-    "متاح حاليا","متاح حاليًا","متاحة حاليا","متاحة حاليًا","متوفر في المستودع","متوفرة في المستودع","متاح في المستودع","متاحة في المستودع","متوفر في المخزون","متوفرة في المخزون","متاح في المخزون","متاحة في المخزون","يمكن طلبه الآن","يمكن طلبها الآن","يمكن طلبه حاليا","يمكن طلبها حاليا","يمكن طلبه حاليًا","يمكن طلبها حاليًا","يمكن طلبه","يمكن طلبها",
-    "اطلب الآن","اطلب الان","اشتر الآن","اشتري الآن",
-    "جاهز للشحن","جاهزة للشحن",
-    "available now","in stock","buy now","order now","ready to ship"
-  ];
-  const findMatches=(phrases)=>phrases.filter(phrase=>description.includes(phrase));
-  const unavailable=findMatches(unavailablePhrases);
-  const available=findMatches(availablePhrases).filter(phrase=>{
-    const index=description.indexOf(phrase);
-    const prefix=description.slice(Math.max(0,index-8),index);
-    return !/(غير|ليس|ليست|لا)\s*$/.test(prefix);
-  });
+  const description=String(p.description ?? "")
+    .toLowerCase()
+    .replace(/[ـ\u064B-\u065F]/g,"")
+    .replace(/[\u200f\u200e]/g," ")
+    .replace(/[أإآ]/g,"ا")
+    .replace(/ى/g,"ي")
+    .replace(/\s+/g," ")
+    .trim();
   const status=String(p.availability ?? "").trim();
+  if(!description || !["متوفر","غير متوفر"].includes(status)) return [];
+
+  const unavailablePatterns=[
+    /(?:عدم وجود|لا يوجد|لا توجد|ليس هناك|ليست هناك)\s+(?:اي\s+)?(?:قطعة|وحدات|كمية|مخزون|منتجات?)\s+(?:متاحة?\s+)?(?:قابلة\s+للبيع|للبيع|جاهزة?\s+للبيع)/g,
+    /(?:لا يمكن|يتعذر|تعذر)\s+(?:على العميل\s+)?(?:شراء|شراء المنتج|طلب|طلب المنتج|تأكيد|تأكيد الطلب|تأكيد عملية الشراء|تنفيذ الطلبات?)(?:\s+المنتج)?(?:\s+(?:الان|حاليا|في الوقت الحالي))?/g,
+    /(?:المخزون|الكمية)\s+(?:غير كاف|غير كافية|لا تكفي|لا يكفي)\s+(?:لتنفيذ|لاستقبال|لـ)?\s*(?:الطلبات?|الطلب|عمليات الشراء)?/g,
+    /(?:نفد|نفدت|نفذ|نفذت)\s+(?:من\s+)?(?:المخزون|الكمية|الكميه|المنتج|القطع)/g,
+    /(?:غير متوفر|غير متاحة?|غير متاح|غير قابل للشراء|غير قابلة للشراء|لا يمكن شراؤه|لا يمكن شرائها)\s*(?:للشراء)?(?:\s+(?:الان|حاليا|في الوقت الحالي))?/g,
+    /(?:لا يمكن شراء|لا يمكن شراؤه|لا يمكن شراؤها)\s+(?:المنتج\s+)?(?:الان|حاليا|في الوقت الحالي)?/g,
+    /\b(?:out of stock|sold out|unavailable|not available)\b/g
+  ];
+  const availablePatterns=[
+    /(?:متوفر|متوفرة|متاح|متاحة)\s+(?:للشراء|حاليا|الان|في المخزون|في المستودع)/g,
+    /(?:يمكن|يستطيع)\s+(?:للعميل\s+)?(?:طلب|شراء)\s+(?:المنتج|المنتج حاليا)?(?:\s+(?:الان|حاليا))?/g,
+    /(?:جاهز|جاهزة)\s+للشحن/g,
+    /(?:كمية|وحدات|قطع)\s+(?:جاهزة|متاحة)\s+(?:للبيع|للشحن)/g,
+    /(?:تنفيذ|استقبال)\s+الطلبات\s+(?:فورا|حاليا|الان)/g,
+    /\b(?:available now|in stock|ready to ship|buy now|order now)\b/g
+  ];
+
+  const hasPreorderContext=/(?:طلب مسبق|الطلب المسبق|حجز مسبق|عند توفره|عند وصول الشحنة|الشهر القادم|الدفعة القادمة)/.test(description);
+  const hasVariantContext=/(?:اللون|الوان|الوان|مقاس|مقاسات|اصدار|نسخة|سعة|حجم)/.test(description)
+    && /(?:الوان اخرى|الالوان الاخرى|بقية الالوان|مقاسات اخرى|المقاسات الاخرى|بقية المقاسات|اصدارات اخرى|النسخ الاخرى)/.test(description);
+
+  const collect=(patterns,kind)=>{
+    const matches=[];
+    for(const pattern of patterns){
+      pattern.lastIndex=0;
+      let match;
+      while((match=pattern.exec(description))!==null){
+        const index=match.index;
+        const before=description.slice(Math.max(0,index-34),index);
+        const after=description.slice(index+match[0].length,Math.min(description.length,index+match[0].length+34));
+        const negated=kind==="available"
+          ? /(?:غير|ليس|ليست|لم|لن|لا|ما)\s*$/.test(before)
+          : /(?:لم|لن|لا|ما)\s*$/.test(before);
+        if(negated) continue;
+
+        const variantScoped=hasVariantContext
+          && /(?:اللون|الوان|مقاس|مقاسات|اصدار|نسخة|سعة|حجم)/.test(before)
+          && /(?:اخرى|الاخرى|بقية)/.test(description);
+        if(variantScoped) continue;
+
+        const preOrderOnly=hasPreorderContext
+          && kind==="available"
+          && /(?:طلب مسبق|الطلب المسبق|حجز مسبق)/.test(description);
+        if(preOrderOnly) continue;
+
+        matches.push(match[0]);
+      }
+    }
+    return [...new Set(matches)];
+  };
+
+  const unavailable=collect(unavailablePatterns,"unavailable");
+  const available=collect(availablePatterns,"available");
   const findings=[];
   if(status==="غير متوفر" && available.length){
     findings.push({
-      message:"حالة المنتج «غير متوفر» بينما الوصف يتضمن عبارة توحي بأنه متاح للشراء.",
+      message:"حالة المنتج «غير متوفر» بينما يتضمن الوصف دليلاً على وجود كمية متاحة للبيع أو الشحن حالياً.",
       evidence:available.slice(0,3).join("، "),
-      confidence:"مرتفعة"
+      confidence:"متوسطة"
     });
   }
   if(status==="متوفر" && unavailable.length){
     findings.push({
-      message:"حالة المنتج «متوفر» بينما الوصف يتضمن عبارة تفيد بعدم التوفر أو نفاد المخزون.",
+      message:"حالة المنتج «متوفر» بينما يتضمن الوصف دليلاً على عدم وجود كمية قابلة للبيع أو تعذر الشراء حالياً.",
       evidence:unavailable.slice(0,3).join("، "),
-      confidence:"مرتفعة"
+      confidence:"متوسطة"
     });
   }
   return findings;
