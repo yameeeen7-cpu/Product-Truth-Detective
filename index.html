@@ -116,6 +116,42 @@ Product B,900,900 Saudi riyals,متوفر,https://example.com/b.jpg,SAR</pre>
 </section>
 
 
+
+<section id="naturalLanguageBulkSection">
+<h2>✍️ فحص عدة منتجات من رسالة كتابية</h2>
+<p>الصق رسالة عادية بالعربية تتضمن بيانات المنتجات. افصل بين المنتجات بسطر يحتوي على ---، أو ابدأ كل منتج بعنوان مستقل مثل «المنتج الأول:».</p>
+<label for="messageDefaultCurrency">العملة الافتراضية للمنتجات (اختياري)</label>
+<select id="messageDefaultCurrency">
+<option value="">لم تُحدد العملة</option>
+<option value="USD">الدولار الأمريكي (USD)</option>
+<option value="EUR">اليورو (EUR)</option>
+<option value="SAR">الريال السعودي (SAR)</option>
+<option value="KWD">الدينار الكويتي (KWD)</option>
+<option value="RUB">الروبل الروسي (RUB)</option>
+<option value="CNY">اليوان الصيني (CNY)</option>
+</select>
+<label for="naturalLanguagePaste">رسالة المنتجات</label>
+<textarea id="naturalLanguagePaste" dir="auto" style="direction:rtl;text-align:right;min-height:230px" placeholder="المنتج الأول:
+اسم المنتج: قميص قطني
+السعر: 250
+العملة: USD
+الوصف: قميص قطني مريح مناسب للاستخدام اليومي.
+حالة التوفر: متوفر
+رابط الصورة: https://example.com/shirt.jpg
+---
+المنتج الثاني:
+اسم المنتج: حذاء رياضي
+السعر: 500
+الوصف: حذاء رياضي خفيف ومناسب للمشي اليومي.
+حالة التوفر: غير متوفر
+رابط الصورة: https://example.com/shoes.jpg"></textarea>
+<p class="small">الحقول: اسم المنتج، السعر، الوصف، حالة التوفر، ورابط الصورة. العملة اختيارية؛ إذا لم تكتبها للمنتج فستُستخدم العملة الافتراضية. يمكن فحص حتى 100 منتج.</p>
+<button type="button" onclick="checkNaturalLanguageBulk()">افحص المنتجات المكتوبة</button>
+<div id="naturalLanguageResult" class="result" hidden></div>
+<button id="downloadNaturalLanguageReport" type="button" onclick="downloadCSVReport()" hidden>⬇️ تحميل تقرير الفحص CSV</button>
+</section>
+
+
 <section id="qualityReportSection">
 <h2>وثيقة الفحص والاعتماد</h2>
 <p>تتضمن هذه الوثيقة نتائج اختبارات نسخة البرنامج التي تم اعتمادها قبل التوزيع. لا يحتاج المستخدم إلى إعادة تشغيل الاختبارات.</p>
@@ -478,6 +514,123 @@ function csvEscape(value){
   let text=String(value ?? "");
   if(/^[\s]*[=+@\-\t\r]/.test(text)) text="'"+text;
   return '"' + text.replace(/"/g,'""') + '"';
+}
+
+
+function splitNaturalLanguageProducts(raw){
+  const normalized=String(raw ?? "").replace(/\\r\\n?/g,"\\n").trim();
+  if(!normalized) throw new Error("يرجى لصق رسالة المنتجات أولاً.");
+  const lines=normalized.split("\\n");
+  const blocks=[];
+  let current=[];
+  const flush=()=>{if(current.some(line=>line.trim())) blocks.push(current);current=[];};
+  for(const line of lines){
+    if(/^\\s*---+\\s*$/.test(line)){flush();continue;}
+    if(/^\\s*المنتج(?:\\s+[\\p{L}\\p{N}]+)?\\s*:/u.test(line) && current.some(x=>/^\\s*(?:اسم المنتج|الاسم|السعر)\\s*[:：]/u.test(x))){
+      flush();
+    }
+    current.push(line);
+  }
+  flush();
+  return blocks;
+}
+function parseNaturalLanguageProduct(lines,index,defaultCurrency){
+  const product={name:"",price:"",currency:"",description:"",availability:"",image:""};
+  const aliases={
+    name:/^(?:اسم المنتج|اسم|الاسم)\\s*[:：]\\s*/iu,
+    price:/^(?:السعر|الثمن)\\s*[:：]\\s*/iu,
+    currency:/^(?:العملة|عملة السعر)\\s*[:：]\\s*/iu,
+    description:/^(?:وصف المنتج|الوصف|وصف)\\s*[:：]\\s*/iu,
+    availability:/^(?:حالة التوفر|التوفر|الحالة)\\s*[:：]\\s*/iu,
+    image:/^(?:رابط صورة المنتج|رابط الصورة|الصورة)\\s*[:：]\\s*/iu
+  };
+  let activeField="";
+  for(let line of lines){
+    line=line.trim();
+    if(!line) continue;
+    const heading=line.match(/^المنتج(?:\\s+[\\p{L}\\p{N}]+)?\\s*[:：]\\s*(.*)$/iu);
+    if(heading){
+      if(heading[1].trim() && !product.name) product.name=heading[1].trim();
+      activeField="";
+      continue;
+    }
+    let matched=false;
+    for(const [field,pattern] of Object.entries(aliases)){
+      if(pattern.test(line)){
+        product[field]=line.replace(pattern,"").trim();
+        activeField=field;
+        matched=true;
+        break;
+      }
+    }
+    if(!matched && activeField==="description"){
+      product.description+=(product.description?" ":"")+line;
+    }else if(!matched && !product.name && !line.includes(":") && !line.includes("：")){
+      product.name=line;
+    }
+  }
+  if(!product.currency) product.currency=String(defaultCurrency || "").trim().toUpperCase();
+  product.availability=product.availability.trim();
+  if(["متاح","متاحة","متوفره","متوفرة"].includes(product.availability)) product.availability="متوفر";
+  if(["غير متاح","غير متاحة","غير متوفره","غير متوفرة","نفد المخزون"].includes(product.availability)) product.availability="غير متوفر";
+  if(product.currency) product.currency=product.currency.toUpperCase();
+  return product;
+}
+function analyzeNaturalLanguageText(raw,defaultCurrency){
+  const blocks=splitNaturalLanguageProducts(raw);
+  if(!blocks.length) throw new Error("لم أتمكن من العثور على بيانات منتجات. استخدم تسميات الحقول الموضحة في المثال.");
+  if(blocks.length>100) throw new Error("الرسالة تحتوي على "+blocks.length+" منتجاً. الحد الأقصى هو 100 منتج.");
+  const supported=["USD","EUR","SAR","KWD","RUB","CNY"];
+  let totalErrors=0,totalWarnings=0,good=0;
+  const items=blocks.map((lines,index)=>{
+    const product=parseNaturalLanguageProduct(lines,index,defaultCurrency);
+    const validation=validateProduct(product);
+    if(product.currency && !supported.includes(product.currency)){
+      validation.errors.push("رمز العملة غير مدعوم؛ استخدم USD أو EUR أو SAR أو KWD أو RUB أو CNY.");
+    }
+    const contradictions=[...detectContradictions(product),...detectPriceContradictions(product)];
+    totalErrors+=validation.errors.length;
+    totalWarnings+=validation.warnings.length+contradictions.length;
+    if(!validation.errors.length && !validation.warnings.length && !contradictions.length) good++;
+    return {row:index+1,product,validation,contradictions};
+  });
+  const reportRows=items.map(item=>({
+    row:item.row,name:item.product.name,price:item.product.price,currency:item.product.currency,
+    status:getProductReviewStatus(item.validation,item.contradictions),
+    errors:item.validation.errors.join(" | "),
+    warnings:item.validation.warnings.join(" | "),
+    contradictions:item.contradictions.map(x=>x.message+" الدليل: "+x.evidence+" (الثقة: "+x.confidence+")").join(" | ")
+  }));
+  return {items,reportRows,totalErrors,totalWarnings,good,productCount:blocks.length};
+}
+function checkNaturalLanguageBulk(){
+  const output=document.getElementById("naturalLanguageResult");
+  const downloadButton=document.getElementById("downloadNaturalLanguageReport");
+  downloadButton.hidden=true;
+  csvReportRows=[];
+  try{
+    const analysis=analyzeNaturalLanguageText(
+      document.getElementById("naturalLanguagePaste").value,
+      document.getElementById("messageDefaultCurrency").value
+    );
+    csvReportRows=analysis.reportRows;
+    let details="";
+    analysis.items.forEach(item=>{
+      if(item.validation.errors.length || item.validation.warnings.length || item.contradictions.length){
+        details+='<div class="result"><b>المنتج رقم '+item.row+': '+escapeHTML(item.product.name || "اسم غير محدد")+'</b>';
+        item.validation.errors.forEach(x=>details+='<p class="bad">❌ '+escapeHTML(x)+'</p>');
+        item.validation.warnings.forEach(x=>details+='<p class="warn">⚠️ '+escapeHTML(x)+'</p>');
+        item.contradictions.forEach(x=>details+='<div class="result"><p class="warn">⚠️ '+escapeHTML(x.message)+'</p><p>الدليل: <b>'+escapeHTML(x.evidence)+'</b></p><p>درجة الثقة: <b>'+escapeHTML(x.confidence)+'</b></p><p class="small">تنبيه للمراجعة فقط؛ لا يحدث أي تعديل تلقائي.</p></div>');
+        details+="</div>";
+      }
+    });
+    let html='<h3>تقرير الفحص الكتابي</h3><p><b>عدد المنتجات: '+analysis.productCount+'</b></p><p class="good">المنتجات السليمة: '+analysis.good+'</p><p class="bad">إجمالي المشكلات: '+analysis.totalErrors+'</p><p class="warn">إجمالي التنبيهات: '+analysis.totalWarnings+'</p>';
+    html+=details?'<h3>تفاصيل المنتجات التي تحتاج إلى مراجعة</h3>'+details:'<p class="good">✅ جميع المنتجات اجتازت الفحوصات الأساسية.</p>';
+    showResult(output,html);
+    downloadButton.hidden=false;
+  }catch(error){
+    showResult(output,'<p class="bad">'+escapeHTML(error.message || "تعذر تحليل الرسالة. تحقق من تسميات الحقول والفواصل بين المنتجات.")+'</p>');
+  }
 }
 
 function downloadCSVReport(){
