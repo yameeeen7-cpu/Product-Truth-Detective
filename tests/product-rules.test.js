@@ -103,3 +103,12 @@ test("يهرب أسماء الأعمدة غير الموثوقة قبل عرضه
   const escaped = sandbox.escapeHTML('<img src=x onerror="alert(1)">');
   assert.equal(escaped, '&lt;img src=x onerror=&quot;alert(1)&quot;&gt;');
 });
+
+test("يهرب أسماء الأعمدة المفقودة قبل عرضها في HTML", () => {
+  assert.match(html, /escapeHTML\\(missing\\.join\\(", "\\)\\)/);
+  const maliciousHeader = '<svg onload="alert(1)">';
+  assert.equal(
+    sandbox.escapeHTML(maliciousHeader),
+    '&lt;svg onload=&quot;alert(1)&quot;&gt;'
+  );
+});
