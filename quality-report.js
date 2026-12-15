@@ -4,14 +4,14 @@ window.PRODUCT_QUALITY_REPORT = {
   "status": "passed",
   "product": "Product Truth Detective",
   "version": "إصدار التحقق الشامل وحزمة التسليم",
-  "testedCommit": "f25752d49b62643c2b43b83c2caf89badca18635",
-  "testDateUTC": "2026-12-15T22:53:49Z",
-  "internalTestsTotal": 36,
-  "internalTestsPassed": 36,
+  "testedCommit": "58602f61f97bf89a0720ce90aaaba14f09935244",
+  "testDateUTC": "2026-12-15T23:28:42Z",
+  "internalTestsTotal": 37,
+  "internalTestsPassed": 37,
   "internalTestsFailed": 0,
-  "automationStatus": "ناجحة — اجتازت النسخة المختبرة 103 من 103 اختبارات آلية، دون اختبارات فاشلة. تتضمن المجموعة تشغيل الاختبارات الداخلية الـ36 كاملة، إلى جانب اختبارات CSV والرسائل المكتوبة وفحص الصور والتقارير والأمان.",
-  "workflowRunId": 49668033112,
-  "workflowUrl": "https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49668033112",
+  "automationStatus": "ناجحة — اجتازت النسخة المختبرة 106 من 106 اختبارات آلية، دون اختبارات فاشلة. تتضمن المجموعة تشغيل الاختبارات الداخلية الـ37 كاملة، إلى جانب اختبارات CSV والرسائل المكتوبة وفحص الصور والتقارير والأمان.",
+  "workflowRunId": 49674082471,
+  "workflowUrl": "https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49674082471",
   "tests": [
     {
       "name": "الفردي: قبول منتج سليم",
@@ -94,6 +94,10 @@ window.PRODUCT_QUALITY_REPORT = {
       "status": "ناجح"
     },
     {
+      "name": "العملة: دعم EGP وGBP وAED",
+      "status": "ناجح"
+    },
+    {
       "name": "CSV: قراءة رأس الملف والصفوف",
       "status": "ناجح"
     },
@@ -142,11 +146,11 @@ window.PRODUCT_QUALITY_REPORT = {
       "status": "ناجح"
     },
     {
-      "name": "CSV الجماعي: قبول الحد الأقصى 100 منتج",
+      "name": "CSV الجماعي: قبول الحد الأقصى 500 منتج",
       "status": "ناجح"
     },
     {
-      "name": "CSV الجماعي: رفض 101 منتج",
+      "name": "CSV الجماعي: رفض 501 منتج",
       "status": "ناجح"
     },
     {
@@ -163,8 +167,8 @@ window.PRODUCT_QUALITY_REPORT = {
     "كشف تناقضات التوفر والوصف",
     "كشف تناقضات الأسعار والعملات المدعومة",
     "قراءة ملفات CSV والاقتباسات والأسطر الجديدة",
-    "الفحص الجماعي وحد 100 منتج ورفض 101 منتج",
-    "رفع ملفات CSV حتى 100 منتج ورفض تجاوز الحد",
+    "الفحص الجماعي وحد 500 منتج ورفض 501 منتج",
+    "رفع ملفات CSV حتى 500 منتج ورفض تجاوز الحد",
     "حماية تصدير CSV من الصيغ وتهريب HTML",
     "فحص تحميل الصور فعلياً من المتصفح وقياس الأبعاد",
     "رصد فشل تحميل الصورة وانتهاء المهلة والروابط غير الصالحة",
