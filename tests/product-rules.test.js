@@ -801,7 +801,7 @@ test("يرفض صيغة رابط الصورة غير الصالحة قبل مح�
 
 test("يضيف فشل تحميل الصورة إلى تحذيرات التقرير الجماعي", () => {
   const analysis = sandbox.analyzeCSVText(
-    "name,price,description,availability,image\\nA,250,Premium cotton shirt with durable fabric,متوفر,https://example.com/a.jpg",
+    ["name,price,description,availability,image","A,250,Premium cotton shirt with durable fabric,متوفر,https://example.com/a.jpg"].join("\n"),
     ""
   );
   sandbox.appendImageCheckToAnalysis(analysis, [{status:"failed",message:"تعذر التحميل"}]);
