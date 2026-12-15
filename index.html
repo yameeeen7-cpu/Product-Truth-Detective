@@ -518,15 +518,15 @@ function csvEscape(value){
 
 
 function splitNaturalLanguageProducts(raw){
-  const normalized=String(raw ?? "").replace(/\\r\\n?/g,"\\n").trim();
+  const normalized=String(raw ?? "").replace(/\r\n?/g,"\n").trim();
   if(!normalized) throw new Error("يرجى لصق رسالة المنتجات أولاً.");
-  const lines=normalized.split("\\n");
+  const lines=normalized.split("\n");
   const blocks=[];
   let current=[];
   const flush=()=>{if(current.some(line=>line.trim())) blocks.push(current);current=[];};
   for(const line of lines){
-    if(/^\\s*---+\\s*$/.test(line)){flush();continue;}
-    if(/^\\s*المنتج(?:\\s+[\\p{L}\\p{N}]+)?\\s*:/u.test(line) && current.some(x=>/^\\s*(?:اسم المنتج|الاسم|السعر)\\s*[:：]/u.test(x))){
+    if(/^\s*---+\s*$/.test(line)){flush();continue;}
+    if(/^\s*المنتج(?:\s+[\p{L}\p{N}]+)?\s*[:：]/u.test(line) && current.some(x=>/^\s*(?:اسم المنتج|الاسم|السعر)\s*[:：]/u.test(x))){
       flush();
     }
     current.push(line);
@@ -534,21 +534,21 @@ function splitNaturalLanguageProducts(raw){
   flush();
   return blocks;
 }
-function parseNaturalLanguageProduct(lines,index,defaultCurrency){
+function parseNaturalLanguageProduct(lines,defaultCurrency){
   const product={name:"",price:"",currency:"",description:"",availability:"",image:""};
   const aliases={
-    name:/^(?:اسم المنتج|اسم|الاسم)\\s*[:：]\\s*/iu,
-    price:/^(?:السعر|الثمن)\\s*[:：]\\s*/iu,
-    currency:/^(?:العملة|عملة السعر)\\s*[:：]\\s*/iu,
-    description:/^(?:وصف المنتج|الوصف|وصف)\\s*[:：]\\s*/iu,
-    availability:/^(?:حالة التوفر|التوفر|الحالة)\\s*[:：]\\s*/iu,
-    image:/^(?:رابط صورة المنتج|رابط الصورة|الصورة)\\s*[:：]\\s*/iu
+    name:/^(?:اسم المنتج|اسم|الاسم)\s*[:：]\s*/iu,
+    price:/^(?:السعر|الثمن)\s*[:：]\s*/iu,
+    currency:/^(?:العملة|عملة السعر)\s*[:：]\s*/iu,
+    description:/^(?:وصف المنتج|الوصف|وصف)\s*[:：]\s*/iu,
+    availability:/^(?:حالة التوفر|التوفر|الحالة)\s*[:：]\s*/iu,
+    image:/^(?:رابط صورة المنتج|رابط الصورة|الصورة)\s*[:：]\s*/iu
   };
   let activeField="";
   for(let line of lines){
     line=line.trim();
     if(!line) continue;
-    const heading=line.match(/^المنتج(?:\\s+[\\p{L}\\p{N}]+)?\\s*[:：]\\s*(.*)$/iu);
+    const heading=line.match(/^المنتج(?:\s+[\p{L}\p{N}]+)?\s*[:：]\s*(.*)$/iu);
     if(heading){
       if(heading[1].trim() && !product.name) product.name=heading[1].trim();
       activeField="";
@@ -583,7 +583,7 @@ function analyzeNaturalLanguageText(raw,defaultCurrency){
   const supported=["USD","EUR","SAR","KWD","RUB","CNY"];
   let totalErrors=0,totalWarnings=0,good=0;
   const items=blocks.map((lines,index)=>{
-    const product=parseNaturalLanguageProduct(lines,index,defaultCurrency);
+    const product=parseNaturalLanguageProduct(lines,defaultCurrency);
     const validation=validateProduct(product);
     if(product.currency && !supported.includes(product.currency)){
       validation.errors.push("رمز العملة غير مدعوم؛ استخدم USD أو EUR أو SAR أو KWD أو RUB أو CNY.");
