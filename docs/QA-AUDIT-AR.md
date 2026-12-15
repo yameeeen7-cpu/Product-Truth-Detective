@@ -5,12 +5,12 @@
 ## تعريف النسخة المختبرة
 - المستودع: `yameeeen7-cpu/Product-Truth-Detective`
 - الفرع: `final-release-audit`
-- معرّف الالتزام المختبَر: `b380a5e335adcebff53cafba2333bdf8842b6c42`
+- معرّف الالتزام المختبَر: `f25752d49b62643c2b43b83c2caf89badca18635`
 - إصدار محلل الرسائل: `2026.12.15-arabic-ordinal-template-1`
-- تاريخ تشغيل الاختبارات: 15 ديسمبر 2026، 22:52:50 UTC.
+- تاريخ تشغيل الاختبارات: 15 ديسمبر 2026، 22:53:49 UTC.
 - الاختبارات الآلية: **103 ناجحة من 103، صفر فاشلة**.
-- سجل الاختبارات التفصيلي: [GitHub Actions — Run #49667862042](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49667862042).
-- بناء حزمة التسليم: [GitHub Actions — Run #49667862051](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49667862051).
+- سجل الاختبارات التفصيلي: [GitHub Actions — Run #49668033112](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49667862042).
+- بناء حزمة التسليم: [GitHub Actions — Run #49668033175](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49667862051).
 - الاختبارات الداخلية: **36 من 36 ناجحة**، ويتم تشغيلها الآن ضمن مجموعة CI بدلاً من الاكتفاء بفحص صياغة ملفها.
 
 ## الوظائف المتاحة في هذا الإصدار
