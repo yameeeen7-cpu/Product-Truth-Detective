@@ -363,3 +363,83 @@ test("reports a product as requiring review when it has errors or warnings", () 
     "يحتاج إلى مراجعة"
   );
 });
+
+
+function createCsvUiHarness(csvText, defaultCurrency = "") {
+  const elements = {
+    csvFile: {
+      files: [{
+        name: "products.csv",
+        text: async () => csvText
+      }]
+    },
+    csvResult: { hidden: true, innerHTML: "" },
+    downloadReport: { hidden: false },
+    csvDefaultCurrency: { value: defaultCurrency }
+  };
+  const context = {
+    URL,
+    document: {
+      getElementById: id => elements[id]
+    }
+  };
+  vm.runInNewContext(match[1], context);
+  return { context, elements };
+}
+
+function makeCsvProductRow(name = "Cotton shirt", currency = "") {
+  return [
+    name,
+    "250",
+    "A comfortable cotton shirt made for everyday use.",
+    "متوفر",
+    "https://example.com/product.jpg",
+    currency
+  ];
+}
+
+test("accepts exactly 100 product rows in CSV", async () => {
+  const header = "name,price,description,availability,image,currency";
+  const rows = Array.from({ length: 100 }, (_, i) => makeCsvProductRow(`Product ${i + 1}`).join(","));
+  const harness = createCsvUiHarness([header, ...rows].join("\n"));
+  await harness.context.checkCSV();
+  assert.match(harness.elements.csvResult.innerHTML, /عدد المنتجات: 100/);
+  assert.equal(harness.elements.downloadReport.hidden, false);
+  assert.equal(harness.context.csvReportRows.length, 100);
+});
+
+test("rejects 101 product rows in CSV and does not expose a report download", async () => {
+  const header = "name,price,description,availability,image,currency";
+  const rows = Array.from({ length: 101 }, (_, i) => makeCsvProductRow(`Product ${i + 1}`).join(","));
+  const harness = createCsvUiHarness([header, ...rows].join("\n"));
+  await harness.context.checkCSV();
+  assert.match(harness.elements.csvResult.innerHTML, /الحد الأقصى هو 100/);
+  assert.equal(harness.elements.downloadReport.hidden, true);
+  assert.equal(harness.context.csvReportRows.length, 0);
+});
+
+test("uses row currency before the selected default CSV currency", async () => {
+  const header = "name,price,description,availability,image,currency";
+  const row = makeCsvProductRow("Currency priority", "SAR").join(",");
+  const harness = createCsvUiHarness([header, row].join("\n"), "USD");
+  await harness.context.checkCSV();
+  assert.equal(harness.context.csvReportRows[0].currency, "SAR");
+  assert.match(harness.context.csvReportRows[0].contradictions, /تختلف عن العملة المحددة/);
+});
+
+test("uses the selected default currency when the optional row currency is empty", async () => {
+  const header = "name,price,description,availability,image,currency";
+  const row = makeCsvProductRow("Default currency").join(",");
+  const harness = createCsvUiHarness([header, row].join("\n"), "USD");
+  await harness.context.checkCSV();
+  assert.equal(harness.context.csvReportRows[0].currency, "USD");
+});
+
+test("strips a UTF-8 BOM before validating CSV headers", async () => {
+  const header = "\uFEFFname,price,description,availability,image";
+  const row = makeCsvProductRow().slice(0, 5).join(",");
+  const harness = createCsvUiHarness([header, row].join("\n"));
+  await harness.context.checkCSV();
+  assert.match(harness.elements.csvResult.innerHTML, /عدد المنتجات: 1/);
+  assert.equal(harness.elements.downloadReport.hidden, false);
+});
