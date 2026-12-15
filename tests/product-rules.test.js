@@ -825,3 +825,12 @@ test("يحذر من الصور منخفضة الدقة بعد نجاح التح�
   assert.equal(result.status, "loaded");
   assert.ok(result.qualityWarnings.some(warning => /أقل من 300/.test(warning)));
 });
+
+test("يتضمن ملف CSV التجريبي صوراً محلية فعلية ضمن حزمة المشروع", () => {
+  const sample = fs.readFileSync("sample-data/sample-products.csv", "utf8");
+  for (const filename of ["sample-shirt.svg", "sample-headphones.svg"]) {
+    assert.ok(sample.includes("/sample-data/images/" + filename));
+    const svg = fs.readFileSync("sample-data/images/" + filename, "utf8");
+    assert.match(svg, /<svg[^>]+width="600"[^>]+height="600"/);
+  }
+});
