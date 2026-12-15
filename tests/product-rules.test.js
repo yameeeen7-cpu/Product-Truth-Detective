@@ -541,3 +541,30 @@ test("يخفي التقرير السابق عند اختيار امتداد غي
   assert.equal(harness.elements.downloadReport.hidden, true);
   assert.equal(vm.runInNewContext("csvReportRows", harness.context).length, 0);
 });
+
+
+test("يكتشف صياغة نفد من المخزون مع حالة متوفر", () => {
+  const findings = sandbox.detectContradictions({
+    availability: "متوفر",
+    description: "المنتج نفد من المخزون ولا يمكن طلبه حالياً."
+  });
+  assert.equal(findings.length, 1);
+  assert.match(findings[0].evidence, /نفد من المخزون/);
+});
+
+test("يكتشف صياغة متوفر في المستودع ويمكن طلبه الآن", () => {
+  const findings = sandbox.detectContradictions({
+    availability: "غير متوفر",
+    description: "متوفر في المستودع ويمكن طلبه الآن مع شحن خلال 24 ساعة."
+  });
+  assert.equal(findings.length, 1);
+  assert.match(findings[0].evidence, /متوفر في المستودع|يمكن طلبه الآن/);
+});
+
+test("لا يصنف العبارات المنفية صراحة على أنها توفر", () => {
+  const findings = sandbox.detectContradictions({
+    availability: "غير متوفر",
+    description: "المنتج غير متوفر في المستودع ولا يمكن طلبه الآن."
+  });
+  assert.equal(findings.length, 0);
+});
