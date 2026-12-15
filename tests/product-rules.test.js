@@ -1,3 +1,4 @@
+// Regression suite includes shared availability rules, expanded currency support, and 500-row batches.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
