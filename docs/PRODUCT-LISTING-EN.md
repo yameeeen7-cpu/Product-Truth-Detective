@@ -10,6 +10,7 @@ Product Truth Detective helps e-commerce operators review product records, catch
 
 - Validate one product record at a time.
 - Review CSV files containing up to 100 product rows per run, either by file upload or direct CSV text paste.
+- Review up to 100 products from a structured Arabic written message with separate product headings and labeled fields.
 - Check required product name, price, description, availability, and image URL fields.
 - Flag negative prices and warn about zero prices or very short descriptions.
 - Detect selected Arabic and English availability/description contradictions using explicit phrase rules.
@@ -39,7 +40,7 @@ The final downloadable package must be defined before this listing is published.
 
 ## Important limitations
 
-- The contradiction detector is rule-based and recognizes selected phrases; it is not a general semantic AI system.
+- The written-message parser and contradiction detector rely on supported labels, structure, and selected phrases; they are not general semantic AI systems.
 - Results may miss unfamiliar wording or require human interpretation.
 - Image validation checks URL syntax and HTTP/HTTPS protocol only. It does not confirm that an image loads, depicts the correct product, or is legally reusable.
 - The tool does not import from, synchronize with, or update Shopify or another store.
