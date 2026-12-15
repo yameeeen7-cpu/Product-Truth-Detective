@@ -22,7 +22,7 @@ Product Truth Detective helps store owners and e-commerce teams review product r
 - Export an Arabic CSV report with UTF-8 BOM and spreadsheet-formula-injection mitigation.
 - Keep the workflow review-oriented: findings are reported for human review; product data is not automatically changed.
 
-## Important scope and limitations
+## Commercial distribution and intellectual property\n\nThe official buyer ZIP is built with an obfuscated runtime bundle and excludes standalone readable parser and QA source files. This is a deterrent, not absolute copy protection: code delivered to a browser can still be analyzed. The current public GitHub repository and Pages demonstration expose their published files and must not be represented as a private source repository. See [the Arabic protection and distribution policy](docs/PROTECTION-AND-DISTRIBUTION-AR.md).\n\n## Important scope and limitations
 
 The contradiction detector currently uses defined phrase rules. It is not a general-purpose semantic AI system and may miss wording it does not recognize or flag context that requires human interpretation. Product image URLs are validated and then loaded by the user’s browser. The app reports load results and dimensions, and flags low-resolution or unusual-aspect images. Remote host restrictions and network policies can affect loading; a successful load does not prove the image matches the product or that the user owns its rights. General web-page HTTP status checks are not part of this browser-only build. The current GitHub Pages build is a public client-side web application, not an authenticated paid SaaS service.
 
