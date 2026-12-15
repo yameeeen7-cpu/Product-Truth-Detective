@@ -1,4 +1,4 @@
-var PTD_NATURAL_LANGUAGE_PARSER_VERSION = "2026.12.15-empty-fields-fix-1";
+var PTD_NATURAL_LANGUAGE_PARSER_VERSION = "2026.12.15-strict-price-fix-1";
 function splitNaturalLanguageProducts(raw){
   const normalized=String(raw ?? "").replace(/\r\n?/g,"\n").trim();
   if(!normalized) throw new Error("يرجى لصق رسالة المنتجات أولاً.");
@@ -30,12 +30,15 @@ function parseNaturalLanguageProduct(lines,defaultCurrency){
   let name=extract(["اسم المنتج","الاسم","اسم"]);
   if(!name&&heading) name=heading[1].trim();
   const rawPrice=extract(["السعر","الثمن"]);
-  const digits=rawPrice.replace(/[٠-٩۰-۹]/g,ch=>{
+  const normalizedPrice=rawPrice.replace(/[٠-٩۰-۹]/g,ch=>{
     const ar="٠١٢٣٤٥٦٧٨٩",fa="۰۱۲۳۴۵۶۷۸۹";
     return String(ar.includes(ch)?ar.indexOf(ch):fa.indexOf(ch));
-  });
-  const priceMatch=digits.match(/[+-]?\d[\d,]*(?:\.\d+)?/);
-  const price=priceMatch?priceMatch[0].replace(/,/g,""):rawPrice;
+  }).replace(/,/g,"").trim();
+  // Accept only a complete numeric value. Never salvage digits from mixed
+  // text such as "abc123", because that can turn invalid prices into valid ones.
+  const price=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalizedPrice)
+    ? normalizedPrice
+    : rawPrice;
   let currency=extract(["العملة","عملة السعر"]).toUpperCase();
   const currencyMap={"الدولار الأمريكي":"USD","دولار أمريكي":"USD","الدولار الامريكي":"USD","دولار امريكي":"USD","اليورو":"EUR","يورو":"EUR","الريال السعودي":"SAR","ريال سعودي":"SAR","الدينار الكويتي":"KWD","دينار كويتي":"KWD","الروبل الروسي":"RUB","روبل روسي":"RUB","اليوان الصيني":"CNY","يوان صيني":"CNY"};
   if(currency) currency=currencyMap[currency.toLowerCase()]||currency.match(/\b(?:USD|EUR|SAR|KWD|RUB|CNY)\b/i)?.[0]?.toUpperCase()||currency;
