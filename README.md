@@ -19,10 +19,15 @@ Product Truth Detective helps store owners and e-commerce teams review product r
 - Detect selected availability/description contradictions in Arabic and English using explicit phrase-matching rules.
 - Parse quoted CSV fields, escaped quotes, commas inside quoted fields, and embedded newlines.
 - Reject malformed CSV structures and inconsistent column counts.
-- Export an Arabic CSV report with UTF-8 BOM and spreadsheet-formula-injection mitigation.
+- Generate rule-based, actionable review suggestions for missing or invalid fields, short descriptions, image problems, and selected price or availability contradictions. Suggestions are advisory only and never modify product records.
+- Export an Arabic CSV report with UTF-8 BOM, spreadsheet-formula-injection mitigation, and a dedicated review-suggestions column.
 - Keep the workflow review-oriented: findings are reported for human review; product data is not automatically changed.
 
-## Commercial distribution and intellectual property\n\nThe official buyer ZIP is built with an obfuscated runtime bundle and excludes standalone readable parser and QA source files. This is a deterrent, not absolute copy protection: code delivered to a browser can still be analyzed. The current public GitHub repository and Pages demonstration expose their published files and must not be represented as a private source repository. See [the Arabic protection and distribution policy](docs/PROTECTION-AND-DISTRIBUTION-AR.md).\n\n## Important scope and limitations
+## Commercial distribution and intellectual property
+
+The official buyer ZIP is built with an obfuscated runtime bundle and excludes standalone readable parser and QA source files. This is a deterrent, not absolute copy protection: code delivered to a browser can still be analyzed. The current public GitHub repository and Pages demonstration expose their published files and must not be represented as a private source repository. See [the Arabic protection and distribution policy](docs/PROTECTION-AND-DISTRIBUTION-AR.md).
+
+## Important scope and limitations
 
 The contradiction detector currently uses defined phrase rules. It is not a general-purpose semantic AI system and may miss wording it does not recognize or flag context that requires human interpretation. Product image URLs are validated and then loaded by the user’s browser. The app reports load results and dimensions, and flags low-resolution or unusual-aspect images. Remote host restrictions and network policies can affect loading; a successful load does not prove the image matches the product or that the user owns its rights. General web-page HTTP status checks are not part of this browser-only build. The current GitHub Pages build is a public client-side web application, not an authenticated paid SaaS service.
 
@@ -71,6 +76,7 @@ Product Truth Detective أداة لمراجعة جودة بيانات المنت
 - اكتشاف بعض أخطاء بنية CSV وعدم تطابق عدد الأعمدة.
 - تصدير تقرير CSV عربي مع ترميز مناسب وإجراءات للحد من مخاطر حقن صيغ جداول البيانات.
 - عرض النتائج للمراجعة البشرية دون تعديل تلقائي لبيانات المنتجات.
+- تقديم اقتراحات عملية لمعالجة المشكلات والتنبيهات والتناقضات، وإظهارها في النتائج وتقارير CSV دون تعديل البيانات تلقائياً.
 
 ### حدود النسخة الحالية
 
