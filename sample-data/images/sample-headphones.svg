@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600" role="img" aria-labelledby="title desc">
+<title id="title">Sample wireless headphones</title><desc id="desc">A clean vector illustration of dark wireless headphones on a neutral background.</desc>
+<rect width="600" height="600" rx="36" fill="#f2f5f8"/>
+<ellipse cx="300" cy="482" rx="175" ry="24" fill="#dce3ea"/>
+<path d="M155 318V276C155 191 220 126 300 126S445 191 445 276V318" fill="none" stroke="#24364b" stroke-width="36" stroke-linecap="round"/>
+<path d="M154 284C154 205 219 143 300 143S446 205 446 284" fill="none" stroke="#71849a" stroke-width="9" stroke-linecap="round"/>
+<rect x="112" y="274" width="100" height="190" rx="42" fill="#24364b"/>
+<rect x="388" y="274" width="100" height="190" rx="42" fill="#24364b"/>
+<rect x="132" y="298" width="60" height="140" rx="26" fill="#435a73"/>
+<rect x="408" y="298" width="60" height="140" rx="26" fill="#435a73"/>
+<path d="M232 410Q300 446 368 410" fill="none" stroke="#9aa9b8" stroke-width="8" stroke-linecap="round"/>
+<text x="300" y="548" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" fill="#617185">SAMPLE PRODUCT IMAGE</text></svg>
