@@ -447,6 +447,14 @@ test("reports a product as requiring review when it has errors or warnings", () 
 });
 
 
+class MockImage {
+  set src(value) {
+    this.naturalWidth=640;
+    this.naturalHeight=480;
+    queueMicrotask(()=>this.onload && this.onload());
+  }
+}
+
 function createCsvUiHarness(csvText, defaultCurrency = "") {
   const elements = {
     csvFile: {
@@ -461,6 +469,9 @@ function createCsvUiHarness(csvText, defaultCurrency = "") {
   };
   const context = {
     URL,
+    Image: MockImage,
+    setTimeout,
+    clearTimeout,
     document: {
       getElementById: id => elements[id]
     }
