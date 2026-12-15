@@ -1,4 +1,4 @@
-var PTD_NATURAL_LANGUAGE_PARSER_VERSION = "2026.12.15-flexible-message-parser-3";
+var PTD_NATURAL_LANGUAGE_PARSER_VERSION = "2026.12.15-contextual-availability-fix-4";
 
 function cleanNaturalLanguageHeading(line){
   return String(line ?? "")
