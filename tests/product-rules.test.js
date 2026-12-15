@@ -461,5 +461,5 @@ test("يرفض محلل CSV المشترك الملف الذي يتجاوز 100 
   const script = html.match(/<script>([\s\S]*?)<\\/script>/)[1];
   const sandbox2 = { URL };
   vm.runInNewContext(script, sandbox2);
-  assert.throws(() => sandbox2.analyzeCSVText([header,...rows].join("\\n"), ""), /100/);
+  assert.throws(() => sandbox2.analyzeCSVText([header,...rows].join("\n"), ""), /100/);
 });
