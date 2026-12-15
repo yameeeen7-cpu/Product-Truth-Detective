@@ -105,7 +105,7 @@ test("يهرب أسماء الأعمدة غير الموثوقة قبل عرضه
 });
 
 test("يهرب أسماء الأعمدة المفقودة قبل عرضها في HTML", () => {
-  assert.ok(html.includes('escapeHTML(missing.join(", "))'));
+  assert.ok(html.includes("escapeHTML(error.message"));
   const maliciousHeader = '<svg onload="alert(1)">';
   assert.equal(
     sandbox.escapeHTML(maliciousHeader),
