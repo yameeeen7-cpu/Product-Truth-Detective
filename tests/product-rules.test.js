@@ -112,3 +112,49 @@ test("يهرب أسماء الأعمدة المفقودة قبل عرضها في
     '&lt;svg onload=&quot;alert(1)&quot;&gt;'
   );
 });
+
+
+test("يرفض السعر السالب ويحذر من السعر الصفري", () => {
+  const base = {
+    name: "قميص قطني",
+    description: "قميص قطني عالي الجودة مناسب للاستخدام اليومي.",
+    availability: "متوفر",
+    image: "https://example.com/image.jpg"
+  };
+  assert.ok(sandbox.validateProduct({ ...base, price: "-1" }).errors.some(x => x.includes("سالب")));
+  assert.ok(sandbox.validateProduct({ ...base, price: "0" }).warnings.some(x => x.includes("صفراً")));
+});
+
+test("يرفض روابط الصور غير الآمنة وغير الصالحة", () => {
+  const base = {
+    name: "قميص قطني",
+    price: "100",
+    description: "قميص قطني عالي الجودة مناسب للاستخدام اليومي.",
+    availability: "متوفر"
+  };
+  for (const image of ["javascript:alert(1)", "data:image/png;base64,AA", "not-a-url"]) {
+    assert.ok(sandbox.validateProduct({ ...base, image }).errors.some(x => x.includes("رابط الصورة")));
+  }
+});
+
+test("يقبل روابط الصور عبر HTTP وHTTPS فقط", () => {
+  const base = {
+    name: "قميص قطني",
+    price: "100",
+    description: "قميص قطني عالي الجودة مناسب للاستخدام اليومي.",
+    availability: "متوفر"
+  };
+  for (const image of ["http://example.com/image.jpg", "https://example.com/image.jpg"]) {
+    assert.equal(sandbox.validateProduct({ ...base, image }).errors.length, 0);
+  }
+});
+
+test("يحمي خلايا CSV التي قد تُفسر كصيغ جداول بيانات", () => {
+  for (const value of ["=1+1", "+SUM(A1:A2)", "@SUM(A1:A2)", "-2", "  =1+1"]) {
+    assert.ok(sandbox.csvEscape(value).startsWith('"\''));
+  }
+});
+
+test("يهرب علامات الاقتباس والفواصل عند تصدير CSV", () => {
+  assert.equal(sandbox.csvEscape('منتج, "مميز"'), '"منتج, ""مميز"""');
+});
