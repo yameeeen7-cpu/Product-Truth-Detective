@@ -118,6 +118,11 @@
       ["العملة: قراءة الأرقام العربية", () => {
         assert(detectPriceContradictions(sampleProduct({currency:"USD",price:"250",description:"السعر ٣٠٠ دولار أمريكي"})).length > 0);
       }],
+      ["العملة: دعم EGP وGBP وAED", () => {
+        assert(detectPriceContradictions(sampleProduct({currency:"EGP",price:"250",description:"السعر 300 جنيه مصري"})).length > 0);
+        assert(detectPriceContradictions(sampleProduct({currency:"GBP",price:"250",description:"Price 300 GBP"})).length > 0);
+        assert(detectPriceContradictions(sampleProduct({currency:"AED",price:"250",description:"السعر 300 درهم إماراتي"})).length > 0);
+      }],
       ["CSV: قراءة رأس الملف والصفوف", () => {
         const rows = parseCSV("name,price\nA,10");
         equal(rows.length, 2);
