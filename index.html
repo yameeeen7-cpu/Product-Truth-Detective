@@ -60,16 +60,28 @@ button:hover{background:#105487}
 <div class="csv-help">
 <p><b>الأعمدة المطلوبة في ملف CSV:</b></p>
 <p dir="ltr"><b>name, price, description, availability, image</b></p>
-<p><b>إضافة العملة لكل منتج (اختياري):</b> أضف عموداً سادساً باسم <b dir="ltr">currency</b>، ثم اكتب رمز العملة المناسب في صف كل منتج. لا توجد قائمة اختيار للعملة في الفحص الجماعي؛ تحديد العملة يتم من داخل ملف CSV نفسه.</p>
-<p><b>رموز العملات المقبولة:</b></p>
-<p dir="ltr"><b>USD</b> — الدولار الأمريكي<br><b>EUR</b> — اليورو<br><b>SAR</b> — الريال السعودي<br><b>KWD</b> — الدينار الكويتي<br><b>RUB</b> — الروبل الروسي<br><b>CNY</b> — اليوان الصيني</p>
-<p><b>مثال على رأس الملف وصفّين من المنتجات:</b></p>
+<p><b>الأعمدة المطلوبة في ملف CSV:</b></p>
+<p dir="ltr"><b>name, price, description, availability, image</b></p>
+<p><b>العملة:</b> اختر عملة افتراضية من القائمة أدناه لتطبيقها على المنتجات التي لا تحتوي على عملة محددة في الملف. ويمكنك إضافة عمود اختياري باسم <b dir="ltr">currency</b> لتحديد عملة مختلفة لأي منتج؛ وعملة الصف تتقدم على العملة الافتراضية.</p>
+<p><b>العملات المتاحة:</b> USD الدولار الأمريكي، EUR اليورو، SAR الريال السعودي، KWD الدينار الكويتي، RUB الروبل الروسي، CNY اليوان الصيني.</p>
+<p><b>مثال:</b> إذا اخترت USD كعملة افتراضية، فستستخدم للصفوف التي تكون خانة currency فيها فارغة. أما الصف الذي يحتوي على SAR فسيُفحص بالريال السعودي.</p>
 <pre class="csv-example" dir="ltr">name,price,description,availability,image,currency
-Product A,250,250 US dollars,متوفر,https://example.com/a.jpg,USD
+Product A,250,250 US dollars,متوفر,https://example.com/a.jpg,
 Product B,900,900 Saudi riyals,متوفر,https://example.com/b.jpg,SAR</pre>
-<p class="small">يمكنك ترك العملة فارغة أو حذف عمود currency بالكامل إذا لم ترغب في تحديدها. الملفات القديمة ذات الأعمدة الخمسة تظل مدعومة، ولن يفترض النظام عملة تلقائياً.</p>
+<p class="small">يمكنك أيضاً ترك العملة الافتراضية دون تحديد، وعندها يجب تحديد عملة المنتجات التي تريد فحص تناقضات السعر والعملات لها. تظل ملفات CSV القديمة ذات الأعمدة الخمسة مدعومة.</p>
 </div>
+<label for="csvDefaultCurrency">تحديد العملة الافتراضية (اختياري)</label>
+<select id="csvDefaultCurrency">
+<option value="">لم تُحدد العملة</option>
+<option value="USD">الدولار الأمريكي (USD)</option>
+<option value="EUR">اليورو (EUR)</option>
+<option value="SAR">الريال السعودي (SAR)</option>
+<option value="KWD">الدينار الكويتي (KWD)</option>
+<option value="RUB">الروبل الروسي (RUB)</option>
+<option value="CNY">اليوان الصيني (CNY)</option>
+</select>
 <p class="small">يمكن فحص حتى 100 منتج في الملف الواحد.</p>
+<label for="csvFile">اختر ملف المنتجات (CSV)</label>
 <input type="file" id="csvFile" accept=".csv,text/csv">
 <button onclick="checkCSV()">افحص ملف المنتجات</button>
 <div id="csvResult" class="result" hidden></div>
@@ -393,9 +405,14 @@ async function checkCSV(){
       required.forEach(key=>{
         product[key]=row[headers.indexOf(key)] ?? "";
       });
-      product.currency=headers.includes("currency") ? (row[headers.indexOf("currency")] ?? "").trim().toUpperCase() : "";
-
+      const rowCurrency=headers.includes("currency") ? (row[headers.indexOf("currency")] ?? "").trim().toUpperCase() : "";
+      const defaultCurrency=document.getElementById("csvDefaultCurrency").value.trim().toUpperCase();
+      product.currency=rowCurrency || defaultCurrency;
+      const supportedCurrencies=["USD","EUR","SAR","KWD","RUB","CNY"];
       const result=validateProduct(product);
+      if(rowCurrency && !supportedCurrencies.includes(rowCurrency)){
+        result.errors.push("رمز العملة غير مدعوم في هذا الصف؛ استخدم USD أو EUR أو SAR أو KWD أو RUB أو CNY.");
+      }
       const contradictions=[...detectContradictions(product),...detectPriceContradictions(product)];
       totalErrors+=result.errors.length;
       totalWarnings+=result.warnings.length+contradictions.length;
