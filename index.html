@@ -195,7 +195,7 @@ function detectContradictions(p){
   ];
 
   const hasPreorderContext=/(?:طلب مسبق|الطلب المسبق|حجز مسبق|عند توفره|عند وصول الشحنة|الشهر القادم)/.test(description);
-  const hasOtherVariants=/(?:الالوان الاخرى|الوان اخرى|بقية الالوان|المقاسات الاخرى|مقاسات اخرى|بقية المقاسات|الاصدارات الاخرى|نسخ اخرى|بقية النسخ)/.test(description);
+  const hasOtherVariants=/(?:الالوان الاخري|الوان اخري|بقية الالوان|المقاسات الاخري|مقاسات اخري|بقية المقاسات|الاصدارات الاخري|نسخ اخري|بقية النسخ)/.test(description);
   const hasRegionalStock=/(?:المستودع الاقليمي|مستودع اقليمي|المخزون الاقليمي|مستودع اخر|مستودع آخر)/.test(description)
     && /(?:متاح|متاحة|متوفر|متوفرة|كمية)/.test(description);
   const hasReplenishment=/(?:وصلت|وصل|استلمنا|تم استلام)\s+(?:دفعة|شحنة|كمية)\s+(?:جديدة|حديثة)/.test(description)
