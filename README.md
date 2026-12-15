@@ -34,6 +34,7 @@ The contradiction detector currently uses defined phrase rules. It is not a gene
 - [Quality assurance report](docs/QA-AUDIT-AR.md)
 - [Seller release checklist](docs/SELLER-RELEASE-CHECKLIST-AR.md)
 - [Product listing copy](docs/PRODUCT-LISTING-EN.md)
+- [Commercial delivery model and optional services (Arabic)](docs/COMMERCIAL-DELIVERY-MODEL-AR.md)
 - [Sample CSV file](sample-data/sample-products.csv)
 - [Changelog](CHANGELOG.md)
 
@@ -74,6 +75,10 @@ Product Truth Detective أداة لمراجعة جودة بيانات المنت
 ### حدود النسخة الحالية
 
 يعتمد محلل الرسائل المكتوبة وكشف التناقضات على قواعد وصيغ وعبارات محددة، وليس على فهم دلالي شامل أو ذكاء اصطناعي عام. يختبر التطبيق تحميل صور المنتجات داخل المتصفح ويعرض أبعادها، وينبه إلى الصور منخفضة الدقة أو غير المعتادة في النسبة. قد تؤثر قيود الخادم أو الشبكة في التحميل، ولا يثبت نجاحه تطابق الصورة مع المنتج أو ملكيتها. لا يشمل هذا الإصدار فحص حالة HTTP العام لكل صفحة ويب. التطبيق الحالي منشور كواجهة عامة على GitHub Pages، ولا يتضمن حتى الآن نظام حسابات أو اشتراكات أو تحصيل مدفوعات.
+
+### نموذج التسليم التجاري
+
+النسخة الأساسية تعمل دون شراء خادم أو بوابة دفع أو اشتراك API. أي استضافة خاصة أو تكامل متجر أو نظام دفع أو تطوير إضافي خدمة اختيارية مستقلة، ولا تُطلب ولا تُحمّل تكلفتها للمشتري إلا بطلبه وموافقته المسبقة. راجع [نموذج التسليم التجاري](docs/COMMERCIAL-DELIVERY-MODEL-AR.md). وتظل حقوق المستهلك وشروط منصة البيع والقواعد الإلزامية نافذة.
 
 ### الملكية الفكرية
 

@@ -60,6 +60,10 @@ CSV upload requires these exact column names: `name, price, description, availab
 
 One perpetual, non-exclusive, non-transferable license for internal use by one business entity, subject to the included commercial end-user license and mandatory consumer rights. Separate legal entities require separate licenses.
 
+### Core delivery and optional services
+
+The included browser application can be used for its listed review functions without purchasing a server, domain, API subscription, or payment gateway. Private hosting, a server-side general URL checker, store/API integration, payment processing, license activation, and custom development are optional separate projects only if requested and approved by the buyer in advance. No external service fee is created merely by purchasing the core product. Mandatory consumer rights and marketplace rules remain unaffected.
+
 ### Seller setup
 
 Enter the selling price, supported payout details, platform-specific product category, tax information, and any platform-required refund/support terms in the selected marketplace's own listing form. Do not describe the product as a Shopify integration, a general-purpose URL scanner, or a paid authenticated SaaS service.
