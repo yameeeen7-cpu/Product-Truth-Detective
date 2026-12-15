@@ -4,11 +4,11 @@
 
 ## النسخة محل الفحص
 - الفرع: `release/sales-preparation`
-- رأس الفرع الحالي: `147344e43121c17becdfc72880c5331f7a195b6e`
+- رأس الفرع الحالي: `17ffd2411789b64d59874959235a66218b73609f`
 - طلب المراجعة: [PR #14](https://github.com/yameeeen7-cpu/Product-Truth-Detective/pull/14) — مفتوح ومسودة، ولم يُدمج في `main`.
-- تشغيل اختبارات قواعد المنتج على رأس طلب المراجعة: [Run #26](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49583569860) — ناجح.
-- تشغيل تجهيز حزمة المراجعة: [Run #26](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49583569860) — ناجح.
-- حزمة المراجعة الناتجة: [أثر CI](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49583569860) — متاح حتى 29 ديسمبر 2026 (وفق مدة الاحتفاظ الافتراضية البالغة 14 يوماً).
+- تشغيل اختبارات قواعد المنتج على رأس طلب المراجعة: [Run #39](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49583832326) — ناجح.
+- تشغيل تجهيز حزمة المراجعة: [Run #26](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49583832326) — ناجح.
+- حزمة المراجعة الناتجة: [أثر CI](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49583832326) — متاح حتى 29 ديسمبر 2026 (وفق مدة الاحتفاظ الافتراضية البالغة 14 يوماً).
 
 ## النتائج المثبتة
 - فحص صياغة JavaScript: ناجح.
