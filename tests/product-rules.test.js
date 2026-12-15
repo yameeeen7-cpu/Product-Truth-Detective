@@ -555,3 +555,30 @@ test("يعرض رسالة مفهومة عند محاولة فحص لصق فار�
   assert.match(harness.elements.csvResult.innerHTML, /يرجى لصق بيانات CSV أولاً/);
   assert.equal(harness.elements.downloadReport.hidden, true);
 });
+
+
+test("يخفي التقرير السابق عند عدم اختيار ملف CSV", async () => {
+  const header = "name,price,description,availability,image";
+  const row = makeCsvProductRow().slice(0, 5).join(",");
+  const harness = createCsvUiHarness([header, row].join("\n"));
+  await harness.context.checkCSV();
+  assert.equal(harness.elements.downloadReport.hidden, false);
+  harness.elements.csvFile.files = [];
+  await harness.context.checkCSV();
+  assert.match(harness.elements.csvResult.innerHTML, /يرجى اختيار ملف CSV أولاً/);
+  assert.equal(harness.elements.downloadReport.hidden, true);
+  assert.equal(vm.runInNewContext("csvReportRows", harness.context).length, 0);
+});
+
+test("يخفي التقرير السابق عند اختيار امتداد غير CSV", async () => {
+  const header = "name,price,description,availability,image";
+  const row = makeCsvProductRow().slice(0, 5).join(",");
+  const harness = createCsvUiHarness([header, row].join("\n"));
+  await harness.context.checkCSV();
+  assert.equal(harness.elements.downloadReport.hidden, false);
+  harness.elements.csvFile.files = [{ name: "products.txt", text: async () => "not csv" }];
+  await harness.context.checkCSV();
+  assert.match(harness.elements.csvResult.innerHTML, /يرجى اختيار ملف بصيغة CSV/);
+  assert.equal(harness.elements.downloadReport.hidden, true);
+  assert.equal(vm.runInNewContext("csvReportRows", harness.context).length, 0);
+});
