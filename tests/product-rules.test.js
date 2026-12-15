@@ -99,3 +99,7 @@ test("يسمح بمسافات بعد إغلاق الحقل المقتبس", () =
   assert.equal(rows[1][1], "وصف");
 });
 
+test("يهرب أسماء الأعمدة غير الموثوقة قبل عرضها في HTML", () => {
+  const escaped = sandbox.escapeHTML('<img src=x onerror="alert(1)">');
+  assert.equal(escaped, '&lt;img src=x onerror=&quot;alert(1)&quot;&gt;');
+});
