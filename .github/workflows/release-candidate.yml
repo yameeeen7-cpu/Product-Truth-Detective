@@ -40,7 +40,7 @@ jobs:
           rm -rf release-package
           mkdir -p release-package/Product-Truth-Detective/docs
           cp index.html natural-language-parser.js README.md CHANGELOG.md ownership.html quality-report.js LICENSE-COMMERCIAL.md release-package/Product-Truth-Detective/
-          cp docs/USER-GUIDE-AR.md docs/PRODUCT-LISTING-EN.md release-package/Product-Truth-Detective/docs/
+          cp docs/USER-GUIDE-AR.md docs/PRODUCT-LISTING-EN.md docs/QA-AUDIT-AR.md docs/FINAL-TEST-PLAN.md docs/PROOF-AND-USE-PROTOCOL-AR.md docs/SELLER-RELEASE-CHECKLIST-AR.md release-package/Product-Truth-Detective/docs/
           cp -r sample-data release-package/Product-Truth-Detective/
           cat > release-package/Product-Truth-Detective/RELEASE-INFO.txt <<EOF
           PRODUCT TRUTH DETECTIVE — DIGITAL RELEASE PACKAGE
@@ -57,7 +57,7 @@ jobs:
 
           Included files:
           - Browser application and written-message parser
-          - Arabic user guide and English product listing
+          - Arabic user guide, English/Arabic sales listing, QA audit, manual test plan, and usage/evidence protocol
           - Commercial end-user license
           - Sample CSV and bundled sample product images
           - Quality report, ownership notice, and changelog

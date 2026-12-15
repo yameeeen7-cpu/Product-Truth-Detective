@@ -1,56 +1,65 @@
-# Product Truth Detective — Product Listing Draft
+# Product Truth Detective — Commercial Product Listing
 
-> **A focused browser-based product-data quality checker for individual records and e-commerce catalogs.**
+## Product title
+Product Truth Detective — E-commerce Product Data Quality Checker
 
-## Overview
+## Short description
+Review product records, detect common data-entry errors and selected availability or price inconsistencies, verify product-image loading in the browser, and export an Arabic CSV report. Supports one product or batches of up to 100 products.
 
-Product Truth Detective helps e-commerce operators review product records, identify common data-entry errors, and flag selected inconsistencies before product information is published. The application runs in a modern browser and presents findings for review without changing store data.
+## Full description
 
-## Core capabilities
+Product Truth Detective is a browser-based quality-review tool for e-commerce product information. It helps store operators inspect product records before publishing or updating catalog content.
 
-- Validate an individual product record.
-- Review CSV files containing up to 100 product rows per run by uploading a CSV file.
-- Review up to 100 products from a structured Arabic written message pasted into the dedicated message field.
-- Check product names, prices, descriptions, and availability values.
-- Validate image URL formats and attempt an actual browser-side image load; report pixel dimensions, failed loads, timeouts, low-resolution images, and unusual aspect ratios.
-- Flag negative prices and provide warnings for zero prices or descriptions that are too short.
-- Detect selected Arabic and English availability/description contradictions using defined phrase rules.
-- Optionally compare stated prices and currencies when a supported currency is selected: USD, EUR, SAR, KWD, RUB, and CNY.
-- Parse quoted CSV fields, escaped quotation marks, commas, and line breaks inside quoted cells.
-- Export an Arabic CSV review report with UTF-8 BOM and spreadsheet-formula-injection mitigation.
+### What the product does
 
-## How it works
+- Reviews one product at a time.
+- Imports CSV files by upload and reviews up to 100 product rows per run.
+- Accepts a structured Arabic message pasted into the dedicated written-message field and reviews up to 100 products.
+- Checks product name, price, description, availability, and image URL fields.
+- Attempts to load product images directly in the browser, reports their pixel dimensions, and flags failed loads, timeouts, low-resolution images, and unusual aspect ratios.
+- Detects selected Arabic and English contradictions between availability status and description using defined phrase rules.
+- Optionally checks selected price and currency consistency for USD, EUR, SAR, KWD, RUB, and CNY.
+- Exports an Arabic CSV review report with UTF-8 BOM and defensive spreadsheet-formula handling.
+- Keeps all findings review-oriented; it does not automatically edit store records.
 
-1. Open the application in a current browser.
-2. Choose the workflow: one product, an uploaded CSV file, or a structured written message.
-3. Enter or provide the product data and run the review.
-4. Review the findings and export the report for batch reviews.
+### What is included
 
-**Input distinction:** CSV data is imported through file upload. The written-message field accepts pasted, structured product details; it is not a raw CSV paste/import field.
+- Product Truth Detective browser application.
+- Arabic user guide.
+- Sample CSV file and two sample product-image assets.
+- Commercial end-user license.
+- Quality assurance report and automated test evidence.
+- Manual test plan and use/evidence protocol.
+- Ownership notice and changelog.
+- Release checksum manifest.
 
-No store credentials are requested. The current application does not connect to Shopify or another e-commerce platform API, and it does not automatically modify product records.
+### How to use
 
-## Intended delivery
+1. Open the application in a current mobile or desktop browser with JavaScript enabled.
+2. Choose single-product review, CSV file upload, or written-message review.
+3. Enter or import product details.
+4. Run the review and inspect all errors, warnings, and image results.
+5. Export the CSV report for batch reviews.
 
-The downloadable release is to contain the complete browser application, its user guide, a sample CSV file, and the applicable buyer license. The final package and license must be approved before this listing is published as a live sales offer.
+### Input format
 
-## Requirements
+CSV upload requires these exact column names: `name, price, description, availability, image`. The optional `currency` column supports USD, EUR, SAR, KWD, RUB, and CNY. CSV is imported by file upload; the written-message box accepts structured product text, not raw CSV paste.
 
-- A current desktop or mobile browser with JavaScript enabled.
-- CSV files use the required columns: `name, price, description, availability, image`.
-- The optional `currency` column supports USD, EUR, SAR, KWD, RUB, and CNY.
-- Maximum 100 product rows per CSV review or structured written-message review.
+### Requirements and limits
 
-## Technical scope
+- Current mobile or desktop browser with JavaScript enabled.
+- Maximum 100 products per CSV or written-message batch.
+- Image checks run from the customer's browser. Network conditions and remote-server restrictions can prevent a load result from being confirmed.
+- The app checks product-image URLs; it does not perform server-side HTTP status checks for arbitrary web-page links.
+- Availability and price contradictions are detected using defined phrase rules, not general semantic understanding.
+- A successful image load does not prove that the image depicts the product or that the customer has usage rights.
+- The application does not connect to Shopify or another store API, does not automatically change store records, and does not include customer accounts, subscriptions, payment processing, or license-server activation.
+- The public demonstration and browser-delivered code are accessible to visitors; the public repository does not provide source-code confidentiality.
 
-- The written-message parser and contradiction detector use supported labels, structure, and defined phrases. They are deterministic rule-based checks, not a general semantic AI system.
-- Findings are intended to support human review; unfamiliar wording or ambiguous product context may require manual interpretation.
-- Image checks run in the customer’s browser and report whether the image loaded, its dimensions, and selected quality warnings. Remote hosting restrictions or network conditions can affect the result. A successful load does not prove that the image matches the product or that the user owns its rights.
-- The current browser-only build checks product image resources; it does not perform server-side HTTP status verification for arbitrary web-page links.
-- The application does not import from, synchronize with, or update Shopify or another store.
-- The current GitHub Pages demonstration is a public client-side application. Browser-delivered code can be inspected; the public demo is not a source-code protection mechanism.
-- The current build does not include user accounts, subscriptions, hosted databases, or payment processing.
+### License
 
-## Seller release preparation
+One perpetual, non-exclusive, non-transferable license for internal use by one business entity, subject to the included commercial end-user license and mandatory consumer rights. Separate legal entities require separate licenses.
 
-Before accepting orders, finalize the delivery package and buyer license, review third-party component licenses, select the distribution and source-protection model, and configure the chosen sales platform, payouts, refund terms, and support process. Product claims must match the exact delivered build.
+### Seller setup
+
+Enter the selling price, supported payout details, platform-specific product category, tax information, and any platform-required refund/support terms in the selected marketplace's own listing form. Do not describe the product as a Shopify integration, a general-purpose URL scanner, or a paid authenticated SaaS service.
