@@ -458,7 +458,7 @@ test("يرفض محلل CSV المشترك الملف الذي يتجاوز 100 
   const header = "name,price,description,availability,image";
   const rows = Array.from({length:101}, (_,i)=>"P"+i+",10,Long enough product description,متوفر,https://example.com/"+i+".jpg");
   assert.match(html, /function analyzeCSVText\(/);
-  const script = html.match(/<script>([\s\S]*?)<\\/script>/)[1];
+  const script = html.slice(html.indexOf("<script>") + 8, html.indexOf("</script>"));
   const sandbox2 = { URL };
   vm.runInNewContext(script, sandbox2);
   assert.throws(() => sandbox2.analyzeCSVText([header,...rows].join("\n"), ""), /100/);
