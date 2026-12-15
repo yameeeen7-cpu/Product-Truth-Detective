@@ -10,7 +10,7 @@ function cleanNaturalLanguageHeading(line){
 
 function naturalLanguageHeadingName(line){
   const cleaned=cleanNaturalLanguageHeading(line);
-  const match=cleaned.match(/^(?:[0-9٠-٩۰-۹]{1,3}\s*[.)、-]\s*|(?:المنتج|منتج)\s+(?:(?:رقم)\s*)?[\p{L}\d٠-٩۰-۹]+(?:\s*[:：-]\s*|\s*$))([^\n،,;؛]*)$/iu);
+  const match=cleaned.match(/^(?:[0-9٠-٩۰-۹]{1,3}\s*[.)、-]\s*|(?:المنتج|منتج)\s+(?:(?:رقم)\s*)?[\p{L}\d٠-٩۰-۹]+(?:\s*[:：-]\s*|\s*$))([^\n،,;؛]*)/iu);
   return match ? match[1].trim() : null;
 }
 
