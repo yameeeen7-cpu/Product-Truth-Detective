@@ -11,7 +11,8 @@ Product Truth Detective helps e-commerce operators review product records, ident
 - Validate an individual product record.
 - Review CSV files containing up to 100 product rows per run by uploading a CSV file.
 - Review up to 100 products from a structured Arabic written message pasted into the dedicated message field.
-- Check product names, prices, descriptions, availability values, and image URL formats.
+- Check product names, prices, descriptions, and availability values.
+- Validate image URL formats and attempt an actual browser-side image load; report pixel dimensions, failed loads, timeouts, low-resolution images, and unusual aspect ratios.
 - Flag negative prices and provide warnings for zero prices or descriptions that are too short.
 - Detect selected Arabic and English availability/description contradictions using defined phrase rules.
 - Optionally compare stated prices and currencies when a supported currency is selected: USD, EUR, SAR, KWD, RUB, and CNY.
@@ -44,7 +45,8 @@ The downloadable release is to contain the complete browser application, its use
 
 - The written-message parser and contradiction detector use supported labels, structure, and defined phrases. They are deterministic rule-based checks, not a general semantic AI system.
 - Findings are intended to support human review; unfamiliar wording or ambiguous product context may require manual interpretation.
-- Image validation checks URL format and HTTP/HTTPS protocol. It does not verify remote image availability, product-image accuracy, or image ownership.
+- Image checks run in the customer’s browser and report whether the image loaded, its dimensions, and selected quality warnings. Remote hosting restrictions or network conditions can affect the result. A successful load does not prove that the image matches the product or that the user owns its rights.
+- The current browser-only build checks product image resources; it does not perform server-side HTTP status verification for arbitrary web-page links.
 - The application does not import from, synchronize with, or update Shopify or another store.
 - The current GitHub Pages demonstration is a public client-side application. Browser-delivered code can be inspected; the public demo is not a source-code protection mechanism.
 - The current build does not include user accounts, subscriptions, hosted databases, or payment processing.
