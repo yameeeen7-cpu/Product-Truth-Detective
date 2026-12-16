@@ -70,6 +70,29 @@
       ["الفردي: رفض السعر غير الرقمي", () => {
         assert(validateProduct(sampleProduct({price:"abc"})).errors.some(x => x.includes("ليس رقماً")));
       }],
+      ["السعر: قبول فواصل الآلاف والكسور", () => {
+        equal(normalizePriceValue("1,250.50"), 1250.5);
+        equal(validateProduct(sampleProduct({price:"1,250.50"})).errors.length, 0);
+      }],
+      ["السعر: دعم الأرقام والفواصل العربية", () => {
+        equal(normalizePriceValue("١٬٢٥٠٫٥٠"), 1250.5);
+        equal(validateProduct(sampleProduct({price:"١٬٢٥٠٫٥٠"})).errors.length, 0);
+      }],
+      ["السعر: مطابقة السعر المنسق في تناقضات الوصف", () => {
+        const p = sampleProduct({price:"1,250.50",description:"Price 1,250.50 USD"});
+        equal(detectPriceContradictions(p).length, 0);
+      }],
+      ["اقتراحات المراجعة: تفسير السعر الصفري دون اشتراط سعر موجب", () => {
+        const p = sampleProduct({price:"0"});
+        const r = buildReviewSuggestions(validateProduct(p), [], null);
+        assert(r.some(x => x.includes("منتج مجاني")));
+        assert(!r.some(x => x.includes("رقم موجب")));
+      }],
+      ["اقتراحات المراجعة: إرشاد الرابط غير الصالح", () => {
+        const p = sampleProduct({image:"not-a-valid-url"});
+        const r = buildReviewSuggestions(validateProduct(p), [], {status:"invalid"});
+        assert(r.some(x => x.includes("صحح عنوان الصورة")));
+      }],
       ["الفردي: رفض السعر السالب", () => {
         assert(validateProduct(sampleProduct({price:"-1"})).errors.some(x => x.includes("سالب")));
       }],
