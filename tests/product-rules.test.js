@@ -269,6 +269,14 @@ test("يحمي خلايا CSV التي قد تُفسر كصيغ جداول بي�
 });
 
 
+test("يحافظ على الحماية عندما يبدأ اسم المنتج باقتباس مفرد قبل صيغة", () => {
+  const value = "'=HYPERLINK(\"https://example.com\",\"Open\")";
+  const escaped = sandbox.csvEscape(value);
+  assert.ok(escaped.startsWith('"\'=HYPERLINK('));
+  assert.ok(escaped.endsWith('"'));
+  assert.ok(escaped.includes('""https://example.com""'));
+});
+
 test("يؤخر إلغاء رابط تنزيل CSV حتى يبدأ التنزيل", () => {
   assert.ok(html.includes("setTimeout(() => URL.revokeObjectURL(url), 1000);"));
 });
