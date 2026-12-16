@@ -92,6 +92,18 @@ test("يعرض تحذيراً عند إدخال سعر صفري دون اعتب�
   assert.match(output, /السعر يساوي صفراً/);
 });
 
+test("يعرض رابط الصورة الفارغ مرة واحدة دون تنبيه تحميل مكرر", async () => {
+  const harness = createSingleProductHarness({ image: "" });
+  await harness.context.checkSingle();
+  const output = harness.elements.singleResult.innerHTML;
+  assert.match(output, /عدد المشكلات: 1/);
+  assert.match(output, /التنبيهات: 0/);
+  assert.match(output, /رابط صورة المنتج فارغ/);
+  assert.doesNotMatch(output, /فحص تحميل الصورة/);
+  assert.doesNotMatch(output, /⚠️ رابط الصورة فارغ/);
+  assert.equal((output.match(/أدخل رابط صورة مباشر/g) || []).length, 1);
+});
+
 test("يرفض رابط الصورة غير الصالح في الفحص الفردي", async () => {
   const harness = createSingleProductHarness({ image: "javascript:alert(1)" });
   await harness.context.checkSingle();
