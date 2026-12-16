@@ -69,6 +69,33 @@ test("يرفض الاسم الفارغ فعلياً في بيانات CSV", () =
   assert.equal(analysis.good, 0);
 });
 
+test("يميز فحص الصورة بين الرابط الفارغ والرابط غير الصالح", async () => {
+  const missing = await sandbox.inspectImageUrl("   ");
+  const invalid = await sandbox.inspectImageUrl("not-a-url");
+  assert.equal(missing.status, "missing");
+  assert.match(missing.message, /فارغ/);
+  assert.equal(invalid.status, "invalid");
+  assert.match(invalid.message, /غير صالحة/);
+});
+
+test("لا يحول الرابط الفارغ إلى تنبيه تحميل إضافي في تقرير CSV", () => {
+  const validation = { errors: ["رابط صورة المنتج فارغ."], warnings: [] };
+  const analysis = {
+    items: [{ validation, contradictions: [] }],
+    reportRows: [{ status: "يحتاج إلى مراجعة", warnings: "" }],
+    good: 0,
+    totalWarnings: 0
+  };
+  sandbox.appendImageCheckToAnalysis(analysis, [{
+    status: "missing",
+    message: "رابط الصورة فارغ؛ لم يتم إدخال رابط لفحصه."
+  }]);
+  assert.equal(validation.warnings.length, 0);
+  assert.equal(analysis.totalWarnings, 0);
+  assert.match(analysis.reportRows[0].imageCheck, /رابط الصورة فارغ/);
+  assert.equal(analysis.reportRows[0].status, "يحتاج إلى مراجعة");
+});
+
 test("لا يكرر اقتراح إصلاح رابط الصورة عندما يكون الحقل فارغاً", () => {
   const product = {
     name: "Cotton shirt",
