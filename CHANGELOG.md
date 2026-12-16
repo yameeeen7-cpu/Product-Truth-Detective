@@ -2,60 +2,28 @@
 
 All notable project changes will be documented here.
 
-## Verified improvements — 2026-12-16
+## 2026-12-16 — Verified main build
+- Published the approved premium dark/light interface refresh.
+- Kept the product workflow review-only; no automatic product changes were introduced.
+- Verified commit: `a0a202bf8110d25e1b3d5835469bb42fb9201df1`.
+- Product rules CI: 112/112 tests passed, 0 failed (Run #291).
+- Release package workflow: verification, ZIP creation, and artifact upload succeeded (Run #216).
+
+## 2026-12-16 — Product capability updates
 - Added formatted price parsing for valid thousands separators, decimal fractions, and Arabic/Persian numerals and separators.
-- Refined zero-price review guidance so free or intentionally zero-priced products are not incorrectly told to use a positive price.
-- Added corrective review guidance for malformed image URLs and direct low-resolution/aspect-ratio findings.
-- Expanded the in-app regression suite to 50 tests; all 50 passed. The full CI suite passed 106/106 tests, and the release package build completed successfully.
+- Refined zero-price review guidance so intentionally free products are not incorrectly told to use a positive price.
+- Added corrective review guidance for malformed image URLs and low-resolution or unusual-aspect-ratio images.
+- Added advisory review suggestions to single-product, CSV, and written-message results, including a suggestions column in exported CSV reports.
+- Added browser-side image loading checks, image dimensions, timeout/failure reporting, and image-quality warnings.
+- Expanded selected price/currency consistency checks to EGP, GBP, and AED; supported currencies are USD, EUR, SAR, KWD, RUB, CNY, EGP, GBP, and AED.
+- Raised CSV and structured written-message batch capacity to 500 products per run.
+- Added the Arabic use, testing, and dispute-evidence protocol, user guide, sample CSV, QA report, manual test plan, and seller release checklist.
+- Added an obfuscated buyer ZIP and SHA-256 integrity manifest. Obfuscation is a deterrent, not absolute copy protection.
 
-## Free professional improvements — 2026-12-16
-- Added contextual review and remediation suggestions to single-product, CSV, and written-message results.
-- Added a review-suggestions column to exported Arabic CSV reports.\n- Added seven internal regression cases for remediation suggestions and safe HTML rendering; these await a fresh CI run.
-- Kept all recommendations advisory; no automatic product changes or paid services were introduced.
-
-## Unreleased
-
-- Documented the commercial delivery model: the core browser product requires no buyer-purchased server, payment gateway, or API subscription; optional hosting, integrations, payment processing, and custom development require a separate request and prior approval. Updated the bilingual sales copy, README, seller checklist, and commercial license without waiving mandatory consumer rights.
-
-- Added live browser-side image loading checks to single-product, CSV, and written-message workflows.
-- Added image load timeout and failure reporting, pixel-dimension display, low-resolution and unusual-aspect-ratio warnings, and image status in exported CSV reports.
-- Added regression coverage for image load success, failure, timeout, invalid URLs, low-resolution warnings, and batch report integration.
-
-- Added structured Arabic written-message review for up to 100 products.
-- Fixed phantom empty product blocks caused by treating `اسم المنتج:` and `الاسم:` field labels as new product headings.
-- Corrected historical/feminine availability phrase handling and added a 12-case written-message regression suite.
-- Added UI-level single-product regression coverage without changing single-product behavior.
-
-- The current CSV interface uses file upload; structured product text can be pasted in the separate written-message review area (up to 100 products).
-
-- Unified CSV batch validation into a shared analysis function used by both the live CSV workflow and in-app self-tests.
-- Renamed the in-app suite entry point to a comprehensive product check and expanded report timestamps with explicit local-clock disclosure.
-- Added an Arabic use, testing, and dispute-evidence protocol, including clear limitations of local reports and fair complaint handling.
-
-- Added an Arabic user guide covering single-product checks, CSV structure, report export, and product limitations.
-- Added a sample CSV file for manual verification.
-- Expanded automated regression coverage for validation, availability phrases, all six supported currencies, Arabic/Persian numerals, CSV parsing, and CSV formula-injection mitigation.
-
-## Existing application baseline
-
-- Single-product validation.
-- CSV review for up to 100 products.
-- Optional currency comparison for USD, EUR, SAR, KWD, RUB, and CNY.
-- Arabic CSV report export.
-- Browser-based operation without a product-data backend.
-
-
-## Commercial hardening update — 2026-12-16
-- Unified availability contradiction detection across single-product, CSV, and structured-message workflows.
-- Expanded selected price/currency consistency checks to EGP, GBP, and AED.
-- Increased CSV and structured-message batch capacity from 100 to 500 products per run.
-- Updated buyer-facing documentation and release metadata to match the implemented scope.
-
-
-## Verified commercial release — 2026-12-16
-- Unified the availability contradiction engine across single-product, CSV, and structured-message review.
-- Added EGP, GBP, and AED to selected price/currency consistency checks.
-- Raised CSV and structured-message batch capacity to 500 products.
-- Added an obfuscated buyer ZIP that excludes standalone readable parser and QA source files.
-- Added SHA-256 integrity manifest, IP/distribution policy, and a private per-purchase license record template.
-- Latest verified CI: 106/106 automated tests passed, 0 failed (workflow run 49674082471).
+## Current product scope and limitations
+- CSV is imported by uploading a file; raw CSV text is not pasted into the CSV uploader.
+- Structured product text can be pasted into the separate written-message review field, up to 500 products.
+- The browser app does not connect directly to Shopify or another store and does not update product records automatically.
+- Image checks attempt to load product images in the browser; they are not general HTTP checks for arbitrary web pages.
+- Contradiction detection uses defined phrase rules and requires human review.
+- The public GitHub repository and Pages demo expose published files; there is no authenticated SaaS, subscription billing, payment processing, or server-side license activation.
