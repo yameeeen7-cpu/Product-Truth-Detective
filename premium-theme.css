@@ -173,3 +173,39 @@ footer a{color:var(--champagne)!important}
  main>h1{font-size:32px}
  section{border-radius:15px}
 }
+
+
+/* FINAL LUXURY PASS — typography, spacing, depth and mobile polish */
+:root{--gold-glow:rgba(216,189,131,.13)}
+body{background-image:radial-gradient(ellipse at 50% -16%,rgba(194,157,91,.18),transparent 42%),radial-gradient(ellipse at 92% 35%,rgba(63,84,111,.13),transparent 34%)}
+main{max-width:900px}
+.app-header{backdrop-filter:blur(16px);min-height:70px}
+.app-brand-mark{border-radius:12px;font-family:Georgia,serif;letter-spacing:1px}
+.app-brand-copy strong{font-family:Georgia,"Times New Roman",serif;font-size:16px;letter-spacing:.15px}
+main>h1{line-height:1.25;text-wrap:balance}
+main>p{line-height:2;color:var(--muted)}
+section{isolation:isolate;box-shadow:0 20px 55px rgba(0,0,0,.19),inset 0 1px 0 rgba(255,255,255,.025)}
+section:after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--champagne) 48%,transparent),transparent);pointer-events:none}
+section h2{font-size:21px;line-height:1.5}
+label{margin-top:19px}
+input,select,textarea{box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
+button{min-height:50px;letter-spacing:.1px}
+button:not(.theme-toggle){font-size:14px}
+.theme-toggle{border-radius:999px;min-height:42px;padding:8px 16px}
+.result{box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
+#qualityReportSection{border-style:solid}
+.csv-instructions{backdrop-filter:blur(12px)}
+footer a{transition:opacity .18s ease}
+footer a:hover{opacity:.82}
+@media(min-width:760px){
+ #applicationWorkspace section{padding:32px 38px}
+ #applicationWorkspace section h2{margin-bottom:24px}
+}
+@media(max-width:600px){
+ .app-header{min-height:62px;backdrop-filter:blur(12px)}
+ .app-brand-copy strong{font-size:12px}
+ main>h1{line-height:1.3;margin-top:6px}
+ section{box-shadow:0 14px 34px rgba(0,0,0,.16)}
+ section h2{font-size:18px}
+ input,select,textarea{font-size:16px}
+}
