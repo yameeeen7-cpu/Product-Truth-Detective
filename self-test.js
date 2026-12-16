@@ -212,6 +212,11 @@
         assert(csvEscape("=1+1").includes("'=1+1"));
         assert(csvEscape("+SUM(A1:A2)").includes("'+SUM"));
       }],
+      ["التقرير: حماية قيمة تبدأ باقتباس مفرد قبل صيغة", () => {
+        const escaped = csvEscape("'=HYPERLINK(\"https://example.com\",\"Open\")");
+        assert(escaped.startsWith('"\'=HYPERLINK('));
+        assert(escaped.endsWith('"'));
+      }],
       ["الأمان: تهريب رموز HTML", () => {
         equal(escapeHTML('<script>"x"</script>'), "&lt;script&gt;&quot;x&quot;&lt;/script&gt;");
       }],
