@@ -407,7 +407,7 @@ function detectPriceContradictions(p){
   for(const code of supported){
     for(const token of aliases[code]){
       const escaped=escapeRegex(token);
-      const amount="([0-9][0-9,]*(?:\.[0-9]+)?)";
+      const amount="([0-9][0-9,]*(?:\\.[0-9]+)?)";
       const patterns=[
         new RegExp(escaped+"\\s*"+amount,"ig"),
         new RegExp(amount+"\\s*"+escaped,"ig")
