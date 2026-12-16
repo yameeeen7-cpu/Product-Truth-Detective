@@ -591,7 +591,7 @@ test("runs all in-app self-tests in the release verification environment", async
   vm.runInNewContext(selfTestSource, context);
   const result = await context.window.runProductSelfTests();
   assert.equal(result.total, result.results.length);
-  assert.equal(result.passed, result.total);
+  assert.equal(result.passed, result.total, "اختبارات فاشلة: " + JSON.stringify(result.results.filter(item => item.status === "فاشل")));
   assert.equal(result.failed, 0, "فشل اختبار داخلي: " + JSON.stringify(result.results.filter(item => item.status === "فاشل")));
 });
 
@@ -869,7 +869,7 @@ test("يشغّل الاختبار الذاتي الداخلي كاملاً ضم�
   vm.runInNewContext(selfTestSource, selfTestSandbox);
   const result = await selfTestSandbox.window.runProductSelfTests();
   assert.equal(result.total, result.results.length);
-  assert.equal(result.passed, result.total);
+  assert.equal(result.passed, result.total, "اختبارات فاشلة: " + JSON.stringify(result.results.filter(item => item.status === "فاشل")));
   assert.equal(result.failed, 0, "فشل اختبار داخلي: " + JSON.stringify(result.results.filter(item => item.status === "فاشل")));
   assert.equal(result.results.length, result.total);
 });
