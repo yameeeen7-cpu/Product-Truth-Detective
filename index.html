@@ -38,9 +38,18 @@ footer{border-top:1px solid #dce4ed}
 @media(max-width:520px){body{padding:22px 12px}section{padding:19px 16px;border-radius:15px}main>p{font-size:15px}h2{font-size:19px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 </style>
+  <link rel="stylesheet" href="./premium-theme.css?v=4">
 </head>
 <body>
 <main>
+<header class="app-header">
+  <a class="app-brand" href="./preview-home.html" aria-label="العودة إلى صفحة Product Truth Detective">
+    <span class="app-brand-mark" aria-hidden="true">PT</span>
+    <span class="app-brand-copy"><strong>Product Truth Detective</strong><small>PRODUCT DATA QUALITY WORKSPACE</small></span>
+  </a>
+  <span class="app-header-note"><span class="app-status-dot"></span> مساحة فحص مستقلة</span>
+</header>
+<button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch color theme"><span aria-hidden="true">◐</span><span id="themeToggleLabel">الوضع الفاتح</span></button>
 <h1>Product Truth Detective</h1>
 <p>أداة لفحص اتساق بيانات المنتجات واكتشاف الأخطاء.</p>
 
@@ -969,5 +978,26 @@ function downloadCSVReport(){
 </script>
 <script src="./natural-language-parser.js?v=20261215-arabic-ordinal-template-1"></script>
 <script src="./quality-report.js"></script>
+<script>
+(function(){
+  const root=document.documentElement;
+  const button=document.getElementById("themeToggle");
+  const label=document.getElementById("themeToggleLabel");
+  if(!button||!label)return;
+  let theme="dark";
+  try{theme=localStorage.getItem("ptd-theme")==="light"?"light":"dark";}catch(e){}
+  const apply=()=>{
+    root.dataset.theme=theme;
+    label.textContent=theme==="dark"?"الوضع الفاتح":"الوضع الداكن";
+    button.setAttribute("aria-label",theme==="dark"?"Switch to light appearance":"Switch to dark appearance");
+  };
+  apply();
+  button.addEventListener("click",()=>{
+    theme=theme==="dark"?"light":"dark";
+    apply();
+    try{localStorage.setItem("ptd-theme",theme);}catch(e){}
+  });
+})();
+</script>
 </body>
 </html>
