@@ -238,6 +238,11 @@
         const r = buildReviewSuggestions(validateProduct(p), [], {status:"loaded",qualityWarnings:["أبعاد الصورة أقل من 300×300 بكسل"]});
         assert(r.some(x => x.includes("استبدل الصورة")));
       }],
+      ["اقتراحات المراجعة: اقتراح مراجعة نسبة أبعاد الصورة", () => {
+        const p = sampleProduct();
+        const r = buildReviewSuggestions(validateProduct(p), [], {status:"loaded",qualityWarnings:["نسبة أبعاد الصورة غير معتادة"]});
+        assert(r.some(x => x.includes("راجع قصّ الصورة")));
+      }],
       ["اقتراحات المراجعة: عدم اقتراح إصلاح عند خلو المنتج من الملاحظات", () => {
         const p = sampleProduct();
         equal(buildReviewSuggestions(validateProduct(p), [], {status:"loaded",qualityWarnings:[]}).length, 0);
