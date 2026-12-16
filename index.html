@@ -473,6 +473,10 @@ function buildReviewSuggestions(validation,contradictions,imageCheck){
     else add("راجع حالة المخزون الفعلية وتاريخ الوصف والخيارات أو المقاسات المختلفة، ثم وحّد صياغة الوصف مع حالة التوفر.");
   });
   if(imageCheck && imageCheck.status==="invalid") add("صحح عنوان الصورة إلى رابط مباشر كامل يبدأ بـ https:// أو http://، ثم افتحه في المتصفح للتأكد من أنه يعرض الصورة.");
+  (imageCheck && Array.isArray(imageCheck.qualityWarnings) ? imageCheck.qualityWarnings : []).forEach(message=>{
+    if(String(message).includes("أبعاد الصورة")) add("استبدل الصورة بنسخة أوضح لا يقل عرضها وارتفاعها عن 300 بكسل.");
+    if(String(message).includes("نسبة أبعاد الصورة")) add("راجع قصّ الصورة وتأكد من أنها صورة المنتج وليست شعاراً أو بانراً.");
+  });
   if(imageCheck && imageCheck.status==="timeout") add("أعد فحص الصورة لاحقاً؛ قد يكون الخادم بطيئاً أو يمنع التحميل من مواقع خارجية.");
   return suggestions;
 }
