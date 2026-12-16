@@ -51,7 +51,7 @@ footer{border-top:1px solid #dce4ed}
 <label>اسم المنتج</label>
 <input id="name" placeholder="اسم المنتج">
 <label>السعر</label>
-<input id="price" type="number" step="any" placeholder="مثال: 500">
+<input id="price" type="text" inputmode="decimal" placeholder="مثال: 1,250.50">
 <label>عملة السعر (اختياري)</label>
 <select id="currency">
 <option value="">لم تُحدد العملة</option>
@@ -313,6 +313,19 @@ function detectContradictions(p){
   return findings;
 }
 
+function normalizePriceValue(raw){
+  let value=String(raw ?? "").trim();
+  if(!value) return NaN;
+  const arabicDigits="٠١٢٣٤٥٦٧٨٩", persianDigits="۰۱۲۳۴۵۶۷۸۹";
+  value=value
+    .replace(/[٠-٩]/g,d=>String(arabicDigits.indexOf(d)))
+    .replace(/[۰-۹]/g,d=>String(persianDigits.indexOf(d)))
+    .replace(/٬/g,",")
+    .replace(/٫/g,".");
+  if(!/^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(value)) return NaN;
+  return Number(value.replace(/,/g,""));
+}
+
 function validateProduct(p){
   const errors=[];
   const warnings=[];
@@ -321,14 +334,15 @@ function validateProduct(p){
     errors.push("اسم المنتج فارغ.");
 
   const priceText=String(p.price ?? "").trim();
+  const normalizedPrice=normalizePriceValue(priceText);
   if(priceText===""){
     errors.push("السعر فارغ.");
-  }else if(!Number.isFinite(Number(priceText))){
-    errors.push("السعر ليس رقماً صالحاً.");
-  }else if(Number(priceText)<0){
+  }else if(!Number.isFinite(normalizedPrice)){
+    errors.push("السعر ليس رقماً صالحاً؛ استخدم أرقاماً واضحة مع فواصل آلاف صحيحة عند الحاجة.");
+  }else if(normalizedPrice<0){
     errors.push("السعر لا يمكن أن يكون سالباً.");
-  }else if(Number(priceText)===0){
-    warnings.push("السعر يساوي صفراً؛ تحقق منه.");
+  }else if(normalizedPrice===0){
+    warnings.push("السعر يساوي صفراً؛ تحقق مما إذا كان مجانياً أو مقصوداً.");
   }
 
   if(!p.description || !p.description.trim()){
@@ -366,7 +380,7 @@ function validateProduct(p){
 
 function detectPriceContradictions(p){
   const currency=String(p.currency ?? "").trim().toUpperCase();
-  const price=Number(String(p.price ?? "").trim());
+  const price=normalizePriceValue(p.price);
   const supported=["USD","EUR","SAR","KWD","RUB","CNY","EGP","GBP","AED"];
   if(!supported.includes(currency) || !Number.isFinite(price)) return [];
 
@@ -442,11 +456,13 @@ function buildReviewSuggestions(validation,contradictions,imageCheck){
   const add=message=>{if(message && !suggestions.includes(message)) suggestions.push(message);};
   findings.forEach(message=>{
     if(message.includes("اسم المنتج")) add("أدخل اسماً واضحاً ومميزاً للمنتج.");
-    if(message.includes("السعر")) add("راجع السعر في مصدره الأصلي، وتأكد من أنه رقم موجب وبالعملة الصحيحة.");
+    if(message.includes("السعر يساوي صفراً")) add("تحقق مما إذا كان السعر الصفري مقصوداً، مثل منتج مجاني أو عرض تجريبي، وطابقه مع المصدر الأصلي.");
+    else if(message.includes("السعر")) add("راجع السعر في مصدره الأصلي، وتأكد من أنه رقم صالح غير سالب وبالعملة الصحيحة.");
     if(message.includes("وصف المنتج فارغ")) add("أضف وصفاً يوضح الاستخدام والخصائص الأساسية للمنتج.");
     if(message.includes("وصف المنتج قصير")) add("وسّع الوصف بإضافة الخامة أو المقاس أو الأبعاد أو الفوائد أو محتويات العبوة بحسب طبيعة المنتج.");
     if(message.includes("حالة التوفر")) add("اختر حالة توفر معتمدة: «متوفر» أو «غير متوفر»، ثم طابقها مع المخزون الفعلي.");
     if(message.includes("رابط صورة المنتج")) add("أدخل رابط صورة مباشر يبدأ بـ https:// أو http:// وتأكد من أنه يشير إلى ملف صورة.");
+    if(message.includes("رابط الصورة غير صالح")) add("صحح عنوان الصورة إلى رابط مباشر كامل يبدأ بـ https:// أو http://، ثم افتحه في المتصفح للتأكد من أنه يعرض الصورة.");
     if(message.includes("تحميل الصورة") || message.includes("مهلة تحميل الصورة") || message.includes("تعذر تحميل الصورة")) add("افتح رابط الصورة يدوياً وتحقق من إتاحته للعامة، ثم جرّب رابطاً مباشراً آخر إذا استمر الفشل.");
     if(message.includes("أبعاد الصورة")) add("استبدل الصورة بنسخة أوضح لا يقل عرضها وارتفاعها عن 300 بكسل.");
     if(message.includes("نسبة أبعاد الصورة")) add("راجع قصّ الصورة وتأكد من أنها صورة المنتج وليست شعاراً أو بانر.");
@@ -455,6 +471,11 @@ function buildReviewSuggestions(validation,contradictions,imageCheck){
     const message=String(item.message||"");
     if(message.includes("عملة السعر") || message.includes("السعر المذكور")) add("قارن السعر والعملة في الوصف مع السعر والعملة المسجلين، وحدّث أحدهما بعد التحقق من المصدر.");
     else add("راجع حالة المخزون الفعلية وتاريخ الوصف والخيارات أو المقاسات المختلفة، ثم وحّد صياغة الوصف مع حالة التوفر.");
+  });
+  if(imageCheck && imageCheck.status==="invalid") add("صحح عنوان الصورة إلى رابط مباشر كامل يبدأ بـ https:// أو http://، ثم افتحه في المتصفح للتأكد من أنه يعرض الصورة.");
+  (imageCheck && Array.isArray(imageCheck.qualityWarnings) ? imageCheck.qualityWarnings : []).forEach(message=>{
+    if(String(message).includes("أبعاد الصورة")) add("استبدل الصورة بنسخة أوضح لا يقل عرضها وارتفاعها عن 300 بكسل.");
+    if(String(message).includes("نسبة أبعاد الصورة")) add("راجع قصّ الصورة وتأكد من أنها صورة المنتج وليست شعاراً أو بانراً.");
   });
   if(imageCheck && imageCheck.status==="timeout") add("أعد فحص الصورة لاحقاً؛ قد يكون الخادم بطيئاً أو يمنع التحميل من مواقع خارجية.");
   return suggestions;
