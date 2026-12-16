@@ -3,15 +3,15 @@
 window.PRODUCT_QUALITY_REPORT = {
   "status": "passed",
   "product": "Product Truth Detective",
-  "version": "النسخة المتحقق منها بعد تحسينات الأسعار واقتراحات المراجعة",
-  "testedCommit": "a0439a4b71cdd2d7cc3d7b10617f152fa1e2b592",
-  "testDateUTC": "2026-12-16T00:07:10Z",
+  "version": "نسخة main بعد نشر التحديث البصري والتحقق الآلي — 2026-12-16",
+  "testedCommit": "a0a202bf8110d25e1b3d5835469bb42fb9201df1",
+  "testDateUTC": "2026-12-16T01:36:28Z",
   "internalTestsTotal": 50,
   "internalTestsPassed": 50,
   "internalTestsFailed": 0,
-  "automationStatus": "ناجحة — اجتازت النسخة المختبرة 106 من 106 اختبارات آلية، دون اختبارات فاشلة. تتضمن المجموعة تشغيل الاختبارات الداخلية الـ50 كاملة، إلى جانب اختبارات CSV والرسائل المكتوبة وفحص الصور والتقارير والأمان.",
-  "workflowRunId": 49680322140,
-  "workflowUrl": "https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49680322140",
+  "automationStatus": "ناجحة — اجتازت النسخة المختبرة 112 من 112 اختباراً آلياً، دون اختبارات فاشلة. شمل التشغيل الاختبارات الذاتية الداخلية، وفحوص CSV والرسائل المكتوبة والصور والتقارير والأمان.",
+  "workflowRunId": 49694221291,
+  "workflowUrl": "https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49694221291",
   "tests": [
     {
       "name": "الفردي: قبول منتج سليم",
