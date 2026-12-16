@@ -1,8 +1,8 @@
-# Final Manual Test Plan
+# Final Manual Test Plan — aligned 2026-12-16
 
 Run this checklist on the published application after the final candidate is deployed. Automated unit tests do not replace browser-level checks.
 
-## Desktop and mobile smoke tests
+## Premium interface checks\n\n- [ ] Confirm the premium header and ownership signature are visible.\n- [ ] Switch between dark and light themes and confirm the selection persists after refresh.\n- [ ] Check layout, contrast, focus visibility, and text wrapping on a narrow Android viewport.\n\n## Desktop and mobile smoke tests
 
 - [ ] Open the application in a current desktop browser.
 - [ ] Open the application on an Android mobile browser.
