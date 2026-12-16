@@ -2,6 +2,12 @@
 
 All notable project changes will be documented here.
 
+## Verified improvements — 2026-12-16
+- Added formatted price parsing for valid thousands separators, decimal fractions, and Arabic/Persian numerals and separators.
+- Refined zero-price review guidance so free or intentionally zero-priced products are not incorrectly told to use a positive price.
+- Added corrective review guidance for malformed image URLs and direct low-resolution/aspect-ratio findings.
+- Expanded the in-app regression suite to 50 tests; all 50 passed. The full CI suite passed 106/106 tests, and the release package build completed successfully.
+
 ## Free professional improvements — 2026-12-16
 - Added contextual review and remediation suggestions to single-product, CSV, and written-message results.
 - Added a review-suggestions column to exported Arabic CSV reports.\n- Added seven internal regression cases for remediation suggestions and safe HTML rendering; these await a fresh CI run.
