@@ -61,6 +61,27 @@ test("لا يصدر تنبيهاً للوصف المحايد", () => {
   assert.equal(findings.length, 0);
 });
 
+test("يرفض الاسم الفارغ فعلياً في بيانات CSV", () => {
+  const csv = 'name,price,description,availability,image\n,250,"A complete product description for testing.",متوفر,https://example.com/image.jpg';
+  const analysis = sandbox.analyzeCSVText(csv, "");
+  assert.ok(analysis.items[0].validation.errors.some(x => x.includes("اسم المنتج فارغ")));
+  assert.equal(analysis.items[0].product.name, "");
+  assert.equal(analysis.good, 0);
+});
+
+test("لا يكرر اقتراح إصلاح رابط الصورة عندما يكون الحقل فارغاً", () => {
+  const product = {
+    name: "Cotton shirt",
+    price: "250",
+    description: "A comfortable cotton shirt for everyday use.",
+    availability: "متوفر",
+    image: ""
+  };
+  const validation = sandbox.validateProduct(product);
+  const suggestions = sandbox.buildReviewSuggestions(validation, [], { status: "invalid" });
+  assert.equal(suggestions.filter(x => x.includes("رابط صورة")).length, 1);
+});
+
 test("يصنف التناقض السياقي على أنه يحتاج إلى مراجعة في CSV", () => {
   const result = { errors: [], warnings: [] };
   assert.equal(sandbox.getProductReviewStatus(result, [{ message: "تناقض" }]), "يحتاج إلى مراجعة");

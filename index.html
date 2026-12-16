@@ -472,7 +472,7 @@ function buildReviewSuggestions(validation,contradictions,imageCheck){
     if(message.includes("عملة السعر") || message.includes("السعر المذكور")) add("قارن السعر والعملة في الوصف مع السعر والعملة المسجلين، وحدّث أحدهما بعد التحقق من المصدر.");
     else add("راجع حالة المخزون الفعلية وتاريخ الوصف والخيارات أو المقاسات المختلفة، ثم وحّد صياغة الوصف مع حالة التوفر.");
   });
-  if(imageCheck && imageCheck.status==="invalid") add("صحح عنوان الصورة إلى رابط مباشر كامل يبدأ بـ https:// أو http://، ثم افتحه في المتصفح للتأكد من أنه يعرض الصورة.");
+  if(imageCheck && imageCheck.status==="invalid" && !findings.some(message=>message.includes("رابط صورة المنتج"))) add("صحح عنوان الصورة إلى رابط مباشر كامل يبدأ بـ https:// أو http://، ثم افتحه في المتصفح للتأكد من أنه يعرض الصورة.");
   (imageCheck && Array.isArray(imageCheck.qualityWarnings) ? imageCheck.qualityWarnings : []).forEach(message=>{
     if(String(message).includes("أبعاد الصورة")) add("استبدل الصورة بنسخة أوضح لا يقل عرضها وارتفاعها عن 300 بكسل.");
     if(String(message).includes("نسبة أبعاد الصورة")) add("راجع قصّ الصورة وتأكد من أنها صورة المنتج وليست شعاراً أو بانراً.");
