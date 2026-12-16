@@ -592,7 +592,7 @@ test("runs all in-app self-tests in the release verification environment", async
   const result = await context.window.runProductSelfTests();
   assert.equal(result.total, result.results.length);
   assert.equal(result.passed, result.total);
-  assert.equal(result.failed, 0);
+  assert.equal(result.failed, 0, "فشل اختبار داخلي: " + JSON.stringify(result.results.filter(item => item.status === "فاشل")));
 });
 
 test("contains a bundled quality report viewer without local or server storage", () => {
@@ -870,7 +870,7 @@ test("يشغّل الاختبار الذاتي الداخلي كاملاً ضم�
   const result = await selfTestSandbox.window.runProductSelfTests();
   assert.equal(result.total, result.results.length);
   assert.equal(result.passed, result.total);
-  assert.equal(result.failed, 0);
+  assert.equal(result.failed, 0, "فشل اختبار داخلي: " + JSON.stringify(result.results.filter(item => item.status === "فاشل")));
   assert.equal(result.results.length, result.total);
 });
 
