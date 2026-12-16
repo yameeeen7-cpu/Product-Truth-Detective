@@ -9,8 +9,8 @@
 - إصدار محلل الرسائل: `2026.12.15-arabic-ordinal-template-1`
 - تاريخ تشغيل الاختبارات: 16 ديسمبر 2026، 00:07:10 UTC.
 - الاختبارات الآلية: **106 ناجحة من 106، صفر فاشلة**.
-- سجل الاختبارات التفصيلي: [GitHub Actions — Run #49680322140](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49676179884).
-- بناء حزمة التسليم: [GitHub Actions — Run #49680322208](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49676179780).
+- سجل الاختبارات التفصيلي: [GitHub Actions — Run #49680322140](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49680322140).
+- بناء حزمة التسليم: [GitHub Actions — Run #49680322208](https://github.com/yameeeen7-cpu/Product-Truth-Detective/actions/runs/49680322208).
 - الاختبارات الداخلية: **50 من 50 ناجحة**، وتم تشغيلها بالكامل ضمن مجموعة CI.
 
 ## حماية النسخة التجارية
