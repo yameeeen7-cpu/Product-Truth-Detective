@@ -15,6 +15,7 @@ Product Truth Detective helps store owners and e-commerce teams review product r
 - Review up to 500 products from a structured Arabic written message with product headings and labeled fields.
 - Check required fields: name, price, description, availability, and image URL.
 - Attempt to load each product image directly in the browser, report its pixel dimensions, and flag failed loads, timeouts, low resolution, and unusual aspect ratios in single and batch workflows.
+- Accept valid formatted prices with thousands separators and decimal fractions (for example, `1,250.50`), including Arabic/Persian digits and separators.
 - Optionally compare a product price and its description using USD, EUR, SAR, KWD, RUB, CNY, EGP, GBP, and AED. Currency checks run only when a supported currency is explicitly selected or provided in the optional CSV `currency` column.
 - Detect selected availability/description contradictions in Arabic and English using explicit phrase-matching rules.
 - Parse quoted CSV fields, escaped quotes, commas inside quoted fields, and embedded newlines.
