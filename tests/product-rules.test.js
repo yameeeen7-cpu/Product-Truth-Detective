@@ -62,7 +62,7 @@ test("لا يصدر تنبيهاً للوصف المحايد", () => {
 });
 
 test("يرفض الاسم الفارغ فعلياً في بيانات CSV", () => {
-  const csv = 'name,price,description,availability,image\\n,250,"A complete product description for testing.",متوفر,https://example.com/image.jpg';
+  const csv = 'name,price,description,availability,image\n,250,"A complete product description for testing.",متوفر,https://example.com/image.jpg';
   const analysis = sandbox.analyzeCSVText(csv, "");
   assert.ok(analysis.items[0].validation.errors.some(x => x.includes("اسم المنتج فارغ")));
   assert.equal(analysis.items[0].product.name, "");
